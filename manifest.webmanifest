@@ -1,0 +1,18 @@
+{
+  "name": "مبارزة يوجي وكايبا",
+  "short_name": "مبارزة",
+  "description": "لعبة مبارزة كروت بقواعد الأنمي: يوجي ضد كايبا، 4000 نقطة حياة.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#07050d",
+  "theme_color": "#07050d",
+  "icons": [
+    {"src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
