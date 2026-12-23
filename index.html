@@ -3330,11 +3330,11 @@ function initBoard(){
     const inner = side==="me" ? 1 : 2;   // الصف المواجه لخط المنتصف
     const outer = side==="me" ? 2 : 1;   // الصف البعيد
     for(let i=0;i<5;i++){
-      const m = mkSlot(side, "mon", i, i+1, inner, "mon", "وحش");
+      const m = mkSlot(side, "mon", i, i+2, inner, "mon", "وحش");
       wireMonsterSlot(m, plIdx, i);
       half.appendChild(m);
 
-      const sp = mkSlot(side, "spl", i, i+1, outer, "spl", "تعليم وفخ");
+      const sp = mkSlot(side, "spl", i, i+2, outer, "spl", "تعليم وفخ");
       sp.addEventListener("click", ()=>onSlotClick(side,"spl",i));
       attachLongPress(sp, ()=>{
         if(!GS.st) return null;
@@ -3345,11 +3345,12 @@ function initBoard(){
       });
       half.appendChild(sp);
     }
-    half.appendChild(mkPile(side, "deck", 6, inner, "مجموعة"));
-    half.appendChild(mkPile(side, "gy", 6, outer, "مقبرة", "gy"));
-    half.appendChild(mkPile(side, "extra", 7, inner, "إضافي", "extra"));
+    // اليمين: المجموعة والمقبرة — اليسار: الميدان والدمج (متبادلان)
+    half.appendChild(mkPile(side, "deck", 7, inner, "مجموعة"));
+    half.appendChild(mkPile(side, "gy", 7, outer, "مقبرة", "gy"));
+    half.appendChild(mkPile(side, "extra", 1, outer, "إضافي", "extra"));
 
-    const f = mkSlot(side, "fs", 0, 7, outer, "fs", "ميدان");
+    const f = mkSlot(side, "fs", 0, 1, inner, "fs", "ميدان");
     f.addEventListener("click", ()=>{
       const pl = GS.st.players[plIdx];
       if(pl.field) showZoom(pl.field.card);
