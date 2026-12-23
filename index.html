@@ -471,6 +471,71 @@ body{touch-action:manipulation}
 .slot .card .name{font-size:9px!important;line-height:1.05}
 
 .card .name{direction:rtl}
+
+
+/* ====== الملعب بشكل الأنمي: أرضية زرقاء مخضرة، إطارات ذهبية، أقواس الأركان ====== */
+.arena{background:
+  radial-gradient(120% 90% at 50% 50%,rgba(20,70,72,.55),rgba(6,26,30,.9) 70%),
+  linear-gradient(180deg,#0b2e31,#07201f);
+  border:1px solid rgba(227,189,114,.45);border-radius:10px;
+  box-shadow:inset 0 0 60px rgba(0,0,0,.6),0 0 0 1px rgba(0,0,0,.6)}
+.arena:before{opacity:.25}
+.board{position:relative;padding:10px 8px}
+.board:before,.board:after{content:"";position:absolute;width:26px;height:26px;pointer-events:none;
+  border:2px solid rgba(227,189,114,.75)}
+.board:before{left:2px;top:2px;border-right:none;border-bottom:none;border-radius:8px 0 0 0}
+.board:after{right:2px;bottom:2px;border-left:none;border-top:none;border-radius:0 0 8px 0}
+.slot{background:
+  linear-gradient(160deg,rgba(60,140,140,.18),rgba(10,40,45,.55));
+  border:1px solid rgba(227,189,114,.42);border-radius:6px;
+  box-shadow:inset 0 0 12px rgba(0,0,0,.45)}
+.slot.spl{background:linear-gradient(160deg,rgba(40,110,120,.20),rgba(8,32,40,.6))}
+.slot.fs{background:linear-gradient(160deg,rgba(70,150,90,.28),rgba(10,45,30,.6));
+  border-color:rgba(140,220,150,.6)}
+.slot:empty:after{content:attr(data-label);position:absolute;inset:0;display:grid;place-items:center;
+  font-size:calc(var(--cw)*.085);color:rgba(230,220,190,.42);letter-spacing:.3px;pointer-events:none}
+.pile{background:linear-gradient(150deg,#123a3c,#081e20);border:1px solid rgba(227,189,114,.5);
+  border-radius:6px;box-shadow:inset 0 0 10px rgba(0,0,0,.5)}
+.pile .n{background:rgba(0,0,0,.6);color:var(--gold2)}
+.pile.gy{background:linear-gradient(150deg,#3a1a1e,#1a0c10);border-color:rgba(224,87,79,.5)}
+.pile.extra{background:linear-gradient(150deg,#1c1a3a,#0c0a1e);border-color:rgba(140,120,240,.5)}
+.mid{background:linear-gradient(90deg,transparent,rgba(227,189,114,.10),transparent)}
+.mid:before,.mid:after{background:linear-gradient(90deg,transparent,rgba(227,189,114,.6),transparent)}
+
+
+/* ====== منصة المبارزة: سطح مرتفع، خانات محفورة، ضوء الاستاد ====== */
+.arena{background:
+  radial-gradient(85% 65% at 50% -12%,rgba(170,235,255,.10),transparent 68%),
+  radial-gradient(120% 95% at 50% 52%,rgba(16,58,60,.6),rgba(3,12,14,.96) 74%);
+  border:none;box-shadow:inset 0 0 90px rgba(0,0,0,.75),inset 0 0 160px rgba(90,200,210,.07)}
+.playfield .arena .board{
+  background:linear-gradient(180deg,#123c3e 0%,#0b2a2c 42%,#071b1d 100%);
+  border:1px solid rgba(227,189,114,.55);border-radius:16px;
+  box-shadow:
+    0 16px 0 -4px #030d0e,
+    0 26px 50px rgba(0,0,0,.7),
+    0 0 60px rgba(60,180,190,.10),
+    inset 0 2px 0 rgba(200,255,255,.10),
+    inset 0 -22px 46px rgba(0,0,0,.55)}
+.slot{background:linear-gradient(180deg,rgba(3,16,18,.9),rgba(9,34,36,.82));
+  border:1px solid rgba(120,225,230,.30);border-radius:6px;
+  box-shadow:inset 0 4px 10px rgba(0,0,0,.75),inset 0 -2px 6px rgba(120,225,230,.06),
+    0 0 0 1px rgba(0,0,0,.5)}
+.slot.spl{border-color:rgba(120,225,230,.26)}
+.slot.fs{border-color:rgba(140,230,150,.55);
+  background:linear-gradient(180deg,rgba(4,24,14,.9),rgba(10,44,26,.82))}
+.slot:empty:after{color:rgba(180,240,240,.34);text-shadow:0 0 8px rgba(0,0,0,.8)}
+.slot.drop{border-color:rgba(120,255,180,.95);box-shadow:0 0 0 1px rgba(120,255,180,.5) inset,0 0 22px rgba(90,255,160,.45)}
+.pile{background:linear-gradient(180deg,#0b2a2c,#061618);border:1px solid rgba(227,189,114,.45);
+  box-shadow:inset 0 4px 10px rgba(0,0,0,.7)}
+.mid{height:auto;background:none}
+.mid:before,.mid:after{height:2px;background:linear-gradient(90deg,transparent,rgba(120,230,230,.85),rgba(227,189,114,.85),transparent);
+  box-shadow:0 0 12px rgba(120,230,230,.45)}
+.phase-tag{background:rgba(3,16,18,.9);border-color:rgba(120,225,230,.35)}
+
+.playfield .arena{padding:10px 10px 26px}
+.playfield .arena .board{background:linear-gradient(180deg,#1a5754 0%,#0e3a3b 40%,#08262a 100%);box-shadow:inset 0 3px 0 rgba(180,255,255,.16),inset 0 -26px 50px rgba(0,0,0,.6),0 16px 0 -5px #03181a,0 30px 60px rgba(0,0,0,.8),0 0 70px rgba(60,190,200,.12)}
+.arena{background:radial-gradient(80% 60% at 50% -10%,rgba(190,245,255,.18),transparent 66%),radial-gradient(120% 95% at 50% 52%,rgba(18,64,66,.65),rgba(2,10,12,.97) 76%)}
 </style>
 </head>
 <body>
@@ -2525,7 +2590,7 @@ function renderSide(plIdx){
   for(let zi=0;zi<5;zi++){
     const slot = document.querySelector(`.slot[data-side="${side}"][data-type="mon"][data-zi="${zi}"]`);
     if(!slot) continue;
-    slot.className = "slot";
+    slot.className = "slot mon";
     const m = pl.monsters[zi];
     slot.innerHTML = "";
     if(m){
@@ -2548,7 +2613,7 @@ function renderSide(plIdx){
   for(let zi=0;zi<5;zi++){
     const slot = document.querySelector(`.slot[data-side="${side}"][data-type="spl"][data-zi="${zi}"]`);
     if(!slot) continue;
-    slot.className = "slot";
+    slot.className = "slot mon";
     const z = pl.spells[zi];
     slot.innerHTML = "";
     if(z){
@@ -3256,14 +3321,16 @@ function initBoard(){
     const monRow = half.querySelector(".monrow");
     const plIdx = side==="me" ? 0 : 1;
     for(let i=0;i<5;i++){
-      const s = el("div","slot");
+      const s = el("div","slot mon");
       s.dataset.side = side; s.dataset.type="mon"; s.dataset.zi=i;
+      s.dataset.label = "وحش";
       wireMonsterSlot(s, plIdx, i);
       monRow.appendChild(s);
     }
     for(let i=0;i<5;i++){
-      const s = el("div","slot");
+      const s = el("div","slot spl");
       s.dataset.side = side; s.dataset.type="spl"; s.dataset.zi=i;
+      s.dataset.label = "تعليم وفخ";
       s.addEventListener("click", ()=>onSlotClick(side,"spl",i));
       attachLongPress(s, ()=>{
         if(!GS.st) return null;
@@ -3276,6 +3343,7 @@ function initBoard(){
     }
     const f = el("div","slot fs");
     f.dataset.side = side; f.dataset.type="fs";
+    f.dataset.label = "ميدان";
     f.addEventListener("click", ()=>{
       const pl = GS.st.players[side==="me"?0:1];
       if(pl.field) showZoom(pl.field.card);
