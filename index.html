@@ -591,6 +591,7 @@ body{touch-action:manipulation}
         <li><b>التعاليم:</b> تُفعّل من اليد فوراً. <b>الفخاخ:</b> تُوضع مقلوبة ولا تُفعّل قبل دورك القادم، ثم تنطلق في الوقت المناسب.</li>
       </ul>
       <p style="color:var(--dim);font-size:11.5px">اسحب الكارت أو اضغط "تفاصيل" لرؤية قوته ووصفه. زر ⛶ يملأ الشاشة.</p>
+      <p style="color:var(--dim);font-size:11.5px">صور الوحوش: ارفع الصورة باسم معرّف الكارت (مثل m01.png) في مجلد cards أو في جذر المشروع، وتظهر مكان الإطار الفارغ.</p>
       <div class="row2"><button class="btn" id="help-close">تمام</button></div>
     </div>
   </div>
@@ -2184,7 +2185,7 @@ function cardHTML(card, o){
   const buff = (o.buff? `<div class="buff">${o.buff}</div>`:"");
   return `<div class="${cls}">
     <div class="name">${esc(card.n)}</div>${lvl}
-    <div class="art"><img class="pic" alt="" src="cards/${card.id}.png" onerror="this.remove()"><span class="ph">${esc(card.n)}</span></div>
+    <div class="art"><img class="pic" alt="" src="cards/${card.id}.png" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='${card.id}.png';}else{this.remove();}"><span class="ph">${esc(card.n)}</span></div>
     ${typeLine}${stats}${buff}</div>`;
 }
 
