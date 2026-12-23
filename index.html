@@ -469,6 +469,8 @@ body{touch-action:manipulation}
 .slot .card .stats{font-size:8px!important;padding:0 1px 1px!important;letter-spacing:-.2px}
 .slot .card .type{font-size:7px!important}
 .slot .card .name{font-size:9px!important;line-height:1.05}
+
+.card .name{direction:rtl}
 </style>
 </head>
 <body>
@@ -642,101 +644,104 @@ body{touch-action:manipulation}
 <script>
 /* ================= بيانات الكروت: مبارزة يوجي ضد كايبا (قواعد الأنمي) ================= */
 const ATTR = {dark:"ظلام", light:"نور", earth:"أرض", water:"ماء", fire:"نار", wind:"ريح"};
+const FAM_EN = {spellcaster:"Spellcaster", dragon:"Dragon", fiend:"Fiend", warrior:"Warrior",
+  beast:"Beast", rock:"Rock", fairy:"Fairy", aqua:"Aqua", machine:"Machine", plant:"Plant", avian:"Winged Beast"};
+const ATTR_EN = {dark:"DARK", light:"LIGHT", earth:"EARTH", water:"WATER", fire:"FIRE", wind:"WIND"};
 const FAM_AR = {spellcaster:"ساحر", dragon:"تنين", fiend:"شيطان", warrior:"محارب", beast:"وحش",
   rock:"صخر", fairy:"جنّي", aqua:"مائي", machine:"آلة", plant:"نبات", avian:"طائر"};
 
 /* الوحوش بقيم الأنمي: lvl مستوى، atk/def */
 const MONSTERS = [
   /* ---- وحوش يوجي ---- */
-  {id:"m01", n:"ساحر الظلام", e:"Dark Magician", fam:"spellcaster", attr:"dark", lvl:7, atk:2500, def:2100,
-   pal:["#1b1436","#8b5cf6","#d8c7ff"], desc:"ساحر الظلام الأعظم. لا يوجد وحش في العالم يضاهيه سحراً."},
-  {id:"m02", n:"الجمجمة المستدعاة", e:"Summoned Skull", fam:"fiend", attr:"dark", lvl:6, atk:2500, def:1200,
+  {id:"m01", n:"فارس الظلام", ar:"فارس الظلام", fam:"spellcaster", attr:"dark", lvl:7, atk:2500, def:2100,
+   pal:["#1b1436","#8b5cf6","#d8c7ff"], desc:"فارس الظلام الأعظم. لا يوجد وحش في العالم يضاهيه سحراً."},
+  {id:"m02", n:"عملاق القرنين", ar:"عملاق القرنين", fam:"fiend", attr:"dark", lvl:6, atk:2500, def:1200,
    pal:["#241026","#b14bd8","#f0c8ff"], desc:"شيطان الصاعقة. يستدعى بصوت واحد فقط، ومن يستدعيه لا يستدعيه مرتين."},
-  {id:"m03", n:"الحارس السلتي", e:"Celtic Guardian", fam:"warrior", attr:"earth", lvl:4, atk:1400, def:1200,
+  {id:"m03", n:"السيّاف الحارس", ar:"السيّاف الحارس", fam:"warrior", attr:"earth", lvl:4, atk:1400, def:1200,
    pal:["#1c2a1a","#6fbf5a","#d8ffc4"], desc:"فارس من عصر آخر، سيفه لم يخن صاحبه يوماً."},
-  {id:"m04", n:"كوريبو", e:"Kuriboh", fam:"fiend", attr:"dark", lvl:1, atk:300, def:200,
+  {id:"m04", n:"كوريبوه", ar:"كوريبوه", fam:"fiend", attr:"dark", lvl:1, atk:300, def:200,
    pal:["#2a1c10","#c98a3a","#ffe1b0"], desc:"صغير وضعيف، لكنه يحمي صاحبه عندما لا يفعل أحد."},
-  {id:"m05", n:"غايا الفارس الشرس", e:"Gaia the Fierce Knight", fam:"warrior", attr:"earth", lvl:7, atk:2300, def:2100,
+  {id:"m05", n:"غايا، الفارس العنيف", ar:"غايا، الفارس العنيف", fam:"warrior", attr:"earth", lvl:7, atk:2300, def:2100,
    pal:["#2a1a24","#c85a8a","#ffd0e4"], desc:"فارس يركض أسرع من الريح، ورمحه لا يخطئ."},
-  {id:"m06", n:"لعنة التنين", e:"Curse of Dragon", fam:"dragon", attr:"dark", lvl:5, atk:2000, def:1500,
+  {id:"m06", n:"قوّة التنّين", ar:"قوّة التنّين", fam:"dragon", attr:"dark", lvl:5, atk:2000, def:1500,
    pal:["#1a1a2e","#6b4bff","#c0b0ff"], desc:"تنين ملعون، أنفاسه تترك أرضاً لا تنبت شيئاً."},
-  {id:"m07", n:"الشيطان المتوحش", e:"Feral Imp", fam:"fiend", attr:"dark", lvl:4, atk:1300, def:1400,
+  {id:"m07", n:"الوحش الأخضر", ar:"الوحش الأخضر", fam:"fiend", attr:"dark", lvl:4, atk:1300, def:1400,
    pal:["#201a30","#7a6bd8","#d0c8ff"], desc:"شيطان صغير سريع، يعضّ قبل أن تراه."},
-  {id:"m08", n:"الجنية الغامضة", e:"Mystical Elf", fam:"fairy", attr:"light", lvl:4, atk:800, def:2000,
+  {id:"m08", n:"الفتاة الغامضة", ar:"الفتاة الغامضة", fam:"fairy", attr:"light", lvl:4, atk:800, def:2000,
    pal:["#16202e","#8fd8ff","#e8f8ff"], desc:"جنّية هادئة، دفاعها أقوى من هجوم أي وحش قريب."},
-  {id:"m09", n:"جندي الصخر العملاق", e:"Giant Soldier of Stone", fam:"rock", attr:"earth", lvl:3, atk:1300, def:2000,
+  {id:"m09", n:"الجنديّ الحجريّ العملاق", ar:"الجنديّ الحجريّ العملاق", fam:"rock", attr:"earth", lvl:3, atk:1300, def:2000,
    pal:["#22242c","#a8a090","#e8e0d0"], desc:"صخرة تمشي. حين يقف مكانه لا يعبر منه شيء."},
-  {id:"m10", n:"التنين المجنح حارس القلعة", e:"Winged Dragon, Guardian of the Fortress", fam:"dragon", attr:"wind", lvl:4, atk:1400, def:1200,
+  {id:"m10", n:"التنّين المجنّح حامي الحصن", ar:"التنّين المجنّح حامي الحصن", fam:"dragon", attr:"wind", lvl:4, atk:1400, def:1200,
    pal:["#1c2436","#5aa9e6","#d0ecff"], desc:"يحرس أعلى برج في القلعة، ولا ينزل إلا للقتال."},
-  {id:"m11", n:"محارب القندس", e:"Beaver Warrior", fam:"beast", attr:"earth", lvl:4, atk:1200, def:1500,
+  {id:"m11", n:"القندس المحارب", ar:"القندس المحارب", fam:"beast", attr:"earth", lvl:4, atk:1200, def:1500,
    pal:["#221c14","#a8874a","#f0dcb0"], desc:"محارب بسيط بدرع من الخشب، يقف في وجه ما هو أكبر منه."},
-  {id:"m12", n:"فتاة الساحر الظلام", e:"Dark Magician Girl", fam:"spellcaster", attr:"dark", lvl:6, atk:2000, def:1700,
-   pal:["#1e1636","#f08ad0","#ffe0f4"], desc:"تلميذة ساحر الظلام. تزداد قوتها بكل ساحر في المقبرة."},
-  {id:"m13", n:"غزال ملك الوحوش", e:"Gazelle the King of Mythical Beasts", fam:"beast", attr:"earth", lvl:4, atk:1500, def:1200,
+  {id:"m12", n:"فتاة الظلام العجيبة", ar:"فتاة الظلام العجيبة", fam:"spellcaster", attr:"dark", lvl:6, atk:2000, def:1700,
+   pal:["#1e1636","#f08ad0","#ffe0f4"], desc:"تلميذة فارس الظلام. تزداد قوتها بكل ساحر في المقبرة."},
+  {id:"m13", n:"غزال ملك الوحوش الأسطوريّة", ar:"غزال ملك الوحوش الأسطوريّة", fam:"beast", attr:"earth", lvl:4, atk:1500, def:1200,
    pal:["#241c12","#d8a24a","#ffe9bf"], desc:"ملك الوحوش الأسطورية، يظهر حين يحتاجه صاحبه."},
-  {id:"m14", n:"بيرفوميت", e:"Berfomet", fam:"fiend", attr:"dark", lvl:5, atk:1400, def:1800,
+  {id:"m14", n:"برفومت", ar:"برفومت", fam:"fiend", attr:"dark", lvl:5, atk:1400, def:1800,
    pal:["#1c1c2c","#9b6bff","#ded0ff"], desc:"شيطان بقرون، يفتح الطريق لوحش أعظم."},
 
   /* ---- وحوش كايبا ---- */
-  {id:"m15", n:"التنين الأبيض أزرق العيون", e:"Blue-Eyes White Dragon", fam:"dragon", attr:"light", lvl:8, atk:3000, def:2500,
+  {id:"m15", n:"التنين الأبيض أزرق العينين", ar:"التنين الأبيض أزرق العينين", fam:"dragon", attr:"light", lvl:8, atk:3000, def:2500,
    pal:["#141c33","#eaf2ff","#7fb0ff"], desc:"أقوى تنين. هجومه 3000 لا يقف أمامه شيء تقريباً."},
-  {id:"m16", n:"فورس رايدر", e:"Vorse Raider", fam:"beast", attr:"dark", lvl:4, atk:1900, def:1200,
+  {id:"m16", n:"المغوار الشرس", ar:"المغوار الشرس", fam:"beast", attr:"dark", lvl:4, atk:1900, def:1200,
    pal:["#1e1a24","#c04b6b","#ffd0dc"], desc:"وحش كايبا المفضل في الاستدعاء الأول. 1900 هجوم بلا تضحية."},
-  {id:"m17", n:"ثور المعركة", e:"Battle Ox", fam:"beast", attr:"earth", lvl:4, atk:1700, def:1000,
+  {id:"m17", n:"ثور المعركة", ar:"ثور المعركة", fam:"beast", attr:"earth", lvl:4, atk:1700, def:1000,
    pal:["#241c1a","#d06b4a","#ffd8c0"], desc:"ثور بفأس، يحطم أي وحش أقل منه قوة."},
-  {id:"m18", n:"الجني المصباح", e:"La Jinn the Mystical Genie of the Lamp", fam:"fiend", attr:"dark", lvl:4, atk:1800, def:1000,
+  {id:"m18", n:"لاجين - مارد المصباح", ar:"لاجين - مارد المصباح", fam:"fiend", attr:"dark", lvl:4, atk:1800, def:1000,
    pal:["#181c2e","#4bd0c0","#d0fff8"], desc:"جني يخرج من مصباح، يطيع من يملك المصباح فقط."},
-  {id:"m19", n:"القيصر الرعدي", e:"Rude Kaiser", fam:"beast", attr:"earth", lvl:5, atk:1800, def:1600,
+  {id:"m19", n:"القيصر الوقح", ar:"القيصر الوقح", fam:"beast", attr:"earth", lvl:5, atk:1800, def:1600,
    pal:["#201a26","#a05bd8","#e8d0ff"], desc:"وحش قيصر يهاجم بذراعين لا تخطئان."},
-  {id:"m20", n:"حصان البحر القيصري", e:"Kaiser Sea Horse", fam:"aqua", attr:"light", lvl:4, atk:1700, def:1650,
+  {id:"m20", n:"فرس البحر كايزر", ar:"فرس البحر كايزر", fam:"aqua", attr:"light", lvl:4, atk:1700, def:1650,
    pal:["#122436","#5fd8e0","#d8fbff"], desc:"يُستخدم تضحية واحدة لاستدعاء تنين النور."},
-  {id:"m21", n:"التنين الرمحي", e:"Spear Dragon", fam:"dragon", attr:"wind", lvl:4, atk:1900, def:0,
+  {id:"m21", n:"التنّين الرمّاح", ar:"التنّين الرمّاح", fam:"dragon", attr:"wind", lvl:4, atk:1900, def:0,
    pal:["#16202a","#6bd0ff","#e0f8ff"], desc:"يهجم بقوة 1900 لكن دفاعه صفر: لا يقف في وجه ضربة."},
-  {id:"m22", n:"تنين اللمعان", e:"Luster Dragon", fam:"dragon", attr:"wind", lvl:4, atk:1900, def:1600,
+  {id:"m22", n:"التنّين اللامع", ar:"التنّين اللامع", fam:"dragon", attr:"wind", lvl:4, atk:1900, def:1600,
    pal:["#141e2e","#8fd8ff","#eaf8ff"], desc:"تنين من الجواهر، لمعانه يفضح مكانه قبل هجومه."},
-  {id:"m23", n:"ساجي المهرج المظلم", e:"Saggi the Dark Clown", fam:"spellcaster", attr:"dark", lvl:3, atk:600, def:1500,
+  {id:"m23", n:"ساڠي المهرّج الشرّير", ar:"ساڠي المهرّج الشرّير", fam:"spellcaster", attr:"dark", lvl:3, atk:600, def:1500,
    pal:["#1e1a2e","#a06bff","#e4d8ff"], desc:"مهرج البلاط المظلم، لا أحد يعرف من يضحك عليه."},
-  {id:"m24", n:"التمساح الجراحي", e:"Cyber-Tech Alligator", fam:"machine", attr:"wind", lvl:5, atk:2500, def:1600,
+  {id:"m24", n:"التمساح التقنيّ الفضائيّ", ar:"التمساح التقنيّ الفضائيّ", fam:"machine", attr:"wind", lvl:5, atk:2500, def:1600,
    pal:["#1a2226","#7fd0b0","#d8fff0"], desc:"آلة على شكل تمساح، فكّها يقص الفولاذ."},
 
   /* ---- وحش الدمج ---- */
-  {id:"m30", n:"كايميرا، وحش الأسطورة", e:"Chimera the Flying Mythical Beast", fam:"beast", attr:"dark", lvl:6, atk:2100, def:1800,
+  {id:"m30", n:"كايميرا - الوحش الأسطوريّ الطائر", ar:"كايميرا - الوحش الأسطوريّ الطائر", fam:"beast", attr:"dark", lvl:6, atk:2100, def:1800,
    pal:["#241428","#d85ab0","#ffd0ee"], desc:"ثلاثة وحوش في واحد: غزال وبيرفوميت وجناح. لا يوجد في أي مجموعة."},
 ];
 
 /* التعاليم */
 const SPELLS = [
-  {id:"s01", n:"قدر الطمع", e:"Pot of Greed", sub:"عادية", eff:"draw", val:2,
+  {id:"s01", n:"وعاء الطمع", ar:"وعاء الطمع", sub:"عادية", eff:"draw", val:2,
    desc:"اسحب كارتين من مجموعتك."},
-  {id:"s02", n:"إحياء الوحش", e:"Monster Reborn", sub:"عادية", eff:"revive",
+  {id:"s02", n:"ولاّدة الوحوش", ar:"ولاّدة الوحوش", sub:"عادية", eff:"revive",
    desc:"استدعِ وحشاً من مقبرتك في وضع الدفاع."},
-  {id:"s03", n:"سيوف النور الكاشفة", e:"Swords of Revealing Light", sub:"عادية", eff:"swords",
+  {id:"s03", n:"سيوف الضّوء الكاشف", ar:"سيوف الضّوء الكاشف", sub:"عادية", eff:"swords",
    desc:"خصمك لا يستطيع الهجوم لثلاثة أدوار."},
-  {id:"s04", n:"الثقب الأسود", e:"Dark Hole", sub:"عادية", eff:"wipe",
+  {id:"s04", n:"الثقب الأسود", ar:"الثقب الأسود", sub:"عادية", eff:"wipe",
    desc:"دمّر كل الوحوش على الملعب، لك وخصمك."},
-  {id:"s05", n:"البوليمرة", e:"Polymerization", sub:"عادية", eff:"fusion",
+  {id:"s05", n:"الانصهار", ar:"الانصهار", sub:"عادية", eff:"fusion",
    desc:"دمج: ضحِّ بوحشين لك لاستدعاء كايميرا (2100/1800)."},
-  {id:"s06", n:"هجوم السحر الأسود", e:"Dark Magic Attack", sub:"عادية", eff:"darkMagicAttack",
+  {id:"s06", n:"هجوم فارس الظّلاّم", ar:"هجوم فارس الظّلاّم", sub:"عادية", eff:"darkMagicAttack",
    desc:"إذا كان ساحر الظلام على ملعبك: دمّر كل تعاليم وفخاخ الخصم."},
-  {id:"s07", n:"ألف سكين", e:"Thousand Knives", sub:"عادية", eff:"thousandKnives",
+  {id:"s07", n:"الألف سكّين", ar:"الألف سكّين", sub:"عادية", eff:"thousandKnives",
    desc:"إذا كان ساحر الظلام على ملعبك: دمّر وحشاً واحداً عند الخصم."},
-  {id:"s08", n:"متحكم العدو", e:"Enemy Controller", sub:"سريعة", eff:"enemyController",
+  {id:"s08", n:"المُتحكم بالخصم", ar:"المُتحكم بالخصم", sub:"سريعة", eff:"enemyController",
    desc:"حوّل وحش الخصم إلى وضع الدفاع."},
-  {id:"s10", n:"ديان كيتو سيدة الشفاء", e:"Dian Keto the Cure Master", sub:"عادية", eff:"heal", val:1000,
+  {id:"s10", n:"ديان كيتو سيدة العلاج", ar:"ديان كيتو سيدة العلاج", sub:"عادية", eff:"heal", val:1000,
    desc:"استعد 1000 نقطة حياة."},
 ];
 
 /* الفخاخ */
 const TRAPS = [
-  {id:"t01", n:"حفرة الفخ", e:"Trap Hole", trg:"oppSummon", eff:"destroySummoned", val:1000,
+  {id:"t01", n:"الوجرة", ar:"الوجرة", trg:"oppSummon", eff:"destroySummoned", val:1000,
    desc:"عندما يستدعي الخصم وحشاً هجومه 1000 أو أكثر: دمّره."},
-  {id:"t02", n:"قوة المرآة", e:"Mirror Force", trg:"attack", eff:"mirrorForce",
+  {id:"t02", n:"المرآة العاكسة", ar:"المرآة العاكسة", trg:"attack", eff:"mirrorForce",
    desc:"عندما يهاجم الخصم: ألغِ الهجوم ودمّر كل وحوشه في وضع الهجوم."},
-  {id:"t03", n:"إلغاء الهجوم", e:"Negate Attack", trg:"attack", eff:"negateAttack",
+  {id:"t03", n:"إبطال الهجوم", ar:"إبطال الهجوم", trg:"attack", eff:"negateAttack",
    desc:"عندما يهاجم الخصم: ألغِ الهجوم."},
-  {id:"t04", n:"فيروس سحق الكروت", e:"Crush Card Virus", trg:"attack", eff:"crushVirus",
+  {id:"t04", n:"الورقة الساحقة", ar:"الورقة الساحقة", trg:"attack", eff:"crushVirus",
    desc:"عندما يهاجم الخصم: دمّر كل وحوشه المكشوفة هجومها 1500 أو أكثر."},
-  {id:"t05", n:"دائرة تقييد السحر", e:"Spellbinding Circle", trg:"attack", eff:"bind",
+  {id:"t05", n:"حلقة الرّبط الخارقة", ar:"حلقة الرّبط الخارقة", trg:"attack", eff:"bind",
    desc:"عندما يهاجم الخصم: ألغِ الهجوم، والوحش المهاجم لا يهاجم بعدها."},
 ];
 
@@ -2683,7 +2688,7 @@ function renderPanes(){
   const meta = c.type==="monster"
     ? `مستوى ${c.lvl} · ${ATTR[c.attr]||""} · هجوم (هـ) ${c.atk} · دفاع (د) ${c.def}` + (c.lvl>4?`<br><span style="color:var(--gold)">يحتاج ${tributesNeeded(c.lvl)} تضحية</span>`:"")
     : (c.type==="spell" ? `تعليم · ${c.sub||""}` : "فخ");
-  cdesc.innerHTML = `<b>${esc(c.n)}</b><br><span style="color:var(--dim);font-size:11px">${esc(c.e||"")}</span><br><br>${meta}<br><br>${esc(c.desc||"")}`;
+  cdesc.innerHTML = `<b>${esc(c.n)}</b><br><br>${meta}<br><br>${esc(c.desc||"")}`;
 }
 
 function renderLog(){
