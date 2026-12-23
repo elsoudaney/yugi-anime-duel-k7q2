@@ -536,6 +536,18 @@ body{touch-action:manipulation}
 .playfield .arena{padding:10px 10px 26px}
 .playfield .arena .board{background:linear-gradient(180deg,#1a5754 0%,#0e3a3b 40%,#08262a 100%);box-shadow:inset 0 3px 0 rgba(180,255,255,.16),inset 0 -26px 50px rgba(0,0,0,.6),0 16px 0 -5px #03181a,0 30px 60px rgba(0,0,0,.8),0 0 70px rgba(60,190,200,.12)}
 .arena{background:radial-gradient(80% 60% at 50% -10%,rgba(190,245,255,.18),transparent 66%),radial-gradient(120% 95% at 50% 52%,rgba(18,64,66,.65),rgba(2,10,12,.97) 76%)}
+
+/* ====== أعمدة موحّدة: الوحش فوق التعليم والفخ، وكل خانة بحجم كارت ====== */
+.half{display:grid;grid-template-columns:repeat(7,var(--cw));grid-template-rows:repeat(2,var(--zh));
+  gap:var(--gap);justify-content:center;align-content:center}
+.half .slot,.half .slot.fs,.half .pile{width:100%;height:100%;flex:none}
+.half .slot .card{width:calc(var(--zh)*.645);height:calc(var(--zh)*.94);--ccw:calc(var(--zh)*.645)}
+.half .pile{display:grid;place-items:center;font-size:calc(var(--zh)*.125);line-height:1.1;text-align:center}
+.half .pile .n{font-size:calc(var(--zh)*.115)}
+.slot:empty:after{font-size:calc(var(--cw)*.075)}
+
+/* المنصة تنتهي فوق شريط الأزرار */
+.playfield .arena .board{justify-content:center;padding:10px 8px 50px}
 </style>
 </head>
 <body>
@@ -619,33 +631,9 @@ body{touch-action:manipulation}
       <div class="arena">
         <div class="foehand" id="foehand"></div>
         <div class="board">
-          <div class="half opp">
-            <div class="piles deckgroup">
-              <div class="pile" data-side="opp" data-pile="deck">مجموعة<span class="n">0</span></div>
-              <div class="pile" data-side="opp" data-pile="gy">مقبرة<span class="n">0</span></div>
-            </div>
-            <div class="rows">
-              <div class="row strow"></div>
-              <div class="row monrow"></div>
-            </div>
-            <div class="piles extragroup">
-              <div class="pile" data-side="opp" data-pile="extra">إضافي<span class="n">0</span></div>
-            </div>
-          </div>
+          <div class="half opp"></div>
           <div class="mid"><div class="lastlog" id="lastlog"></div><span class="phase-tag"></span></div>
-          <div class="half me">
-            <div class="piles deckgroup">
-              <div class="pile" data-side="me" data-pile="gy">مقبرة<span class="n">0</span></div>
-              <div class="pile" data-side="me" data-pile="deck">مجموعة<span class="n">0</span></div>
-            </div>
-            <div class="rows">
-              <div class="row monrow"></div>
-              <div class="row strow"></div>
-            </div>
-            <div class="piles extragroup">
-              <div class="pile" data-side="me" data-pile="extra">إضافي<span class="n">0</span></div>
-            </div>
-          </div>
+          <div class="half me"></div>
         </div>
         <div id="miniDock"></div>
         <div id="playpop"></div>
@@ -2552,27 +2540,32 @@ function wireMonsterSlot(slot, plIdx, zi){
 function fit(){
   const arena = $(".arena");
   if(!arena) return;
+  const bd = $(".board");
   const root = document.documentElement;
-  const W = arena.clientWidth - 6;
-  const H = arena.clientHeight - 24;
-  const sideW = Math.max(24, Math.min(46, W*0.072));
+  const acs = getComputedStyle(arena);
+  const bcs = bd ? getComputedStyle(bd) : null;
+  const padW = parseFloat(acs.paddingLeft)+parseFloat(acs.paddingRight) + (bcs?parseFloat(bcs.paddingLeft)+parseFloat(bcs.paddingRight):0);
+  const padH = parseFloat(acs.paddingTop)+parseFloat(acs.paddingBottom) + (bcs?parseFloat(bcs.paddingTop)+parseFloat(bcs.paddingBottom):0);
+  const W = arena.clientWidth - padW - 6;
+  const H = arena.clientHeight - padH - 6;
   const gap = W<480 ? 4 : (W<760? 5 : 7);
-  root.style.setProperty("--sidew", sideW+"px");
   root.style.setProperty("--gap", gap+"px");
   const hz = $(".handzone");
   const handW = (hz ? hz.clientWidth : W) - 10;
   const hcw = Math.min(handW/4.35, 126);
   root.style.setProperty("--hcw", hcw+"px");
-  const availW = W - sideW*2 - gap*4 - 8;
-  const availH = H - 6;
   const midH = 24;
-  const rowH = (availH - midH - gap*4)/4;
   const wide = window.matchMedia("(min-width:901px)").matches;
-  const ratio = wide ? 0.88 : 1.45;
-  const perRow = wide ? 5.72 : 5.78;
-  let cw = Math.min((availW - gap*5)/perRow, rowH/ratio);
-  cw = Math.max(30, Math.min(cw, wide?158:120));
+  const cols = 7;
+  const availW = W - gap*(cols-1);
+  const availH = H - midH - gap*3;
+  const rowH = availH/4;
+  let cw = Math.min(availW/cols, wide?200:120);
+  let zh = Math.min(rowH, cw*(wide?1.4:1.9));
+  if(zh < cw*0.52){ cw = Math.min(cw, rowH/0.52); zh = rowH; }
+  cw = Math.max(24, cw); zh = Math.max(18, zh);
   root.style.setProperty("--cw", cw+"px");
+  root.style.setProperty("--zh", zh+"px");
 }
 
 /* ---------- رسم اللوحة ---------- */
@@ -3315,40 +3308,53 @@ function toggleFS(){
 }
 
 function initBoard(){
-  // بناء الأماكن
+  // كل خانة بحجم كارت واحد: ٧ أعمدة × صفّين لكل لاعب
+  // الأعمدة ١..٥ = خمسة أعمدة الوحوش فوق أعمدة التعليم والفخ نفسها
+  // العمود ٦ = المجموعة/المقبرة، العمود ٧ = الدمج/الميدان
+  const mkSlot = (side, type, zi, col, row, cls, label)=>{
+    const d = el("div", "slot " + cls);
+    d.dataset.side = side; d.dataset.type = type; d.dataset.zi = zi;
+    d.dataset.label = label;
+    d.style.gridColumn = String(col); d.style.gridRow = String(row);
+    return d;
+  };
+  const mkPile = (side, kind, col, row, label, cls)=>{
+    const d = el("div", "pile" + (cls ? " " + cls : ""));
+    d.dataset.side = side; d.dataset.pile = kind;
+    d.style.gridColumn = String(col); d.style.gridRow = String(row);
+    d.innerHTML = label + '<span class="n">0</span>';
+    return d;
+  };
   const build = (side, half)=>{
-    const stRow = half.querySelector(".strow");
-    const monRow = half.querySelector(".monrow");
     const plIdx = side==="me" ? 0 : 1;
+    const inner = side==="me" ? 1 : 2;   // الصف المواجه لخط المنتصف
+    const outer = side==="me" ? 2 : 1;   // الصف البعيد
     for(let i=0;i<5;i++){
-      const s = el("div","slot mon");
-      s.dataset.side = side; s.dataset.type="mon"; s.dataset.zi=i;
-      s.dataset.label = "وحش";
-      wireMonsterSlot(s, plIdx, i);
-      monRow.appendChild(s);
-    }
-    for(let i=0;i<5;i++){
-      const s = el("div","slot spl");
-      s.dataset.side = side; s.dataset.type="spl"; s.dataset.zi=i;
-      s.dataset.label = "تعليم وفخ";
-      s.addEventListener("click", ()=>onSlotClick(side,"spl",i));
-      attachLongPress(s, ()=>{
+      const m = mkSlot(side, "mon", i, i+1, inner, "mon", "وحش");
+      wireMonsterSlot(m, plIdx, i);
+      half.appendChild(m);
+
+      const sp = mkSlot(side, "spl", i, i+1, outer, "spl", "تعليم وفخ");
+      sp.addEventListener("click", ()=>onSlotClick(side,"spl",i));
+      attachLongPress(sp, ()=>{
         if(!GS.st) return null;
         const z = GS.st.players[plIdx].spells[i];
         if(!z) return null;
         if(z.faceDown) return plIdx===0 ? z.card : null;
         return z.card;
       });
-      stRow.appendChild(s);
+      half.appendChild(sp);
     }
-    const f = el("div","slot fs");
-    f.dataset.side = side; f.dataset.type="fs";
-    f.dataset.label = "ميدان";
+    half.appendChild(mkPile(side, "deck", 6, inner, "مجموعة"));
+    half.appendChild(mkPile(side, "gy", 6, outer, "مقبرة", "gy"));
+    half.appendChild(mkPile(side, "extra", 7, inner, "إضافي", "extra"));
+
+    const f = mkSlot(side, "fs", 0, 7, outer, "fs", "ميدان");
     f.addEventListener("click", ()=>{
-      const pl = GS.st.players[side==="me"?0:1];
+      const pl = GS.st.players[plIdx];
       if(pl.field) showZoom(pl.field.card);
     });
-    stRow.appendChild(f);
+    half.appendChild(f);
   };
   build("opp", $(".half.opp"));
   build("me", $(".half.me"));
