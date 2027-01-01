@@ -2237,7 +2237,7 @@ document.addEventListener("pointercancel", hideCurTip, true);
 /* ================================================================================
    v47 — شريط «فيه نسخة جديدة» + سطر النسخة
    ================================================================================ */
-const BUILD_VER = "v53";
+const BUILD_VER = "v54";
 window.__BUILD = BUILD_VER;
 function showUpdateBar(){
   if(document.getElementById("updbar")) return;

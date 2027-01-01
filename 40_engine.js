@@ -882,7 +882,7 @@ async function phaseTo(p){
     const nm = (typeof PHASE_AR==="object" && PHASE_AR[p]) || p;
     H.phaseAnim && H.phaseAnim(nm);
     H.render();
-    await H.sleep(1000);
+    await H.sleep(500);   /* v54: نصف ثانية */
     s.phase = p;
   } finally {
     s.phtrans = 0;
