@@ -622,3 +622,14 @@ body:not(.no-cardimg) .card.hasimg{border-color:rgba(227,189,114,.75)}
   background:linear-gradient(180deg,#f6dfae,#e3bd72);color:#20180a;font-size:11px;font-weight:800;
   display:grid;place-items:center;padding:0 4px;box-shadow:0 2px 6px rgba(0,0,0,.5)}
 .sethint{position:relative;z-index:1;font-size:11px;color:var(--dim);padding:0 14px 10px}
+
+
+/* ---------- مؤشر الماوس (Cursor) ---------- */
+:root{
+  --cur-arrow:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2226%22%20height%3D%2226%22%20viewBox%3D%220%200%2026%2026%22%3E%3Cpath%20d%3D%22M3%202%20L3%2021%20L8.3%2016.2%20L11.8%2023.4%20L15.5%2021.7%20L12%2014.6%20L19.3%2014%20Z%22%20fill%3D%22%23f6dfae%22%20stroke%3D%22%23120d1c%22%20stroke-width%3D%222.2%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M3%202%20L3%2021%20L8.3%2016.2%20L11.8%2023.4%20L15.5%2021.7%20L12%2014.6%20L19.3%2014%20Z%22%20fill%3D%22none%22%20stroke%3D%22%23e3bd72%22%20stroke-width%3D%22.9%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E") 3 2, default;
+  --cur-hand:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2226%22%20height%3D%2226%22%20viewBox%3D%220%200%2026%2026%22%3E%3Cg%20fill%3D%22%23f6dfae%22%20stroke%3D%22%23120d1c%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M7.4%2014%20V4.8%20a2.1%202.1%200%200%201%204.2%200%20V12%22%2F%3E%3Cpath%20d%3D%22M11.6%2012.4%20V10.6%20a1.9%201.9%200%200%201%203.8%200%20V12.8%22%2F%3E%3Cpath%20d%3D%22M15.4%2012.9%20V11.9%20a1.8%201.8%200%200%201%203.6%200%20V14%22%2F%3E%3Cpath%20d%3D%22M7.4%2013%20v3%20c0%203.6%202.2%205.8%205.8%205.8%20h1.2%20c3.6%200%205.6-2.2%205.6-5.8%20v-4.4%22%2F%3E%3Cpath%20d%3D%22M6.8%2013.2c-1.4-.4-2.7.5-2.8%201.9-.1%201.1.7%202%201.8%202.2l1.6.2%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") 9 3, pointer;
+}
+html{cursor:var(--cur-arrow)}
+html :is(a,button,label,summary,[role="button"],[onclick],
+  .btn,.iconbtn,.opt,.chip,.act-btn,.pcell,.pcell .card,
+  .hand .card,.card.act,.slot,.slot.valid,.zoomcard){cursor:var(--cur-hand)}
