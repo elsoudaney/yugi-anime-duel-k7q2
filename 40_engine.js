@@ -879,11 +879,11 @@ async function phaseTo(p){
   while(s.phtrans){ await H.sleep(40); }          /* لو فيه انتقال شغال، استنى ما يخلص */
   s.phtrans = 1;
   try{
-    const nm = (typeof PHASE_AR==="object" && PHASE_AR[p]) || p;
-    H.phaseAnim && H.phaseAnim(nm);
     H.render();
     await H.sleep(500);   /* v54: نصف ثانية */
     s.phase = p;
+    const nm = (typeof PHASE_AR==="object" && PHASE_AR[p]) || p;
+    H.phaseAnim && H.phaseAnim(nm);   /* v56: اللافتة بتتغيّر مع المرحلة في نفس اللحظة */
   } finally {
     s.phtrans = 0;
   }

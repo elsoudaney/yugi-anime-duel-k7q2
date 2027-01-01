@@ -139,17 +139,64 @@ function cardHTML(card, o){
     ? `<div class="type">[${ATTR[card.attr]||""} / ${FAM_AR[card.fam]||card.fam||""}]</div>`
     : `<div class="type">[${esc(card.sub||"")}]</div>`;
   const stats = isMon
-    ? `<div class="stats"><span class="a"><i>ATK</i><b>${a}</b></span><span class="d"><i>DEF</i><b>${d}</b></span></div>`
-    : `<div class="stats"><span><i>${esc(card.sub||"")}</i></span></div>`;
+    ? `<div class="stats"><b class="a">${a}</b><b class="d">${d}</b></div>`
+    : `<div class="stats"><b class="t">${esc(card.sub||"")}</b></div>`;
   const buff = (o.buff? `<div class="buff">${o.buff}</div>`:"");
   return `<div class="${cls}" data-cid="${card.id}">
-    <div class="name">${esc(card.n)}</div>${lvl}
-    <div class="art"><img class="pic" alt="" src="cards/${card.id}${ARTV2[card.id]?"-v2":""}.png" onload="this.closest('.card').classList.add('hasimg')" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='${card.id}.png';}else{this.remove();}"><span class="ph"></span></div>
-    ${typeLine}${stats}${buff}</div>`;
+    <img class="face" alt="" src="cards/${isMon?"m02":card.id}.png" onerror="if(this.dataset.f!=='1'){this.dataset.f='1';this.src='cards/m02.png'}">
+    <div class="art"><img class="pic" alt="" src="cards/${card.id}${ARTV2[card.id]?"-v2":""}.png" onload="this.closest('.card').classList.add('hasimg')" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='${card.id}.png';}else{this.remove();}"><div class="scrim"></div><div class="name"><span>${esc(card.n)}</span></div></div>
+    ${lvl}${typeLine}${stats}${buff}</div>`;
 }
 
 /* الصور المحفوظة في الكاش بتتحمّل فوراً من غير حدث load → نتأكد إن كلاس الصورة الكاملة اتحط */
+
+/* ===== v55: تركيب وش الكارت — ستايل داخلي بأهمية عالية، بيغلب أي قاعدة قديمة ===== */
+function composeCards(root){
+  const S=(el,o)=>{ if(!el) return; for(const k in o) el.style.setProperty(k,o[k],"important"); };
+  (root||document).querySelectorAll(".card").forEach(c=>{
+    S(c,{position:"relative",display:"block",overflow:"hidden","container-type":"size",border:"0",padding:"0","box-sizing":"border-box"});
+    const q=(sel)=>c.querySelector(":scope>"+sel);
+    S(q(".face"),{position:"absolute",left:"0",top:"0",width:"100%",height:"100%","object-fit":"fill","z-index":"0",display:"block"});
+    const art=q(".art");
+    S(art,{position:"absolute",left:"3.5%",top:"2%",width:"93.68%",height:"64.33%",right:"auto",bottom:"auto",
+           overflow:"hidden","z-index":"1","min-height":"0"});
+    if(art){
+      S(art.querySelector(".pic"),{position:"absolute",left:"0",top:"0",width:"100%",height:"100%","object-fit":"cover","z-index":"1"});
+      S(art.querySelector(".scrim"),{position:"absolute",left:"0",right:"0",bottom:"0",height:"42%","z-index":"2",
+        background:"linear-gradient(to top,rgba(8,6,2,.8),rgba(8,6,2,0))","pointer-events":"none"});
+      S(art.querySelector(".name"),{position:"absolute",left:"0",right:"0",bottom:"9%",top:"auto",display:"block",
+        height:"auto","max-height":"none","min-height":"0",padding:"0 2%",margin:"0",background:"transparent",
+        border:"0",color:"#FDF3D8","text-align":"center","font-weight":"700","line-height":"1.05",
+        "font-size":"3.4cqh","text-shadow":"0 0 1px rgba(0,0,0,.92),0 1px 2px rgba(0,0,0,.92)","z-index":"3",
+        overflow:"hidden"});
+      const sp=art.querySelector(".name span");
+      if(sp) S(sp,{display:"block",overflow:"hidden","text-overflow":"ellipsis","white-space":"nowrap"});
+    }
+    const lvl=q(".lvl");
+    S(lvl,{position:"absolute",left:"0",right:"0",top:"63.4%",bottom:"auto",height:"9.7%","max-height":"none",
+      "min-height":"0",display:"flex","flex-direction":"row","align-items":"center","justify-content":"center",
+      gap:".35%",padding:"0",background:"linear-gradient(180deg,#a06c2f,#8a5a26)",border:"0","z-index":"2",overflow:"hidden"});
+    if(lvl) lvl.querySelectorAll("i").forEach(i=>S(i,{width:"auto",height:"3.6cqh","aspect-ratio":"1/1",
+      "border-radius":"50%",background:"radial-gradient(circle at 35% 30%,#ffd76a,#c8901a 65%,#6d4a05)",
+      "box-shadow":"0 0 2px rgba(0,0,0,.55)","min-width":"0"}));
+    S(q(".type"),{position:"absolute",left:"6.02%",right:"6.21%",top:"73.9%",bottom:"auto",height:"auto",
+      "font-size":"2.2cqh",color:"#3a2a08","font-weight":"700","text-align":"center",background:"#F9F2B8",border:"0",padding:"0 2%",
+      "z-index":"2",overflow:"hidden","white-space":"nowrap","text-overflow":"ellipsis"});
+    const st=q(".stats");
+    S(st,{position:"absolute",left:"0",right:"0",top:"82%",bottom:"auto",height:"10.2%",display:"block",
+      background:"transparent",border:"0",padding:"0","z-index":"2",overflow:"visible"});
+    if(st){
+      S(st.querySelector("b.a"),{position:"absolute",left:"10.87%",top:"0",width:"35.05%",height:"100%",display:"flex",
+        "align-items":"center","justify-content":"center","font-size":"2.15cqh","font-weight":"800",color:"#241705","letter-spacing":"0",background:"#F0E6A6","border-radius":"2px"});
+      S(st.querySelector("b.d"),{position:"absolute",left:"54.47%",top:"0",width:"35.04%",height:"100%",display:"flex",
+        "align-items":"center","justify-content":"center","font-size":"2.15cqh","font-weight":"800",color:"#241705","letter-spacing":"0",background:"#F0E6A6","border-radius":"2px"});
+      S(st.querySelector("b.t"),{position:"absolute",left:"6%",right:"6%",top:"0",height:"100%",display:"flex",
+        "align-items":"center","justify-content":"center","font-size":"2.15cqh","font-weight":"700",color:"#241705"});
+    }
+  });
+}
 function markImgs(root){
+  composeCards(root);
   (root||document).querySelectorAll(".card .pic").forEach(im=>{
     if(im.complete && im.naturalWidth>0) im.closest(".card").classList.add("hasimg");
   });
@@ -601,7 +648,7 @@ function renderHUD(){
   });
   const ph = PHASE_AR[s.phase]||"";
   const tag = $(".phase-tag");
-  if(tag) tag.textContent = `دور ${s.turn} · ${s.players[s.active].name} · ${ph}`;
+  if(tag) tag.textContent = `دور ${s.turn} · ${s.players[s.active].name}`;   /* v56: شال اسم المرحلة من على شريط الخلفية */
   const bn = $("#statusbanner");
   if(bn){
     const aiTurn = !s.over && !!s.players[s.active].isAI;
@@ -625,6 +672,7 @@ function renderHUD(){
       strip.appendChild(d);
     });
   }
+  /* v56: اتشال شريط المرحلة من على اللوحة — الخلفية نضيفة واللافتة والرِيل هما المؤشرين */
   const tb = $("#turnbadge");
   if(tb) tb.textContent = s.active===0 ? "دورك" : "دور الخصم";
 }
@@ -683,6 +731,22 @@ function fanLayout(zone, items, dir){
     c.style.setProperty("--z", String(10+i));
     c.style.marginInlineStart = i ? (-overlap).toFixed(1)+"px" : "0px";
   });
+  /* v56: صف مستقيم، والصف كله بيتظبط جوّه صندوق اللوحة (0..7 كروت) */
+  items.forEach(c=>{ c.style.setProperty("--a","0deg"); c.style.setProperty("--y","0px"); });
+  (function(){
+    const host = document.querySelector("#duel .playfield");
+    const bb = host ? host.getBoundingClientRect() : {bottom: innerHeight};
+    zone.style.transform = "translateY(0px)";
+    let maxB = 0;
+    items.forEach(c=>{ const r=c.getBoundingClientRect(); if(r.bottom>maxB) maxB=r.bottom; });
+    const over = Math.max(0, maxB - bb.bottom + 4);
+    if(over > 0){
+      const cs = getComputedStyle(zone);
+      const curBottom = parseFloat(cs.bottom);
+      if(!isNaN(curBottom)) zone.style.bottom = (curBottom + over).toFixed(1) + "px";
+      else zone.style.transform = "translateY(" + (-over).toFixed(1) + "px)";
+    }
+  })();
   if(top){
     // مروحة الخصم: 70% من الكارت فوق حرف الشاشة، 30% بس بيبان
     const ys = items.map(c=>parseFloat(c.style.getPropertyValue("--y"))||0);
@@ -732,13 +796,16 @@ function renderHand(){
 H.phaseAnim = function(name){
   const host = document.querySelector(".playfield") || document.querySelector("#duel") || document.body;
   let band = document.getElementById("phband");
-  if(!band){ band = document.createElement("div"); band.id = "phband"; host.appendChild(band); }
-  band.innerHTML = '<span>' + esc(name||"") + '</span>';
+  if(!band){
+    band = document.createElement("div"); band.id = "phband";
+    band.appendChild(document.createElement("span"));
+    host.appendChild(band);
+  }
+  const sp = band.firstElementChild;          /* v56: عنصر واحد بس — النص بيتغيّر في مكانه */
+  sp.textContent = name || "";
   band.classList.remove("go");
   void band.offsetWidth;
   band.classList.add("go");
-  const tag = document.querySelector(".phase-tag");
-  if(tag){ tag.classList.remove("phswing"); void tag.offsetWidth; tag.classList.add("phswing"); }
 };
 H.showPlay = (card, label, faceDown, pl)=>{
   UI.lastPlayed = card || null;
@@ -906,13 +973,8 @@ function render(){
   }
   const sNow = GS.st;
   if(!UI.targetReq && !UI.tribute && !UI.sel && !sNow.over && !sNow.players[sNow.active].isAI){
-    const hints = {
-      draw:"مرحلة السحب…", standby:"مرحلة الاستعداد…",
-      main1:"المرحلة الرئيسية ١: استدعِ أو فعّل أو اسحب وحشاً للقتال",
-      battle:"مرحلة القتال: اضغط وحشك ثم اضغط وحش الخصم (أو أرضه لو مفيش وحوش)",
-      main2:"المرحلة الرئيسية ٢: استدعِ أو فعّل، ثم أنهِ الدور",
-      end:"مرحلة النهاية…"};
-    setHint(hints[sNow.phase]||"");
+    /* v57: مفيش أي نص مرحلة على شريط الخلفية — اللافتة والرِيل هما اللي بيقولوا المرحلة */
+    setHint("");
   }
   if(UI.tribute){
     const side = (UI.tribute.side||0)===0 ? "me" : "opp";
@@ -1319,6 +1381,7 @@ function showZoom(card){
   const z = $("#zoom");
   if(z) z.querySelectorAll(".hlab").forEach(x=>x.remove());   /* v49: شارة الفعل مش في التكبير */
   z.querySelector(".big").innerHTML = cardHTML(card,{});
+  composeCards(z);   /* v55: نفس وش الكارت بالظبط في التكبير */
   const t = card.type==="monster"
     ? `مستوى ${card.lvl} · ${ATTR[card.attr]||""} · هجوم (هـ) ${card.atk} · دفاع (د) ${card.def}${card.lvl>4?` · يحتاج ${tributesNeeded(card.lvl)} تضحية`:""}`
     : (card.type==="spell"? "تعليم" : "فخ");
@@ -1386,6 +1449,7 @@ function annBox(){
 }
 H.announce = (text, kind)=>{
   if(!text) return;
+  if(/^ال?مرحلة/.test(text)) return;   /* v56: مفيش نص مرحلة على شريط الخلفية */
   const b = annBox();
   b.textContent = text;
   b.style.color = (kind==="turn") ? "#c6ecff" : "#f9e8bd";
@@ -1851,7 +1915,7 @@ function initBoard(){
   const mkSlot = (side, type, zi, col, row, cls, label)=>{
     const d = el("div", "slot " + cls);
     d.dataset.side = side; d.dataset.type = type; d.dataset.zi = zi;
-    d.dataset.label = label;
+    d.dataset.label = (label==="وحش"||label==="تعليم وفخ") ? "" : label;   /* v56: شال كلام الخلفية من الخانات */
     d.style.gridColumn = String(col); d.style.gridRow = String(row);
     return d;
   };
@@ -2237,7 +2301,7 @@ document.addEventListener("pointercancel", hideCurTip, true);
 /* ================================================================================
    v47 — شريط «فيه نسخة جديدة» + سطر النسخة
    ================================================================================ */
-const BUILD_VER = "v54";
+const BUILD_VER = "v57";
 window.__BUILD = BUILD_VER;
 function showUpdateBar(){
   if(document.getElementById("updbar")) return;
