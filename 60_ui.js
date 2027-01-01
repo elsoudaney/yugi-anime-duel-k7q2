@@ -1081,11 +1081,12 @@ function onSlotClick(side, type, zi){
     if(plIdx===s.active){
       const m = s.players[plIdx].monsters[zi];
       if(m){
-        /* v44: في القتال وملعب الخصم فاضي → هجوم مباشر بضغطة واحدة */
-        if(s.phase==="battle" && canAttack(s.players[s.active], zi) && monsterCount(s.players[1-s.active])===0){
-          UI.sel = null;
-          doAttack(zi, null);
-          return;
+        /* v44/v45: في القتال — ضغطة واحدة بتحسم الهجوم لو الهدف واحد بس */
+        if(s.phase==="battle" && canAttack(s.players[s.active], zi)){
+          const foeP = s.players[1-s.active];
+          const tz = foeP.monsters.map((m,i)=>m?i:-1).filter(i=>i>=0);
+          if(tz.length===0){ UI.sel = null; doAttack(zi, null); return; }   // مباشر
+          if(tz.length===1){ UI.sel = null; doAttack(zi, tz[0]); return; }  // وحش واحد → عليه
         }
         UI.sel = (UI.sel && UI.sel.kind==="mon" && UI.sel.zi===zi) ? null : {kind:"mon", zi};
         render(); return;
