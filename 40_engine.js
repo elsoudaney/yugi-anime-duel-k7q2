@@ -291,6 +291,7 @@ async function activateSpell(pl, handIdx, zoneIdx){
   log(`${pl.name} فعّل تعليم: ${card.n}`, "hl");
   H.sfx("spell");
   H.showPlay && H.showPlay(card, "تعليم", false, pl);
+  await H.fxActivate(card, "تعليم");
 
   if(card.eff==="fieldAtk"){
     if(pl.field){ pl.gy.push(pl.field.card); log(`تعاليم الميدان القديمة ← المقبرة`, null); }
@@ -315,6 +316,7 @@ async function activateSpell(pl, handIdx, zoneIdx){
 
 async function resolveSpell(card, pl){
   const s = st();
+  if(H.fxResolve) await H.fxResolve(card, pl);
   switch(card.eff){
     case "draw": await drawCard(pl, card.val); break;
     case "heal": pl.lp += card.val; log(`${pl.name} استعاد ${card.val} نقطة حياة`, null); H.floatLP(pl, "+"+card.val, "#54c48b"); break;
@@ -515,6 +517,7 @@ async function activateSet(pl, si){
   log(`${pl.name} فعّل ${z.card.type==="trap"?"فخاً":"تعليماً"}: ${z.card.n}`, "hl");
   H.sfx("trap");
   H.showPlay && H.showPlay(z.card, z.card.type==="trap"?"فخ":"تعليم", false, pl);
+  await H.fxActivate(z.card, z.card.type==="trap"?"فخ":"تعليم");
   if(z.card.type==="trap"){
     const card = z.card;
     pl.spells[si]=null; pl.gy.push(card);
@@ -577,7 +580,8 @@ async function declareAttack(ai, ti){
   const target = (ti!==null && ti!==undefined) ? defPl.monsters[ti] : null;
   H.sfx("attack");
   H.render();
-  await H.sleep(180);
+  if(H.fxAttack) await H.fxAttack(s.active, ai, ti);
+  await H.sleep(120);
 
   // فخ عند إعلان الهجوم
   const r = await trapWindow(1-s.active, "attack", {attackerPl:atkPl, attackerZi:ai});
@@ -685,6 +689,7 @@ async function trapWindow(defIdx, trigger, ctx){
     log(`${pl.name} فعّل فخاً: ${card.n}`, "hl");
     H.sfx("trap");
     H.showPlay && H.showPlay(card, "فخ", false, pl);
+    await H.fxActivate(card, "فخ");
     H.render();
     await H.sleep(220);
     const res = await resolveTrapEffect(card, pl, ctx);
@@ -696,6 +701,7 @@ async function trapWindow(defIdx, trigger, ctx){
 }
 
 async function resolveTrapEffect(card, pl, ctx){
+  if(H.fxResolve) await H.fxResolve(card, pl);
   const s = st();
   const foe = s.players[1-s.players.indexOf(pl)];
   switch(card.eff){
