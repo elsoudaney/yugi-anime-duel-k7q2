@@ -4,7 +4,13 @@ const $$ = s=>Array.from(document.querySelectorAll(s));
 const el = (t,c,h)=>{ const d=document.createElement(t); if(c)d.className=c; if(h!==undefined)d.innerHTML=h; return d; };
 const esc = s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
 
-const UI = { sel:null, targetReq:null, tribute:null, zoomCard:null, sound:true, handSet:null };
+const UI = { sel:null, targetReq:null, tribute:null, zoomCard:null, sound:true, handSetUid:null, dragActive:false };
+let TOUCH_MODE = !!(navigator.maxTouchPoints > 0 && !(window.matchMedia && window.matchMedia("(any-pointer:fine)").matches));
+function setTouchMode(v){
+  if(TOUCH_MODE === v) return;
+  TOUCH_MODE = v;
+  if(GS.st) renderHand();
+}
 
 /* ---------- الصوت ---------- */
 let AC=null;
@@ -206,6 +212,7 @@ function wireHandCard(el, idx, pl, interactive){
     if(!card) return;
     zones = legalDropZones(card, pl);
     if(!zones.length){ setHint("لا توجد خانة مناسبة لهذا الكارت الآن"); return; }
+    UI.dragActive = true; calloutHide();
     ghost = el2("div","dragghost", cardHTML(card,{}));
     document.body.appendChild(ghost);
     ghost.style.width = getComputedStyle(el).width;
@@ -232,6 +239,7 @@ function wireHandCard(el, idx, pl, interactive){
     const slot = under && under.closest ? under.closest(".slot") : null;
     const legal = !!(slot && slot.classList.contains("drop"));
     if(ghost){ ghost.remove(); ghost=null; }
+    UI.dragActive = false;
     clearHL();
     hovered = null;
     if(!legal){ setHint("أُلغيت — مافيش خانة صالحة"); return; }
@@ -277,6 +285,7 @@ function wireHandCard(el, idx, pl, interactive){
     moveGhost(ev);
   };
   const onUp = ev=>{
+    if(ev && ev.button!==undefined && ev.button>0) return;
     clearTimeout(timer);
     if(dragging){ dragging=false; endDrag(ev); done=true; }
     else if(!done && interactive){ onHandClick(idx); done=true; }
@@ -285,6 +294,7 @@ function wireHandCard(el, idx, pl, interactive){
     window.removeEventListener("pointercancel", onUp);
   };
   el.addEventListener("pointerdown", ev=>{
+    if(ev.button!==undefined && ev.button>0) return;   // الزر الأيمن بيبدّل الفعل بس، مش بينفّذه
     onDown(ev);
     window.addEventListener("pointermove", onMove, {passive:false});
     window.addEventListener("pointerup", onUp);
@@ -293,14 +303,15 @@ function wireHandCard(el, idx, pl, interactive){
   el.addEventListener("contextmenu", ev=>{
     ev.preventDefault(); ev.stopPropagation();
     if(done || !interactive) return;
-    UI.handSet = (UI.handSet===idx) ? null : idx;
+    const card = pl.hand[idx];
+    if(!card) return;
+    UI.handSetUid = (UI.handSetUid===card.uid) ? null : card.uid;
+    const t = handLabel(card, idx, pl);
     const lab = el.querySelector(".hlab");
-    if(lab){
-      const t = handLabel(pl.hand[idx], idx, pl);
-      lab.textContent = t;
-      lab.classList.toggle("set", t==="تعيين");
-    }
-    setHint(UI.handSet===idx ? "الفعل: تعيين (مقلوب) — اضغط الكارت لتنفيذه" : "الفعل: استدعاء — اضغط الكارت لتنفيذه");
+    if(lab){ lab.textContent = t; lab.classList.toggle("set", t==="مقلوب"); }
+    const co = document.getElementById("actCallout");
+    if(co && co.classList.contains("on")) calloutSet(t);
+    setHint(`الفعل: ${t} — اضغط الكارت لتنفيذه`);
   });
   el.addEventListener("dblclick", ev=>{ ev.preventDefault(); if(interactive) showZoom(pl.hand[idx]); });
 }
@@ -627,9 +638,11 @@ function renderHand(){
     const card = wrap.firstElementChild;
     card.dataset.hand = i;
     if(owner===s.active && !s.over && !P(s.active).isAI) card.classList.add("act");
-    const lab = el("div","hlab", esc(handLabel(c, i, pl)));
-    if(handLabel(c, i, pl)==="تعيين") lab.classList.add("set");
-    card.appendChild(lab);
+    if(TOUCH_MODE){
+      const lab = el("div","hlab", esc(handLabel(c, i, pl)));
+      if(handLabel(c, i, pl)==="مقلوب") lab.classList.add("set");
+      card.appendChild(lab);
+    }
     wireHandCard(card, i, pl, owner===s.active && !s.over && !P(s.active).isAI);
     zone.appendChild(card);
   });
@@ -896,16 +909,54 @@ function setHint(t){
 
 /* ---------- أفعال اللاعب ---------- */
 function handLabel(card, i, pl){
-  const setMode = UI.handSet===i;
+  if(!card) return "";
+  const flipped = !!(card.uid && UI.handSetUid === card.uid);
   if(card.type==="monster"){
     const canSum = canNormalSummon(pl) && tributesNeeded(card.lvl)<=monsterCount(pl);
-    return (setMode || !canSum) ? "تعيين" : "استدعاء";
+    if(!canSum) return "مقلوب";
+    return flipped ? "مقلوب" : "استدعاء";
   }
   if(card.type==="spell"){
     const canAct = canActivateFromHand(pl, card);
-    return (setMode || !canAct) ? "تعيين" : "تفعيل";
+    if(!canAct) return "مقلوب";
+    return flipped ? "مقلوب" : "تفعيل";
   }
-  return "تعيين";
+  return "مقلوب";
+}
+
+/* هل الكارت ده فيه فعل متاح دلوقتي؟ (اللافتة بتظهر بس لو فيه فعل) */
+function hasHandAction(card, pl){
+  if(!card) return false;
+  const need = card.type==="monster" ? tributesNeeded(card.lvl) : 0;
+  const canTribute = need<=monsterCount(pl);
+  if(card.type==="monster") return canTribute && (canNormalSummon(pl) || freeZone(pl)>=0);
+  if(card.type==="spell") return canActivateFromHand(pl, card) || freeSpell(pl)>=0;
+  return freeSpell(pl)>=0;
+}
+
+/* ---------- لافتة الفعل اللي بتتبع الماوس ---------- */
+function calloutEl(){
+  let c = document.getElementById("actCallout");
+  if(!c){ c = el("div","",""); c.id = "actCallout"; document.body.appendChild(c); }
+  return c;
+}
+function calloutHide(){ const c = document.getElementById("actCallout"); if(c) c.classList.remove("on"); }
+function calloutSet(txt){
+  const c = calloutEl();
+  if(c.textContent !== txt) c.textContent = txt;
+  c.classList.toggle("set", txt==="مقلوب");
+}
+function calloutMove(cardEl, cx, cy){
+  const c = calloutEl();
+  const r = cardEl.getBoundingClientRect();
+  const w = c.offsetWidth || 74, h = c.offsetHeight || 26;
+  const gap = 12;
+  let x = (cx > r.left + r.width/2) ? (r.right + gap) : (r.left - gap - w);
+  x = Math.max(6, Math.min(window.innerWidth - w - 6, x));
+  let y = cy - h/2;
+  y = Math.max(6, Math.min(window.innerHeight - h - 6, y));
+  c.style.transform = `translate3d(${Math.round(x)}px,${Math.round(y)}px,0)`;
+  c.classList.add("on");
 }
 
 /* الضغط على كارت اليد ينفّذ الفعل المكتوب على اللافتة (استدعاء/تعيين) */
@@ -917,8 +968,7 @@ function onHandClick(i){
   if(owner!==s.active || pl.isAI){ showZoom(pl.hand[i]); return; }
   const card = pl.hand[i];
   if(!card) return;
-  const setMode = UI.handSet===i;
-  UI.handSet = null;
+  const setMode = !!(card.uid && UI.handSetUid === card.uid);
   UI.sel = null;
   if(!isMainPhase()){ showZoom(card); render(); return; }
   if(card.type==="monster"){
@@ -1685,6 +1735,30 @@ function showError(e){
   console.error(e);
   setHint("حدث خطأ غير متوقع — اضغط ☰ ثم ابدأ من جديد");
 }
+
+/* ---------- لافتة الفعل بتتبع الماوس ---------- */
+document.addEventListener("pointermove", ev=>{
+  UI.ptr = {x:ev.clientX, y:ev.clientY};
+  if(TOUCH_MODE || UI.dragActive){ calloutHide(); return; }
+  const t = ev.target && ev.target.closest ? ev.target.closest("#hand .card") : null;
+  if(!t || !t.classList.contains("act")){ calloutHide(); return; }
+  const s = GS.st;
+  if(!s || s.over || !isMainPhase() || UI.targetReq){ calloutHide(); return; }
+  const owner = (GS.mode==="2p") ? s.active : 0;
+  if(owner!==s.active){ calloutHide(); return; }
+  const pl = s.players[owner];
+  const card = pl.hand[+t.dataset.hand];
+  if(!card || !hasHandAction(card, pl)){ calloutHide(); return; }
+  calloutSet(handLabel(card, +t.dataset.hand, pl));
+  calloutMove(t, ev.clientX, ev.clientY);
+}, {passive:true});
+document.addEventListener("pointerdown", ev=>{
+  if(ev.pointerType) setTouchMode(ev.pointerType==="touch");
+  if(ev.button===2) return;
+  calloutHide();
+}, true);
+document.addEventListener("scroll", ()=>calloutHide(), true);
+window.addEventListener("blur", ()=>calloutHide());
 
 document.addEventListener("mouseover", (e)=>{
   const t = e.target && e.target.closest ? e.target.closest(".card[data-cid]") : null;

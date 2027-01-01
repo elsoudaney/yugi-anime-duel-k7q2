@@ -794,7 +794,18 @@ html .mid .phase-tag{display:none}
 .fmenu button[disabled]{opacity:.34;pointer-events:none}
 .fmenu .sep{height:1px;background:rgba(227,189,114,.22);margin:3px 2px}
 
-/* ---------- لافتة فعل كارت اليد (استدعاء / تعيين) ---------- */
+/* ---------- لافتة الفعل اللي بتتبع الماوس ---------- */
+#actCallout{position:fixed;top:0;left:0;z-index:200;pointer-events:none;opacity:0;
+  padding:5px 13px;border-radius:999px;font-family:var(--fh);font-size:12.5px;font-weight:800;white-space:nowrap;
+  color:#221803;background:linear-gradient(180deg,#f7e3b4,#d9b063);
+  border:1px solid rgba(246,223,174,.9);
+  box-shadow:0 6px 18px rgba(0,0,0,.6),0 0 16px rgba(227,189,114,.35);
+  transition:opacity .09s ease}
+#actCallout.on{opacity:1}
+#actCallout.set{background:linear-gradient(180deg,#9fd2ff,#5aa9e6);color:#06121f;border-color:#bfe3ff;
+  box-shadow:0 6px 18px rgba(0,0,0,.6),0 0 16px rgba(90,169,230,.45)}
+
+/* ---------- لافتة فعل كارت اليد (للمس فقط) ---------- */
 .hlab{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.9);opacity:0;pointer-events:none;
   padding:3px 10px;border-radius:8px;background:linear-gradient(180deg,#f7e3b4,#d9b063);color:#221803;
   font-family:var(--fh);font-size:11.5px;font-weight:800;white-space:nowrap;z-index:30;
