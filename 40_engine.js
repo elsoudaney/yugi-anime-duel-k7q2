@@ -89,7 +89,7 @@ async function beginTurn(){
   s.phase = "draw";
   const pl = ME();
   H.announce && H.announce(`دور ${pl.name}`, "turn");
-  if(s.turn===1 && H.duelist) setTimeout(()=>H.duelist("استعد… المبارزة بدأت. وريني شطارتك."), 1750);
+  if(s.turn===1 && H.cutin) setTimeout(()=>H.cutin("start"), 1750);
   pl.normalUsed = false;
   pl.monsters.forEach(m=>{ if(m){ m.attacked=false; m.changed=false; } });
   H.render(); H.hint(`دور ${pl.name} — مرحلة السحب`);
@@ -158,7 +158,6 @@ async function summonMonster(pl, handIdx, zoneIdx, tributes){
   log(`${pl.name} استدعى ${card.n}${need?` (${need} تضحية)`:""}`, "hl");
   H.sfx("summon");
   H.showPlay && H.showPlay(card, "استدعاء", false, pl);
-  if(H.duelist && card.atk>=2000) H.duelist(pl.isAI ? "وحشي الحقيقي… شوف قوته!" : "استعد! هذا الوحش لن يهزم.");
   H.render();
   await afterSummon(pl, zoneIdx);
   return true;
@@ -635,12 +634,16 @@ async function dealDamage(pl, amount, reason){
   const foeIdx = st().players.indexOf(pl)===0?1:0;
   const r = await trapWindow(foeIdx, "damage", {amount});
   if(r.negated){ log(`الضرر أُلغي بفخ.`, null); H.render(); return; }
+  const wasAbove = pl.lp > 2000;
   pl.lp = Math.max(0, pl.lp - amount);
   log(`${pl.name} فقد ${amount} نقطة حياة (${reason})`, "bad");
   H.floatLP(pl, "-"+amount, "#e0574f");
   H.render();
   await H.sleep(160);
-  if(pl.lp<=2000 && pl.lp>0 && !pl._lowLine){ pl._lowLine = true; H.duelist && H.duelist(pl.isAI ? "اقتربت من النهاية." : "لم ينتهِ الأمر بعد!"); }
+  if(!pl.isAI && H.cutin){
+    if(wasAbove && pl.lp<=2000 && pl.lp>0) H.cutin("low2000");
+    else if(amount>=1000) H.cutin("hit1000");
+  }
   if(pl.lp<=0) await endGame(st().players.indexOf(pl)===0?1:0, "نفاد نقاط الحياة");
 }
 
@@ -911,6 +914,6 @@ async function endGame(winnerIdx, reason){
   log(`انتهت المباراة: ${s.players[winnerIdx].name} فاز (${reason})`, "hl");
   H.render();
   await H.sleep(400);
-  if(H.duelist) H.duelist(winnerIdx===0 ? "لا تزال بعيداً عن مستواي…" : "مستحيل! كيف خسرت؟");
+  if(H.cutin) H.cutin(winnerIdx===0 ? "win" : "lose");
   H.onGameOver && H.onGameOver(winnerIdx, reason);
 }

@@ -22,6 +22,7 @@ function beep(type){
       spell:  {f:600, f2:980, d:.22, g:.05,  w:"sine"},
       trap:   {f:400, f2:140, d:.24, g:.06,  w:"triangle"},
       flip:   {f:700, f2:420, d:.12, g:.04,  w:"sine"},
+      cutin:  {f:300, f2:640, d:.26, g:.055, w:"triangle"},
     }[type] || {f:400,f2:400,d:.08,g:.03,w:"sine"};
     const o = AC.createOscillator(), g = AC.createGain();
     o.type = cfg.w; o.frequency.setValueAtTime(cfg.f, t);
@@ -1155,16 +1156,33 @@ H.announce = (text, kind)=>{
   UI.annTimer = setTimeout(()=>{ b.style.opacity = "0"; b.style.scale = ".98"; }, 950);
   UI.annTimer2 = setTimeout(()=>{ b.textContent = ""; }, 1400);
 };
-H.duelist = (line)=>{
+/* ---------- كت-إن المبارز: ينزلق، يثبت ~2 ثانية، ويخرج لوحده ---------- */
+const CUTIN_LINES = {
+  start:  "استعد… المبارزة بدأت. وريني شطارتك.",
+  hit1000:"ضربة موجعة! أكمل، أنا مستمتع.",
+  low2000:"نقاط حياتك على الحافة… استسلم.",
+  win:    "مستحيل! كيف خسرت أمامك؟",
+  lose:   "كما توقعت. لا أحد يهزمني."
+};
+H.cutin = (moment)=>{
   const box = $("#duelist");
-  if(!box || !line) return;
+  if(!box || !moment || !CUTIN_LINES[moment]) return;
+  const s = GS.st;
+  const turn = s ? s.turn : 0;
+  if(UI.cutinTurn !== turn){ UI.cutinTurn = turn; UI.cutinSeen = {}; }
+  if(UI.cutinSeen[moment]) return;          // مش مرتين لنفس اللحظة في نفس الدور
+  if(UI.cutinBusy) return;                   // مفيش كت-إن فوق كت-إن
+  UI.cutinSeen[moment] = true;
   const t = box.querySelector(".dtext");
-  if(t) t.textContent = line;
+  if(t) t.textContent = CUTIN_LINES[moment];
   box.classList.remove("on");
   void box.offsetWidth;
   box.classList.add("on");
-  clearTimeout(UI.duelTimer);
-  UI.duelTimer = setTimeout(()=>box.classList.remove("on"), 3600);
+  H.sfx && H.sfx("cutin");
+  UI.cutinBusy = true;
+  clearTimeout(UI.cutinT1); clearTimeout(UI.cutinT2);
+  UI.cutinT1 = setTimeout(()=>box.classList.remove("on"), 2000);
+  UI.cutinT2 = setTimeout(()=>{ UI.cutinBusy = false; }, 2500);
 };
 
 /* ---------- المجموعات (Sets) وبناء المجموعة ---------- */

@@ -755,17 +755,32 @@ html .mid{background:linear-gradient(180deg,rgba(8,24,16,.85),rgba(6,18,12,.95))
 .phaseannounce.turn{color:#c6ecff;text-shadow:0 2px 18px rgba(120,200,255,.75),0 0 46px rgba(0,0,0,.95)}
 @keyframes annIn{0%{opacity:0;scale:.9}18%{opacity:1;scale:1}74%{opacity:1;scale:1}100%{opacity:0;scale:1.06}}
 
-/* ---------- المبارز (صورة + كلام) ---------- */
-.duelist{position:absolute;left:50%;top:47%;translate:-50% -50%;z-index:62;width:clamp(180px,22vw,300px);
-  display:none;pointer-events:none;filter:drop-shadow(0 16px 34px rgba(0,0,0,.75))}
-.duelist.on{display:block;animation:duelIn .42s cubic-bezier(.2,.8,.25,1) both}
-.duelist .dportrait{border-radius:14px;overflow:hidden;border:2px solid rgba(246,223,174,.7);
-  box-shadow:0 0 34px rgba(227,189,114,.4),inset 0 0 40px rgba(0,0,0,.5)}
-.duelist .dportrait svg{display:block;width:100%;height:auto}
-.duelist .dline{margin-top:8px;background:rgba(9,7,16,.94);border:1px solid rgba(227,189,114,.5);
-  border-radius:12px;padding:9px 11px;font-size:13px;line-height:1.5;color:#f4ecdc}
+/* ---------- المبارز: كت-إن (نص الشاشة + فقاعة كلام) ---------- */
+.duelist{position:absolute;top:0;right:0;bottom:17%;width:52%;z-index:62;pointer-events:none;
+  display:flex;align-items:center;justify-content:center;
+  transform:translateX(106%);opacity:0;
+  transition:transform .45s cubic-bezier(.2,.8,.25,1),opacity .38s ease;
+  background:linear-gradient(270deg,rgba(8,6,14,.88),rgba(8,6,14,.55) 58%,rgba(8,6,14,0))}
+.duelist.on{transform:translateX(0);opacity:1}
+.duelist .dportrait{height:74%;aspect-ratio:200/240;max-width:62%;border-radius:16px;overflow:hidden;
+  border:2px solid rgba(246,223,174,.75);
+  box-shadow:0 0 44px rgba(227,189,114,.45),inset 0 0 50px rgba(0,0,0,.55)}
+.duelist .dportrait svg{display:block;width:100%;height:100%}
+.duelist .dline{position:absolute;left:7%;right:7%;bottom:6%;
+  background:linear-gradient(180deg,rgba(20,15,32,.97),rgba(9,7,16,.97));
+  border:1px solid rgba(227,189,114,.55);border-radius:14px;padding:11px 14px;
+  font-size:clamp(12px,1.15vw,15px);line-height:1.5;color:#f4ecdc;
+  box-shadow:0 14px 30px rgba(0,0,0,.6)}
+.duelist .dline:after{content:"";position:absolute;top:-7px;right:26px;width:12px;height:12px;
+  background:rgba(20,15,32,.97);border-left:1px solid rgba(227,189,114,.55);border-top:1px solid rgba(227,189,114,.55);
+  transform:rotate(45deg)}
 .duelist .dline b{display:block;font-size:10.5px;color:var(--gold2);margin-bottom:3px;letter-spacing:.4px}
-@keyframes duelIn{0%{opacity:0;translate:-50% -46%;scale:.94}100%{opacity:1;translate:-50% -50%;scale:1}}
+@media (max-width:900px){
+  .duelist{width:100%;height:46%;bottom:auto;transform:translateX(106%)}
+  .duelist.on{transform:translateX(0)}
+  .duelist .dportrait{height:72%;max-width:46%}
+  .duelist .dline{bottom:8%;left:5%;right:5%;padding:8px 10px}
+}
 
 /* ---------- المكافأة ---------- */
 .reward{margin-top:10px;font-size:12.5px;color:var(--gold2);min-height:16px}
@@ -1701,7 +1716,7 @@ async function beginTurn(){
   s.phase = "draw";
   const pl = ME();
   H.announce && H.announce(`دور ${pl.name}`, "turn");
-  if(s.turn===1 && H.duelist) setTimeout(()=>H.duelist("استعد… المبارزة بدأت. وريني شطارتك."), 1750);
+  if(s.turn===1 && H.cutin) setTimeout(()=>H.cutin("start"), 1750);
   pl.normalUsed = false;
   pl.monsters.forEach(m=>{ if(m){ m.attacked=false; m.changed=false; } });
   H.render(); H.hint(`دور ${pl.name} — مرحلة السحب`);
@@ -1770,7 +1785,6 @@ async function summonMonster(pl, handIdx, zoneIdx, tributes){
   log(`${pl.name} استدعى ${card.n}${need?` (${need} تضحية)`:""}`, "hl");
   H.sfx("summon");
   H.showPlay && H.showPlay(card, "استدعاء", false, pl);
-  if(H.duelist && card.atk>=2000) H.duelist(pl.isAI ? "وحشي الحقيقي… شوف قوته!" : "استعد! هذا الوحش لن يهزم.");
   H.render();
   await afterSummon(pl, zoneIdx);
   return true;
@@ -2247,12 +2261,16 @@ async function dealDamage(pl, amount, reason){
   const foeIdx = st().players.indexOf(pl)===0?1:0;
   const r = await trapWindow(foeIdx, "damage", {amount});
   if(r.negated){ log(`الضرر أُلغي بفخ.`, null); H.render(); return; }
+  const wasAbove = pl.lp > 2000;
   pl.lp = Math.max(0, pl.lp - amount);
   log(`${pl.name} فقد ${amount} نقطة حياة (${reason})`, "bad");
   H.floatLP(pl, "-"+amount, "#e0574f");
   H.render();
   await H.sleep(160);
-  if(pl.lp<=2000 && pl.lp>0 && !pl._lowLine){ pl._lowLine = true; H.duelist && H.duelist(pl.isAI ? "اقتربت من النهاية." : "لم ينتهِ الأمر بعد!"); }
+  if(!pl.isAI && H.cutin){
+    if(wasAbove && pl.lp<=2000 && pl.lp>0) H.cutin("low2000");
+    else if(amount>=1000) H.cutin("hit1000");
+  }
   if(pl.lp<=0) await endGame(st().players.indexOf(pl)===0?1:0, "نفاد نقاط الحياة");
 }
 
@@ -2523,7 +2541,7 @@ async function endGame(winnerIdx, reason){
   log(`انتهت المباراة: ${s.players[winnerIdx].name} فاز (${reason})`, "hl");
   H.render();
   await H.sleep(400);
-  if(H.duelist) H.duelist(winnerIdx===0 ? "لا تزال بعيداً عن مستواي…" : "مستحيل! كيف خسرت؟");
+  if(H.cutin) H.cutin(winnerIdx===0 ? "win" : "lose");
   H.onGameOver && H.onGameOver(winnerIdx, reason);
 }
 /* ================= ذكاء الخصم ================= */
@@ -2849,6 +2867,7 @@ function beep(type){
       spell:  {f:600, f2:980, d:.22, g:.05,  w:"sine"},
       trap:   {f:400, f2:140, d:.24, g:.06,  w:"triangle"},
       flip:   {f:700, f2:420, d:.12, g:.04,  w:"sine"},
+      cutin:  {f:300, f2:640, d:.26, g:.055, w:"triangle"},
     }[type] || {f:400,f2:400,d:.08,g:.03,w:"sine"};
     const o = AC.createOscillator(), g = AC.createGain();
     o.type = cfg.w; o.frequency.setValueAtTime(cfg.f, t);
@@ -3982,16 +4001,33 @@ H.announce = (text, kind)=>{
   UI.annTimer = setTimeout(()=>{ b.style.opacity = "0"; b.style.scale = ".98"; }, 950);
   UI.annTimer2 = setTimeout(()=>{ b.textContent = ""; }, 1400);
 };
-H.duelist = (line)=>{
+/* ---------- كت-إن المبارز: ينزلق، يثبت ~2 ثانية، ويخرج لوحده ---------- */
+const CUTIN_LINES = {
+  start:  "استعد… المبارزة بدأت. وريني شطارتك.",
+  hit1000:"ضربة موجعة! أكمل، أنا مستمتع.",
+  low2000:"نقاط حياتك على الحافة… استسلم.",
+  win:    "مستحيل! كيف خسرت أمامك؟",
+  lose:   "كما توقعت. لا أحد يهزمني."
+};
+H.cutin = (moment)=>{
   const box = $("#duelist");
-  if(!box || !line) return;
+  if(!box || !moment || !CUTIN_LINES[moment]) return;
+  const s = GS.st;
+  const turn = s ? s.turn : 0;
+  if(UI.cutinTurn !== turn){ UI.cutinTurn = turn; UI.cutinSeen = {}; }
+  if(UI.cutinSeen[moment]) return;          // مش مرتين لنفس اللحظة في نفس الدور
+  if(UI.cutinBusy) return;                   // مفيش كت-إن فوق كت-إن
+  UI.cutinSeen[moment] = true;
   const t = box.querySelector(".dtext");
-  if(t) t.textContent = line;
+  if(t) t.textContent = CUTIN_LINES[moment];
   box.classList.remove("on");
   void box.offsetWidth;
   box.classList.add("on");
-  clearTimeout(UI.duelTimer);
-  UI.duelTimer = setTimeout(()=>box.classList.remove("on"), 3600);
+  H.sfx && H.sfx("cutin");
+  UI.cutinBusy = true;
+  clearTimeout(UI.cutinT1); clearTimeout(UI.cutinT2);
+  UI.cutinT1 = setTimeout(()=>box.classList.remove("on"), 2000);
+  UI.cutinT2 = setTimeout(()=>{ UI.cutinBusy = false; }, 2500);
 };
 
 /* ---------- المجموعات (Sets) وبناء المجموعة ---------- */
