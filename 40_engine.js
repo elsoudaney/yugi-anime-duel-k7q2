@@ -131,6 +131,13 @@ async function drawCard(pl, n){
 
 /* ---------- الاستدعاء ---------- */
 function canNormalSummon(pl){ return !pl.normalUsed && freeZone(pl)>=0; }
+/* v40: ينفع يستدعي الوحش ده؟ التضحية بتفضّي مكان، فالميدان الكامل مش مانع */
+function canPlaceMonster(pl, card){
+  if(!card || card.type!=="monster" || pl.normalUsed) return false;
+  const need = tributesNeeded(card.lvl);
+  if(need > 0) return monsterCount(pl) >= need;
+  return freeZone(pl) >= 0;
+}
 
 function tributeCandidates(pl){
   return pl.monsters.map((m,i)=>({m,i})).filter(x=>x.m);

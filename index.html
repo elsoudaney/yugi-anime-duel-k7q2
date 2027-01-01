@@ -1229,6 +1229,18 @@ html :is(.hand .card,.slot .card)[data-cursor]:active{cursor:var(--cur-down)}
 #curtip span{display:block; white-space:nowrap}
 /* مفيش مؤشر على التاتش — مفيش callout */
 @media (hover:none) and (pointer:coarse){ #curtip{display:none !important} }
+
+/* ================================================================================
+   v40 — أيقونة المرحلة في نص الخانة بالظبط
+   الأيقونة (b) بتتوسّط أفقي ورأسي في الخانة، والاسم (i) بيتعلق تحتها مطلق
+   فمش بيزقّها ولا بيأثر على توسيطها، ونفس الحاجة في الحالة النشطة.
+   ================================================================================ */
+html .phaserail .ph{position:relative;display:flex;align-items:center;justify-content:center;
+  flex-direction:row;gap:0;padding:2px 1px}
+html .phaserail .ph b{display:block;line-height:1;letter-spacing:0;font-weight:800}
+html .phaserail .ph i{position:absolute;left:0;right:0;top:calc(50% + 0.72em);
+  display:block;font-style:normal;font-weight:700;line-height:1;letter-spacing:0;
+  font-size:.66em;text-align:center;opacity:.95}
 </style>
 </head>
 <body>
@@ -2106,6 +2118,13 @@ async function drawCard(pl, n){
 
 /* ---------- الاستدعاء ---------- */
 function canNormalSummon(pl){ return !pl.normalUsed && freeZone(pl)>=0; }
+/* v40: ينفع يستدعي الوحش ده؟ التضحية بتفضّي مكان، فالميدان الكامل مش مانع */
+function canPlaceMonster(pl, card){
+  if(!card || card.type!=="monster" || pl.normalUsed) return false;
+  const need = tributesNeeded(card.lvl);
+  if(need > 0) return monsterCount(pl) >= need;
+  return freeZone(pl) >= 0;
+}
 
 function tributeCandidates(pl){
   return pl.monsters.map((m,i)=>({m,i})).filter(x=>x.m);
@@ -3382,9 +3401,9 @@ document.addEventListener("pointerdown", ()=>{ UI.suppressClick = false; }, true
 function legalDropZones(card, pl){
   const out = [];
   if(card.type==="monster"){
-    if(pl.normalUsed) return out;
-    if(tributesNeeded(card.lvl) > monsterCount(pl)) return out;
-    pl.monsters.forEach((m,i)=>{ if(!m) out.push({side:"me", type:"mon", zi:i}); });
+    if(!canPlaceMonster(pl, card)) return out;
+    const needD = tributesNeeded(card.lvl);
+    pl.monsters.forEach((m,i)=>{ if(needD>0 || !m) out.push({side:"me", type:"mon", zi:i}); });
   } else if(card.type==="trap"){
     pl.spells.forEach((z,i)=>{ if(!z) out.push({side:"me", type:"spl", zi:i}); });
   } else {
@@ -3525,7 +3544,7 @@ function wireMonsterSlot(slot, plIdx, zi){
     clearTimeout(timer);
     timer = setTimeout(()=>{
       const m = GS.st && GS.st.players[plIdx].monsters[zi];
-      if(m && !m.faceDown){
+      if(m && (!m.faceDown || plIdx===GS.st.active)){
         done=true; UI.suppressClick=true;
         setTimeout(()=>{UI.suppressClick=false;},700);
         showZoom(m.card);
@@ -3937,7 +3956,7 @@ function renderPanes(){
     const dc = UI.paneCard || (UI.lastPlayed && !UI.lastPlayedFaceDown ? UI.lastPlayed : null);
     if(dc && !GS.st.over){
       dock.classList.add("on");
-      dock.innerHTML = `<div class="mini">${cardHTML(dc,{})}</div><div class="cap">تفاصيل</div>`;
+      dock.innerHTML = `<div class="mini">${cardHTML(dc,{faceDown:!!UI.paneDown})}</div><div class="cap">تفاصيل</div>`;
       dock.onclick = ()=>showZoom(dc);
     } else {
       dock.classList.remove("on");
@@ -3949,17 +3968,17 @@ function renderPanes(){
   if(UI.sel){
     const pl = s.players[s.active];
     if(UI.sel.kind==="hand") card = pl.hand[UI.sel.idx]||null;
-    else if(UI.sel.kind==="mon"){ const m = pl.monsters[UI.sel.zi]; card = (m && !m.faceDown) ? m.card : null; }
-    else if(UI.sel.kind==="spl"){ const z = pl.spells[UI.sel.zi]; card = (z && !z.faceDown) ? z.card : null; }
+    else if(UI.sel.kind==="mon"){ const m = pl.monsters[UI.sel.zi]; card = m ? m.card : null; }   /* v40: المقلوب بتاعك بيتعرض */
+    else if(UI.sel.kind==="spl"){ const z = pl.spells[UI.sel.zi]; card = z ? z.card : null; }
   }
-  if(card) UI.paneCard = card;
+  if(card){ UI.paneCard = card; if(UI.sel) UI.paneDown = false; }
   const c = card || UI.paneCard;
   if(!c){
     cpv.innerHTML = "";
     cdesc.innerHTML = '<span style="color:var(--dim)">اضغط على أي كارت في يدك أو على الملعب لعرض تفاصيله هنا.</span>';
     return;
   }
-  cpv.innerHTML = cardHTML(c,{});
+  cpv.innerHTML = cardHTML(c,{faceDown:!!UI.paneDown});
   const meta = c.type==="monster"
     ? `مستوى ${c.lvl} · ${ATTR[c.attr]||""} · هجوم (هـ) ${c.atk} · دفاع (د) ${c.def}` + (c.lvl>4?`<br><span style="color:var(--gold)">يحتاج ${tributesNeeded(c.lvl)} تضحية</span>`:"")
     : (c.type==="spell" ? `تعليم · ${c.sub||""}` : "فخ");
@@ -4171,9 +4190,10 @@ function handLabel(card, i, pl){
   if(!card) return "";
   const flipped = !!(card.uid && UI.handSetUid === card.uid);
   if(card.type==="monster"){
-    const canSum = canNormalSummon(pl) && tributesNeeded(card.lvl)<=monsterCount(pl);
+    const canSum = canPlaceMonster(pl, card);
     if(!canSum) return "مقلوب";
-    return flipped ? "مقلوب" : "استدعاء";
+    if(flipped) return "مقلوب";
+    return tributesNeeded(card.lvl)>0 ? "تضحية" : "استدعاء";
   }
   if(card.type==="spell"){
     const canAct = canActivateFromHand(pl, card);
@@ -4186,9 +4206,7 @@ function handLabel(card, i, pl){
 /* هل الكارت ده فيه فعل متاح دلوقتي؟ (اللافتة بتظهر بس لو فيه فعل) */
 function hasHandAction(card, pl){
   if(!card) return false;
-  const need = card.type==="monster" ? tributesNeeded(card.lvl) : 0;
-  const canTribute = need<=monsterCount(pl);
-  if(card.type==="monster") return canTribute && (canNormalSummon(pl) || freeZone(pl)>=0);
+  if(card.type==="monster") return canPlaceMonster(pl, card);
   if(card.type==="spell") return canActivateFromHand(pl, card) || freeSpell(pl)>=0;
   return freeSpell(pl)>=0;
 }
@@ -4231,9 +4249,12 @@ function onHandClick(i){
   UI.sel = null;
   if(!isMainPhase()){ showZoom(card); render(); return; }
   if(card.type==="monster"){
-    if(!canNormalSummon(pl)){ setHint("استخدمت استدعاءك الطبيعي هذا الدور — تعيّن أو تستنى الدور الجاي."); render(); return; }
-    const need = tributesNeeded(card.lvl);
-    if(need>monsterCount(pl)){ setHint(`مستوى ${card.lvl}: محتاج ${need} تضحية.`); render(); return; }
+    if(!canPlaceMonster(pl, card)){
+      const need = tributesNeeded(card.lvl);
+      if(pl.normalUsed) setHint("استخدمت استدعاءك الطبيعي هذا الدور — تعيّن أو تستنى الدور الجاي.");
+      else setHint(`مستوى ${card.lvl}: محتاج ${need} تضحية عندك.`);
+      render(); return;
+    }
     beginSummon(i, setMode);
     return;
   }
@@ -4285,8 +4306,9 @@ function onSlotClick(side, type, zi){
         }
       }
       if(!m2) return;
-      if(!m2.faceDown) showZoom(m2.card);
-      return;
+      if(!m2.faceDown){ UI.paneDown = false; showZoom(m2.card); return; }
+      /* v40: مقلوب الخصم — الضهر بس، من غير اسم ولا صورة ولا أرقام */
+      UI.paneCard = m2.card; UI.paneDown = true; UI.sel = null; render(); return;
     }
   } else if(type==="spl"){
     if(plIdx===s.active){
@@ -4297,7 +4319,7 @@ function onSlotClick(side, type, zi){
       }
     } else {
       const z = s.players[plIdx].spells[zi];
-      if(z && !z.faceDown) showZoom(z.card);
+      if(z && (!z.faceDown || plIdx===s.active)) showZoom(z.card);
     }
   }
 }
@@ -4333,8 +4355,11 @@ async function finishSummon(handIdx, zi, tribs, asSet){
 function confirmTribute(){
   const t = UI.tribute;
   if(!t || t.chosen.length!==t.need) return;
-  const zi = freeZone(P(t.side!==undefined?t.side:0));
-  if(zi<0){ setHint("لا توجد مساحة وحوش."); return; }
+  const pl = P(t.side!==undefined?t.side:0);
+  // v40: المكان بيتحدد بعد ما التضحيات تسيب الملعب — فممكن يكون مكان واحدة منها
+  let zi = pl.monsters.findIndex((m,i)=>!m && t.chosen.indexOf(i)<0);
+  if(zi<0) zi = t.chosen[0];
+  if(zi===undefined || zi<0){ setHint("لا توجد مساحة وحوش."); return; }
   finishSummon(t.handIdx, zi, t.chosen, t.asSet);
 }
 
@@ -5198,9 +5223,21 @@ function canActivateMonsterEffect(pl, zi){
 function cardCursorState(el){
   const s = GS.st;
   if(!s || s.over || GS.busy) return "";
-  if(UI.targetReq || UI.tribute) return "";
+  if(UI.tribute) return "";
   const pl = s.players[s.active];
   if(!pl || pl.isAI || !el) return "";
+
+  /* v40: وانت بتختار هدف الهجوم — الوحش الصالح بيتكتب عليه «هجوم» */
+  if(UI.targetReq){
+    const sl = el.closest("#duel .slot");
+    if(sl && sl.dataset.type==="mon"){
+      const side = sl.dataset.side==="me" ? 0 : 1;
+      const zi0 = +sl.dataset.zi;
+      const ok = (UI.targetReq.cands||[]).some(c=>c.plIdx===side && c.zi===zi0);
+      if(ok) return "attack";
+    }
+    return "";
+  }
 
   const handEl = el.closest(".hand .card");
   if(handEl){
@@ -5209,7 +5246,9 @@ function cardCursorState(el){
     const setMode = !!(card.uid && UI.handSetUid === card.uid);
     const main = isMainPhase();
     if(card.type==="monster"){
-      const canPlace = main && canNormalSummon(pl) && tributesNeeded(card.lvl) <= monsterCount(pl);
+      const canPlace = main && canPlaceMonster(pl, card);
+      if(handEl.dataset.trib) delete handEl.dataset.trib;
+      if(!setMode && canPlace && tributesNeeded(card.lvl)>0) handEl.dataset.trib = "1";
       if(!setMode && canPlace) return "summon";           // 1
       if(!setMode && main && canSpecialSummon(pl, card)) return "special-summon"; // 2
       if(canPlace) return "set";                          // 3 (التبديل بالزر الأيمن)
@@ -5235,6 +5274,10 @@ function cardCursorState(el){
   if(plIdx !== s.active) return "";
   const zi = +slot.dataset.zi;
   if(slot.dataset.type === "mon"){
+    /* v40: هجوم — مباشر لو ملعب الخصم فاضي، وغير مباشر لو عنده وحوش */
+    if(s.phase==="battle" && canAttack(pl, zi)){
+      return monsterCount(s.players[1-s.active])===0 ? "direct-attack" : "attack";
+    }
     return canActivateMonsterEffect(pl, zi) ? "activate" : "";
   }
   if(slot.dataset.type === "spl"){
@@ -5257,7 +5300,7 @@ function setCardCursor(card, state){
    v38 — callout جنب المؤشر: بيكتب اسم الفعل بنفس حالة المؤشر بالظبط
    استدعاء / استدعاء خاص / تفعيل / مقلوب — وبيختفي مع المؤشر العادي
    ================================================================================ */
-const CUR_LABEL = {"summon":"استدعاء","special-summon":"استدعاء خاص","activate":"تفعيل","set":"مقلوب"};
+const CUR_LABEL = {"summon":"استدعاء","special-summon":"استدعاء خاص","activate":"تفعيل","set":"مقلوب","attack":"هجوم","direct-attack":"هجوم مباشر"};
 let curTip=null, curTipTxt=null, curTipCur="", curTipBox={}, lastPX=0, lastPY=0;
 /* تاتش خالص (مفيش ماوس) — مفيش callout أصلاً */
 const CUR_TOUCH_ONLY = !!(window.matchMedia && window.matchMedia("(hover:none) and (pointer:coarse)").matches);
@@ -5282,7 +5325,9 @@ function hideCurTip(){
 
 function placeCurTip(x, y, state, avoid){
   if(CUR_TOUCH_ONLY){ hideCurTip(); return; }
-  const label = CUR_LABEL[state] || "";
+  let label = CUR_LABEL[state] || "";
+  /* v40: استدعاء بالتضحية لافتته «تضحية» */
+  if(state==="summon" && avoid && avoid.dataset && avoid.dataset.trib==="1") label = "تضحية";
   if(!label){ hideCurTip(); return; }
   const t = curTipEl();
   if(curTipCur !== label){

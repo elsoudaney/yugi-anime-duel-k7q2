@@ -1216,3 +1216,15 @@ html :is(.hand .card,.slot .card)[data-cursor]:active{cursor:var(--cur-down)}
 #curtip span{display:block; white-space:nowrap}
 /* مفيش مؤشر على التاتش — مفيش callout */
 @media (hover:none) and (pointer:coarse){ #curtip{display:none !important} }
+
+/* ================================================================================
+   v40 — أيقونة المرحلة في نص الخانة بالظبط
+   الأيقونة (b) بتتوسّط أفقي ورأسي في الخانة، والاسم (i) بيتعلق تحتها مطلق
+   فمش بيزقّها ولا بيأثر على توسيطها، ونفس الحاجة في الحالة النشطة.
+   ================================================================================ */
+html .phaserail .ph{position:relative;display:flex;align-items:center;justify-content:center;
+  flex-direction:row;gap:0;padding:2px 1px}
+html .phaserail .ph b{display:block;line-height:1;letter-spacing:0;font-weight:800}
+html .phaserail .ph i{position:absolute;left:0;right:0;top:calc(50% + 0.72em);
+  display:block;font-style:normal;font-weight:700;line-height:1;letter-spacing:0;
+  font-size:.66em;text-align:center;opacity:.95}
