@@ -1238,24 +1238,17 @@ H.announce = (text, kind)=>{
   UI.annTimer2 = setTimeout(()=>{ b.textContent = ""; }, 1400);
 };
 /* ---------- كت-إن المبارز: ينزلق، يثبت ~2 ثانية، ويخرج لوحده ---------- */
-const CUTIN_LINES = {
-  start:  "استعد… المبارزة بدأت. وريني شطارتك.",
-  hit1000:"ضربة موجعة! أكمل، أنا مستمتع.",
-  low2000:"نقاط حياتك على الحافة… استسلم.",
-  win:    "مستحيل! كيف خسرت أمامك؟",
-  lose:   "كما توقعت. لا أحد يهزمني."
-};
+/* لحظات الكت-إن — اللوحة صورة بس، مفيش أي كلام من الشخصية */
+const CUTIN_MOMENTS = { start:1, hit1000:1, low2000:1, win:1, lose:1 };
 H.cutin = (moment)=>{
   const box = $("#duelist");
-  if(!box || !moment || !CUTIN_LINES[moment]) return;
+  if(!box || !moment || !CUTIN_MOMENTS[moment]) return;
   const s = GS.st;
   const turn = s ? s.turn : 0;
   if(UI.cutinTurn !== turn){ UI.cutinTurn = turn; UI.cutinSeen = {}; }
   if(UI.cutinSeen[moment]) return;          // مش مرتين لنفس اللحظة في نفس الدور
   if(UI.cutinBusy){ UI.cutinPending = {m:moment, turn:turn}; return; }  // يستنى اللي شغال يخلص
   UI.cutinSeen[moment] = true;
-  const t = box.querySelector(".dtext");
-  if(t) t.textContent = CUTIN_LINES[moment];
   box.classList.remove("on");
   void box.offsetWidth;
   box.classList.add("on");
@@ -1266,7 +1259,7 @@ H.cutin = (moment)=>{
   UI.cutinT2 = setTimeout(()=>{
     UI.cutinBusy = false;
     const p = UI.cutinPending; UI.cutinPending = null;
-    if(p && GS.st && GS.st.turn === p.turn && !GS.st.over) H.cutin(p.m);
+    if(p && GS.st && GS.st.turn === p.turn && (!GS.st.over || p.m==="win" || p.m==="lose")) H.cutin(p.m);
   }, 2500);
 };
 
@@ -1497,7 +1490,9 @@ H.onGameOver = (winnerIdx, reason)=>{
       rw.innerHTML = "مفيش كارت المرة دي — جرّب تاني.";
     }
   }
-  $("#result").classList.add("on");
+  // تظهر شاشة النتيجة بعد ما لوحة الكت-إن تخلص
+  const reveal = ()=>$("#result").classList.add("on");
+  if(UI.cutinBusy) setTimeout(reveal, 2700); else reveal();
 };
 
 /* ---------- تشغيل الواجهة ---------- */

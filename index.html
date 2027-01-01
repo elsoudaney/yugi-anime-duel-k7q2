@@ -298,7 +298,8 @@ body{touch-action:manipulation}
 @media (min-width:1100px){#miniDock{display:none!important}}
 
 /* ---------- النتيجة ---------- */
-#result .sheet{max-width:380px;text-align:center}
+#result{z-index:50}
+#result .sheet{position:relative;z-index:2;max-width:380px;text-align:center}
 #result .big{font-size:24px;font-weight:800;margin:4px 0 8px}
 
 
@@ -763,25 +764,15 @@ html .mid{background:linear-gradient(180deg,rgba(8,24,16,.85),rgba(6,18,12,.95))
   transition:transform .45s cubic-bezier(.2,.8,.25,1),opacity .38s ease;
   background:linear-gradient(270deg,rgba(8,6,14,.88),rgba(8,6,14,.55) 58%,rgba(8,6,14,0))}
 .duelist.on{transform:translateX(0);opacity:1}
-.duelist .dportrait{height:74%;aspect-ratio:200/240;max-width:62%;border-radius:16px;overflow:hidden;
+.duelist .dportrait{height:86%;aspect-ratio:200/240;max-width:62%;border-radius:16px;overflow:hidden;
   border:2px solid rgba(246,223,174,.75);
   box-shadow:0 0 44px rgba(227,189,114,.45),inset 0 0 50px rgba(0,0,0,.55)}
 .duelist .dportrait svg{display:block;width:100%;height:100%}
-.duelist .dline{position:absolute;left:7%;right:7%;bottom:6%;
-  background:linear-gradient(180deg,rgba(20,15,32,.97),rgba(9,7,16,.97));
-  border:1px solid rgba(227,189,114,.55);border-radius:14px;padding:11px 14px;
-  font-size:clamp(12px,1.15vw,15px);line-height:1.5;color:#f4ecdc;
-  box-shadow:0 14px 30px rgba(0,0,0,.6)}
-.duelist .dline:after{content:"";position:absolute;top:-7px;right:26px;width:12px;height:12px;
-  background:rgba(20,15,32,.97);border-left:1px solid rgba(227,189,114,.55);border-top:1px solid rgba(227,189,114,.55);
-  transform:rotate(45deg)}
-.duelist .dline b{display:block;font-size:10.5px;color:var(--gold2);margin-bottom:3px;letter-spacing:.4px}
 @media (max-width:900px){
   .duelist{width:100%;height:46%;bottom:auto;transform:translateX(106%)}
   .duelist.on{transform:translateX(0)}
-  .duelist .dportrait{height:72%;max-width:46%}
-  .duelist .dline{bottom:8%;left:5%;right:5%;padding:8px 10px}
-}
+  .duelist .dportrait{height:88%;max-width:52%}
+  }
 
 /* ---------- المكافأة ---------- */
 .reward{margin-top:10px;font-size:12.5px;color:var(--gold2);min-height:16px}
@@ -1076,7 +1067,6 @@ html .hand .card.act:hover{transform:rotate(0deg) translateY(calc(var(--hcw)*-.6
 <circle cx="100" cy="200" r="11" fill="none" stroke="url(#dg2)" stroke-width="2"/>
 <path d="M100 191v18M91 200h18" stroke="url(#dg2)" stroke-width="1.6"/>
 </svg></div>
-      <div class="dline"><b class="dname">كايبا</b><span class="dtext"></span></div>
     </div>
     <footer class="handzone">
       <div class="hint" id="hint"></div>
@@ -4180,24 +4170,17 @@ H.announce = (text, kind)=>{
   UI.annTimer2 = setTimeout(()=>{ b.textContent = ""; }, 1400);
 };
 /* ---------- كت-إن المبارز: ينزلق، يثبت ~2 ثانية، ويخرج لوحده ---------- */
-const CUTIN_LINES = {
-  start:  "استعد… المبارزة بدأت. وريني شطارتك.",
-  hit1000:"ضربة موجعة! أكمل، أنا مستمتع.",
-  low2000:"نقاط حياتك على الحافة… استسلم.",
-  win:    "مستحيل! كيف خسرت أمامك؟",
-  lose:   "كما توقعت. لا أحد يهزمني."
-};
+/* لحظات الكت-إن — اللوحة صورة بس، مفيش أي كلام من الشخصية */
+const CUTIN_MOMENTS = { start:1, hit1000:1, low2000:1, win:1, lose:1 };
 H.cutin = (moment)=>{
   const box = $("#duelist");
-  if(!box || !moment || !CUTIN_LINES[moment]) return;
+  if(!box || !moment || !CUTIN_MOMENTS[moment]) return;
   const s = GS.st;
   const turn = s ? s.turn : 0;
   if(UI.cutinTurn !== turn){ UI.cutinTurn = turn; UI.cutinSeen = {}; }
   if(UI.cutinSeen[moment]) return;          // مش مرتين لنفس اللحظة في نفس الدور
   if(UI.cutinBusy){ UI.cutinPending = {m:moment, turn:turn}; return; }  // يستنى اللي شغال يخلص
   UI.cutinSeen[moment] = true;
-  const t = box.querySelector(".dtext");
-  if(t) t.textContent = CUTIN_LINES[moment];
   box.classList.remove("on");
   void box.offsetWidth;
   box.classList.add("on");
@@ -4208,7 +4191,7 @@ H.cutin = (moment)=>{
   UI.cutinT2 = setTimeout(()=>{
     UI.cutinBusy = false;
     const p = UI.cutinPending; UI.cutinPending = null;
-    if(p && GS.st && GS.st.turn === p.turn && !GS.st.over) H.cutin(p.m);
+    if(p && GS.st && GS.st.turn === p.turn && (!GS.st.over || p.m==="win" || p.m==="lose")) H.cutin(p.m);
   }, 2500);
 };
 
@@ -4439,7 +4422,9 @@ H.onGameOver = (winnerIdx, reason)=>{
       rw.innerHTML = "مفيش كارت المرة دي — جرّب تاني.";
     }
   }
-  $("#result").classList.add("on");
+  // تظهر شاشة النتيجة بعد ما لوحة الكت-إن تخلص
+  const reveal = ()=>$("#result").classList.add("on");
+  if(UI.cutinBusy) setTimeout(reveal, 2700); else reveal();
 };
 
 /* ---------- تشغيل الواجهة ---------- */
