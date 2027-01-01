@@ -209,6 +209,8 @@ body{touch-action:manipulation}
   margin-bottom:calc(var(--hcw)*-.568)}
 .hand::-webkit-scrollbar{display:none}
 .hand .card{touch-action:pan-x}
+/* v39: أول لحظة بعد بناء اليد — بدون أي حركة (مافيش فتح المروحة بالتدريج) */
+.hand.nofan .card{transition:none !important}
 .hand .card{position:relative;width:var(--hcw);height:calc(var(--hcw)*1.45);flex:0 0 auto;
   transform-origin:50% 100%;transform:rotate(var(--a,0deg)) translateY(var(--y,0px));
   transition:transform .16s ease,box-shadow .16s ease;z-index:var(--z,1)}

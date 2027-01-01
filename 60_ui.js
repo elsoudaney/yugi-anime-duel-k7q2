@@ -447,9 +447,16 @@ function showPile(plIdx, kind){
 }
 
 /* ---------- مقاس الشاشة ---------- */
-function fit(){
+let FITKEY = "";
+function fit(force){
   const arena = $(".arena");
   if(!arena) return;
+  /* v39: المقاس بيتحسب مرة واحدة لكل (شاشة + عدد كروت اليد) — مش مع كل مرحلة */
+  const stF = GS.st;
+  const nF = (stF && stF.players && stF.players[0] && stF.players[0].hand.length) || 5;
+  const keyF = window.innerWidth+"x"+window.innerHeight+"x"+nF+"x"+(window.matchMedia(STAGEQ).matches?"w":"n");
+  if(!force && keyF === FITKEY) return;
+  FITKEY = keyF;
   const bd = $(".board");
   const wideQ = window.matchMedia(STAGEQ).matches;
   const root = document.documentElement;
@@ -677,8 +684,15 @@ function renderHand(){
   const pl = s.players[owner];
   const zone = $("#hand");
   if(!zone) return;
+  /* v39: لو اليد ما اتغيرتش ما نعيدش بناءها — عشان الكروت ما تتحركش مع تغيير المرحلة */
+  const actF = (owner===s.active && !s.over && !P(s.active).isAI) ? 1 : 0;
+  const sigF = owner+"|"+actF+"|"+(UI.handSetUid||"")+"|"+(TOUCH_MODE?1:0)+"|"+
+    pl.hand.map((c,i)=>((c&&(c.uid||c.id))||"?")+":"+handLabel(c,i,pl)).join(",");
+  if(zone.dataset.sig === sigF) return;
+  zone.dataset.sig = sigF;
+  zone.classList.add("nofan");
   zone.innerHTML = "";
-  if(!pl.hand.length){ zone.innerHTML = `<div class="handempty">لا كروت في اليد</div>`; return; }
+  if(!pl.hand.length){ zone.innerHTML = `<div class="handempty">لا كروت في اليد</div>`; zone.classList.remove("nofan"); return; }
   pl.hand.forEach((c,i)=>{
     const wrap = el("div","","");
     wrap.innerHTML = cardHTML(c,{});
@@ -695,6 +709,7 @@ function renderHand(){
   });
   fanLayout(zone, [...zone.querySelectorAll(".card")]);
   if(UI.handN !== pl.hand.length){ UI.handN = pl.hand.length; fit(); fanLayout(zone, [...zone.querySelectorAll(".card")]); }
+  requestAnimationFrame(()=>requestAnimationFrame(()=>zone.classList.remove("nofan")));
 }
 
 H.showPlay = (card, label, faceDown, pl)=>{
@@ -1592,7 +1607,7 @@ function startGame(){
   UI.sel=null; UI.targetReq=null; UI.tribute=null;
   showScreen("duel");
   musStart();
-  requestAnimationFrame(()=>{ fit(); render(); setTimeout(()=>fit(),120); });
+  requestAnimationFrame(()=>{ fit(true); render(); setTimeout(()=>fit(true),120); });
   beginTurn();
 }
 
