@@ -33,6 +33,83 @@ function beep(type){
   }catch(e){}
 }
 
+/* ---------- الموسيقى (مولّدة بالكود — مفيش ملفات صوت) ---------- */
+const MUS = { on:false, mood:"calm", step:0, next:0, timer:null, bus:null, notes:0, ducked:false };
+function acCtx(){
+  if(!AC) AC = new (window.AudioContext||window.webkitAudioContext)();
+  if(AC.state==="suspended"){ try{ AC.resume(); }catch(e){} }
+  return AC;
+}
+function musBus(){
+  if(!MUS.bus){ const ac = acCtx(); MUS.bus = ac.createGain(); MUS.bus.gain.value = .5; MUS.bus.connect(ac.destination); }
+  return MUS.bus;
+}
+function mtof(m){ return 440*Math.pow(2,(m-69)/12); }
+function tone(freq, t, dur, vol, type, dest){
+  const ac = AC; if(!ac) return;
+  try{
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type||"sine"; o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(.0001, t);
+    g.gain.exponentialRampToValueAtTime(Math.max(.0002,vol), t+.025);
+    g.gain.exponentialRampToValueAtTime(.0001, t+dur);
+    o.connect(g); g.connect(dest || musBus());
+    o.start(t); o.stop(t+dur+.06);
+    MUS.notes++;
+  }catch(e){}
+}
+const MUS_BARS = [45,41,48,43];          /* Am - F - C - G */
+const MUS_ARP  = [0,7,12,7,3,10,15,10];
+function musSchedule(){
+  const ac = AC; if(!ac || !MUS.on) return;
+  const spb = 60/(MUS.mood==="tense"?112:74);
+  const eighth = spb/2;
+  let guard = 0;
+  while(MUS.next < ac.currentTime + .30 && guard++ < 64){
+    const t = MUS.next;
+    const s = MUS.step % 32, bar = Math.floor(s/8), beat = s%8;
+    const root = MUS_BARS[bar];
+    if(beat===0 || beat===4) tone(mtof(root-12), t, spb*1.15, .10, "triangle");
+    const note = root + MUS_ARP[beat];
+    tone(mtof(note), t, eighth*.92, MUS.mood==="tense"?.052:.038, "sine");
+    if(MUS.mood==="tense" && beat%2===0) tone(mtof(note+1), t, eighth*.45, .016, "square");
+    MUS.step++; MUS.next += eighth;
+  }
+}
+function musStart(){
+  if(!UI.sound) return;
+  const ac = acCtx(); musBus();
+  MUS.on = true; MUS.mood = "calm"; MUS.step = 0; MUS.next = ac.currentTime + .08;
+  try{ MUS.bus.gain.setTargetAtTime(MUS.ducked?.13:.5, ac.currentTime, .05); }catch(e){}
+  if(!MUS.timer) MUS.timer = setInterval(musSchedule, 90);
+  musSchedule();
+}
+function musStop(){
+  MUS.on = false;
+  if(MUS.timer){ clearInterval(MUS.timer); MUS.timer = null; }
+}
+function musMood(m){ if(MUS.mood!==m){ MUS.mood = m; MUS.step = 0; if(AC) MUS.next = AC.currentTime + .05; } }
+function musDuck(on){
+  if(!MUS.bus || !AC) return;
+  MUS.ducked = !!on;
+  try{ MUS.bus.gain.setTargetAtTime(on?.13:.5, AC.currentTime, .08); }catch(e){}
+}
+function musSting(kind){
+  const ac = acCtx();
+  const t0 = ac.currentTime + .05;
+  const seq = kind==="victory" ? [[57,0],[60,.12],[64,.24],[69,.36],[72,.5]]
+                               : [[57,0],[53,.14],[50,.28],[45,.44]];
+  seq.forEach(p=>{
+    tone(mtof(p[0]), t0+p[1], .5, .11, "triangle", ac.destination);
+    tone(mtof(p[0]-12), t0+p[1], .45, .05, "sine", ac.destination);
+  });
+}
+function musReact(){
+  const s = GS.st; if(!s || s.over || !MUS.on) return;
+  const a = s.players[0].lp, b = s.players[1].lp;
+  musMood((a<2000 || b<2000 || Math.abs(a-b)>=3000) ? "tense" : "calm");
+}
+
 /* ---------- الكارت ---------- */
 function cardHTML(card, o){
   o = o||{};
@@ -1171,7 +1248,7 @@ H.cutin = (moment)=>{
   const turn = s ? s.turn : 0;
   if(UI.cutinTurn !== turn){ UI.cutinTurn = turn; UI.cutinSeen = {}; }
   if(UI.cutinSeen[moment]) return;          // مش مرتين لنفس اللحظة في نفس الدور
-  if(UI.cutinBusy) return;                   // مفيش كت-إن فوق كت-إن
+  if(UI.cutinBusy){ UI.cutinPending = {m:moment, turn:turn}; return; }  // يستنى اللي شغال يخلص
   UI.cutinSeen[moment] = true;
   const t = box.querySelector(".dtext");
   if(t) t.textContent = CUTIN_LINES[moment];
@@ -1182,7 +1259,11 @@ H.cutin = (moment)=>{
   UI.cutinBusy = true;
   clearTimeout(UI.cutinT1); clearTimeout(UI.cutinT2);
   UI.cutinT1 = setTimeout(()=>box.classList.remove("on"), 2000);
-  UI.cutinT2 = setTimeout(()=>{ UI.cutinBusy = false; }, 2500);
+  UI.cutinT2 = setTimeout(()=>{
+    UI.cutinBusy = false;
+    const p = UI.cutinPending; UI.cutinPending = null;
+    if(p && GS.st && GS.st.turn === p.turn && !GS.st.over) H.cutin(p.m);
+  }, 2500);
 };
 
 /* ---------- المجموعات (Sets) وبناء المجموعة ---------- */
@@ -1192,13 +1273,83 @@ function deckQty(id){ return UI.deck.filter(x=>x===id).length; }
 function deckTotal(){ return UI.deck.length; }
 function setSetHint(t){ const h=$("#set-hint"); if(h) h.textContent=t; }
 
+/* ---------- التنقل بين الشاشات ---------- */
+const SCREENS = ["menu","tutorial","duelsetup","sets","collection","duel","result"];
+function showScreen(id){
+  SCREENS.forEach(s=>{ const n = document.getElementById(s); if(n) n.classList.toggle("on", s===id); });
+  if(id!=="duel") musStop();
+}
+function goHome(){ showScreen("menu"); }
+function openCollection(){
+  UI.colView = UI.colView || UI.setView || "vol1";
+  showScreen("collection");
+  renderCollection();
+}
+function buildTutorial(){
+  const box = $("#tutorial-sheet"), src = $("#help .sheet");
+  if(!box || !src || box.dataset.done) return;
+  const clone = src.cloneNode(true);
+  clone.querySelectorAll("[id]").forEach(n=>n.removeAttribute("id"));
+  clone.querySelectorAll(".row2").forEach(n=>n.remove());
+  Array.from(clone.children).forEach(c=>box.appendChild(c));
+  const row = el("div","row2");
+  const b = el("button","btn","رجوع للقائمة"); b.dataset.home = "1";
+  row.appendChild(b); box.appendChild(row);
+  box.dataset.done = "1";
+}
+function initScreens(){
+  buildTutorial();
+  $$("#menu .entry").forEach(b=>{
+    b.addEventListener("click", ()=>{
+      beep("set");
+      const go = b.dataset.go;
+      if(go==="tutorial") showScreen("tutorial");
+      else if(go==="duelsetup") showScreen("duelsetup");
+      else if(go==="build") openSets(UI.setView || "vol1");
+      else if(go==="collection") openCollection();
+    });
+  });
+  document.addEventListener("click", e=>{
+    const h = e.target && e.target.closest ? e.target.closest("[data-home]") : null;
+    if(!h) return;
+    e.preventDefault(); beep("set"); goHome();
+  });
+  const cs = $("#col-start");
+  if(cs) cs.addEventListener("click", ()=>{ try{ startFromSets(); }catch(e){ showError(e); } });
+}
+
+function renderCollection(){
+  const s = setById(UI.colView || "vol1");
+  UI.colView = s.id;
+  const cards = cardsOfSet(s.id);
+  const own = cards.filter(c=>ownedOf(c.id)>0).length;
+  $("#col-meta").textContent = `${own} من ${cards.length} كارت في ${s.n}` + (s.date ? ` · صدرت في ${arDate(s.date)}` : "");
+  const tabs = $("#col-tabs"); tabs.innerHTML = "";
+  SETS.forEach(st=>{
+    const n = cardsOfSet(st.id).filter(c=>ownedOf(c.id)>0).length;
+    const b = el("button","chip"+(st.id===s.id?" sel":""), `${esc(st.n)}<b>${n}</b>`);
+    b.addEventListener("click", ()=>{ UI.colView = st.id; beep("set"); renderCollection(); });
+    tabs.appendChild(b);
+  });
+  const pool = $("#col-pool"); pool.innerHTML = "";
+  cards.forEach(c=>{
+    const q = deckQty(c.id), n = ownedOf(c.id);
+    const cell = el("div","pcell");
+    cell.innerHTML = cardHTML(c,{});
+    cell.appendChild(el("i","own", n ? String(n) : "0"));
+    if(!n) cell.classList.add("noown");
+    if(q){ cell.classList.add("indeck"); if(q>1) cell.appendChild(el("div","qty", String(q))); }
+    cell.addEventListener("click", ()=>{ beep("set"); showZoom(c); });
+    pool.appendChild(cell);
+  });
+  markImgs(pool);
+  $("#col-count").textContent = deckTotal();
+}
+
 function openSets(setId){
   UI.setView = setId || UI.setView || "vol1";
   if(!UI.deck || !UI.deck.length){ UI.deck = cardsOfSet(UI.setView).map(c=>c.id); saveDeck(); }
-  $("#menu").classList.remove("on");
-  $("#duel").classList.remove("on");
-  $("#result").classList.remove("on");
-  $("#sets").classList.add("on");
+  showScreen("sets");
   renderSets();
 }
 
@@ -1269,14 +1420,6 @@ function startFromSets(){
   startGame();
 }
 function initSetsMenu(){
-  const box = $("#set-chips");
-  if(!box) return;
-  SETS.forEach(st=>{
-    const b = el("button","chip", `${esc(st.n)}<b>${cardsOfSet(st.id).length}</b>`);
-    b.addEventListener("click", ()=>openSets(st.id));
-    box.appendChild(b);
-  });
-  $("#set-back").addEventListener("click", ()=>{ $("#sets").classList.remove("on"); $("#menu").classList.add("on"); });
   $("#set-start").addEventListener("click", ()=>{ try{ startFromSets(); }catch(e){ showError(e); } });
 }
 
@@ -1292,18 +1435,17 @@ function startGame(){
   GS.speed = 1;
   newState(deckA, deckB, GS.mode, GS.diff);
   UI.sel=null; UI.targetReq=null; UI.tribute=null;
-  $("#menu").classList.remove("on");
-  $("#result").classList.remove("on");
-  $("#sets").classList.remove("on");
-  $("#duel").classList.add("on");
+  showScreen("duel");
+  musStart();
   requestAnimationFrame(()=>{ fit(); render(); setTimeout(()=>fit(),120); });
   beginTurn();
 }
 
-H.render = ()=>{ if($("#duel").classList.contains("on")) render(); };
+H.render = ()=>{ if($("#duel").classList.contains("on")){ musReact(); render(); } };
 H.log = ()=>renderLog();
 H.hint = t=>setHint(t);
 H.sfx = t=>beep(t);
+H.music = { start:musStart, stop:musStop, mood:musMood, sting:musSting };
 H.askChoice = askChoice;
 H.askTarget = askTarget;
 H.floatLP = (pl, txt, color)=>{
@@ -1321,6 +1463,8 @@ H.floatLP = (pl, txt, color)=>{
   setTimeout(()=>f.remove(), 1000);
 };
 H.onGameOver = (winnerIdx, reason)=>{
+  musStop();
+  musSting(winnerIdx===0 ? "victory" : "defeat");
   const win = GS.st.players[winnerIdx];
   const me = GS.st.players[0];
   const title = (GS.mode==="2p") ? `${win.name} فاز!` : (winnerIdx===0 ? "فزت!" : "خسرت");
@@ -1412,14 +1556,10 @@ function initMenu(){
   initSetsMenu();
 
   $("#start").addEventListener("click", ()=>{ try{ startGame(); }catch(e){ showError(e); } });
-  $("#help-btn").addEventListener("click", ()=>$("#help").classList.add("on"));
   $("#help-close").addEventListener("click", ()=>$("#help").classList.remove("on"));
   $("#duel-help").addEventListener("click", ()=>$("#help").classList.add("on"));
-  $("#again").addEventListener("click", ()=>{
-    $("#result").classList.remove("on");
-    $("#duel").classList.remove("on");
-    $("#menu").classList.add("on");
-  });
+  $("#again").addEventListener("click", ()=>goHome());
+  initScreens();
   $("#fs").addEventListener("click", toggleFS);
   const lb = $("#log-btn");
   if(lb) lb.addEventListener("click", ()=>$("#logpane").classList.toggle("on"));
@@ -1433,7 +1573,11 @@ function initMenu(){
   const sndLabel = ()=>{ if(sndBtn) sndBtn.textContent = "الصوت: " + (UI.sound ? "مفعّل 🔊" : "مكتوم 🔇"); };
   if(sndBtn){
     sndLabel();
-    sndBtn.addEventListener("click", ()=>{ UI.sound = !UI.sound; sndLabel(); });
+    sndBtn.addEventListener("click", ()=>{
+      UI.sound = !UI.sound; sndLabel();
+      if(!UI.sound) musStop();
+      else if($("#duel").classList.contains("on")) musStart();
+    });
   }
 
   // زر واحد يفتح قائمة المباراة
@@ -1468,11 +1612,7 @@ function initMenu(){
     });
   });
   $("#zoom").addEventListener("pointerdown", ()=>$("#zoom").classList.remove("on"));
-  $("#menu-btn").addEventListener("click", ()=>{
-    $("#duel").classList.remove("on");
-    $("#menu").classList.add("on");
-    $("#result").classList.remove("on");
-  });
+  $("#menu-btn").addEventListener("click", ()=>goHome());
 }
 
 if("serviceWorker" in navigator && location.protocol.startsWith("http")){

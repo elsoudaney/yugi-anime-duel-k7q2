@@ -641,8 +641,8 @@ async function dealDamage(pl, amount, reason){
   H.render();
   await H.sleep(160);
   if(!pl.isAI && H.cutin){
-    if(wasAbove && pl.lp<=2000 && pl.lp>0) H.cutin("low2000");
-    else if(amount>=1000) H.cutin("hit1000");
+    if(wasAbove && pl.lp<=2000 && pl.lp>0)H.cutin("low2000");
+    else if(amount>=1000)H.cutin("hit1000");
   }
   if(pl.lp<=0) await endGame(st().players.indexOf(pl)===0?1:0, "نفاد نقاط الحياة");
 }
