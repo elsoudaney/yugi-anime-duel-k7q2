@@ -7,7 +7,11 @@ const esc = s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const UI = { sel:null, targetReq:null, tribute:null, zoomCard:null, sound:true, handSetUid:null, dragActive:false };
 /* v37: تخطيط المسرح (1280×720 متمركز) للديسكتوب وللموبايل بالعرض — البورتريه اتشال */
 const STAGEQ = "(min-width:901px), (max-width:900px) and (orientation:landscape)";
-let TOUCH_MODE = !!(navigator.maxTouchPoints > 0 && !(window.matchMedia && window.matchMedia("(any-pointer:fine)").matches));
+/* v47: نوع الإدخال من الوسائط نفسها — جهاز من غير hover = شارة على الكارت، وفيه hover = لافتة على الماوس */
+let TOUCH_MODE = !!(window.matchMedia && window.matchMedia("(hover:none)").matches);
+/* v47: أول لمسة على جهاز فيه ماوس تحوّله تاتش مؤقتاً، وأول حركة ماوس ترجّعه */
+document.addEventListener("pointerdown", e=>{ if(e.pointerType) setTouchMode(e.pointerType!=="mouse"); }, true);
+document.addEventListener("pointermove", e=>{ if(e.pointerType==="mouse") setTouchMode(false); }, true);
 function setTouchMode(v){
   if(TOUCH_MODE === v) return;
   TOUCH_MODE = v;
@@ -2127,7 +2131,8 @@ function hideCurTip(){
 }
 
 function placeCurTip(x, y, state, avoid){
-  if(CUR_TOUCH_ONLY){ hideCurTip(); return; }
+  if(TOUCH_MODE){ hideCurTip(); return; }   /* v47: على التاتش الشارة هي اللي بتظهر */
+
   let label = CUR_LABEL[state] || "";
   /* v40: استدعاء بالتضحية لافتته «تضحية» */
   if(state==="summon" && avoid && avoid.dataset && avoid.dataset.trib==="1") label = "تضحية";
@@ -2206,3 +2211,24 @@ document.addEventListener("mouseout", e=>{ if(!e.relatedTarget) hideCurTip(); },
 document.documentElement.addEventListener("mouseleave", hideCurTip);
 window.addEventListener("blur", hideCurTip);
 document.addEventListener("pointercancel", hideCurTip, true);
+
+/* ================================================================================
+   v47 — شريط «فيه نسخة جديدة» + سطر النسخة
+   ================================================================================ */
+const BUILD_VER = "v47";
+window.__BUILD = BUILD_VER;
+function showUpdateBar(){
+  if(document.getElementById("updbar")) return;
+  const b = document.createElement("div");
+  b.id = "updbar";
+  b.textContent = "فيه نسخة جديدة — اضغط للتحديث";
+  b.style.cssText = "position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:100000;" +
+    "background:linear-gradient(180deg,#2a2140,#150f24);border:1px solid rgba(227,189,114,.9);color:#f6dfae;" +
+    "font:800 13px/1.2 inherit;padding:9px 16px;border-radius:11px;cursor:pointer;" +
+    "box-shadow:0 10px 28px rgba(0,0,0,.6);pointer-events:auto";
+  b.addEventListener("click", ()=>{ b.textContent = "بيتحدّث…"; location.reload(); });
+  document.body.appendChild(b);
+}
+if("serviceWorker" in navigator){
+  navigator.serviceWorker.addEventListener("controllerchange", showUpdateBar);
+}

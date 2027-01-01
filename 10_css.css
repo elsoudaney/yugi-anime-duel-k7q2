@@ -1246,3 +1246,6 @@ html .phaserail .ph i{position:absolute;left:0;right:0;top:calc(50% + 0.72em);
    (الإطار المرسوم حوالين الخلية أوسع من صندوق الكارت، فالكارت+الرقم كانوا مايلين)
    ================================================================================ */
 #duel .sitem{transform:translateX(calc(-50% - 5.5px)) translateY(3px)}
+
+/* v47 — سطر النسخة في صفحة المعلومات بس */
+.verline{font-size:10.5px;color:var(--dim);text-align:center;padding:12px 0 16px;letter-spacing:.4px;opacity:.8}
