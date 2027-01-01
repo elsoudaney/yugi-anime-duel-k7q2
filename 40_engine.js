@@ -416,7 +416,9 @@ async function resolveSpell(card, pl){
       const c1 = pl.monsters[a].card, c2 = pl.monsters[b].card;
       await sendToGY(pl, a, c1, "دمج");
       await sendToGY(pl, b, c2, "دمج");
-      const fus = Object.assign({}, ALL["m30"], {uid:uid()});
+      const fusCard = ALL["m30"];
+      if(!fusCard){ log("الدمج غير متاح في المجموعة الحالية.", "bad"); break; }
+      const fus = Object.assign({}, fusCard, {uid:uid()});
       const fz = freeZone(pl);
       if(fz<0){ log("لا مساحة لوحش الدمج.", "bad"); break; }
       pl.monsters[fz] = { card:fus, pos:"atk", faceDown:false, attacked:true, changed:true, summonedTurn:s.turn,

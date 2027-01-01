@@ -1224,7 +1224,7 @@ function showZoom(card){
 
 /* ---------- الحفظ: المجموعة والملكية والمباريات ---------- */
 const STORE = {deck:"yugi_deck_v1", owned:"yugi_owned_v1", match:"yugi_match_v1"};
-const DECK_MIN = 40, DECK_COPIES = 3, DECK_MAX = 60;
+const DECK_MIN = 30, DECK_COPIES = 3, DECK_MAX = 60;   // الحد الأدنى نزل من 40 لـ30 عشان البول الجديد 40 كارت بس
 function loadStore(){
   try{
     const d = JSON.parse(localStorage.getItem(STORE.deck) || "[]");
