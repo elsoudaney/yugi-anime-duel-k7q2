@@ -38,14 +38,14 @@ body{touch-action:manipulation}
 .menu-sec h3{margin:0 0 7px;font-size:13px;color:var(--gold);font-weight:700;letter-spacing:.3px}
 .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
 .opt{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);
-  border-radius:10px;padding:10px 11px;cursor:pointer;transition:.15s;position:relative;overflow:hidden}
+  border-radius:10px;padding:10px 11px;cursor:var(--cur-hand);transition:.15s;position:relative;overflow:hidden}
 .opt:hover{border-color:rgba(227,189,114,.6);transform:translateY(-1px)}
 .opt.sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset,0 6px 20px rgba(227,189,114,.16)}
 .opt .t{font-weight:700;font-size:14px}
 .opt .d{font-size:11.5px;color:var(--dim);margin-top:3px;line-height:1.4}
 .opt.sel:after{content:"✓";position:absolute;top:7px;left:9px;color:var(--gold);font-size:13px;font-weight:800}
 .btnrow{display:flex;gap:9px;flex-wrap:wrap;justify-content:center;width:100%}
-.btn{font-family:var(--fh);font-size:14px;font-weight:700;color:#20180a;cursor:pointer;
+.btn{font-family:var(--fh);font-size:14px;font-weight:700;color:#20180a;cursor:var(--cur-hand);
   background:linear-gradient(180deg,#f7e3b4,#e3bd72 60%,#c99b48);
   border:none;border-radius:10px;padding:11px 20px;box-shadow:0 6px 18px rgba(227,189,114,.25);
   transition:.15s}
@@ -73,7 +73,7 @@ body{touch-action:manipulation}
   background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);border-radius:20px;padding:3px 8px;white-space:nowrap}
 .pill b{color:var(--txt);font-size:11px}
 .iconbtn{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.04);
-  color:var(--gold);font-size:13px;font-weight:800;cursor:pointer;display:grid;place-items:center;flex:0 0 auto}
+  color:var(--gold);font-size:13px;font-weight:800;cursor:var(--cur-hand);display:grid;place-items:center;flex:0 0 auto}
 .iconbtn:hover{background:rgba(227,189,114,.15)}
 
 .playfield{position:relative;z-index:1;flex:1 1 auto;min-height:0;display:flex;gap:6px;padding:0 2px}
@@ -154,14 +154,14 @@ body{touch-action:manipulation}
 .dragghost{position:fixed;left:0;top:0;transform:translate(-50%,-50%) rotate(-4deg) scale(1.06);z-index:95;
   pointer-events:none;border-radius:8px;overflow:hidden;box-shadow:0 18px 44px rgba(0,0,0,.7)}
 .dragghost .card{position:absolute;inset:0}
-.slot.valid{border-color:rgba(84,196,139,.75);box-shadow:0 0 0 1px rgba(84,196,139,.35) inset,0 0 14px rgba(84,196,139,.25);cursor:pointer}
+.slot.valid{border-color:rgba(84,196,139,.75);box-shadow:0 0 0 1px rgba(84,196,139,.35) inset,0 0 14px rgba(84,196,139,.25);cursor:var(--cur-hand)}
 .slot.hover{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset,0 0 16px rgba(227,189,114,.3)}
 
 /* ---------- الكارت ---------- */
 .card{position:absolute;inset:0;border-radius:var(--rad);overflow:hidden;
   background:linear-gradient(160deg,#2a2140,#161022);border:1px solid rgba(227,189,114,.5);
   box-shadow:0 3px 10px rgba(0,0,0,.55);display:flex;flex-direction:column;
-  transition:transform .18s,box-shadow .18s;cursor:default}
+  transition:transform .18s,box-shadow .18s;cursor:var(--cur-arrow)}
 .card .art{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;background:#0c0916}
 .card .art svg{width:100%;height:100%;display:block}
 .card .name{flex:0 0 auto;font-size:calc(var(--cw)*.108);font-weight:700;text-align:center;line-height:1.1;
@@ -193,7 +193,7 @@ body{touch-action:manipulation}
 .card.atk{box-shadow:0 0 0 2px #ff9b4a,0 0 18px rgba(255,155,74,.5)}
 .card.def{box-shadow:0 0 0 2px #5aa9e6,0 0 18px rgba(90,169,230,.45)}
 .card.sel{box-shadow:0 0 0 2px var(--gold),0 0 22px rgba(227,189,114,.6);transform:translateY(-3px)}
-.card.act{cursor:pointer}
+.card.act{cursor:var(--cur-hand)}
 .card.act:hover{transform:translateY(-3px);box-shadow:0 0 0 1px var(--gold),0 6px 18px rgba(0,0,0,.6)}
 .card.dead{animation:die .45s forwards}
 @keyframes die{to{opacity:0;transform:scale(.7) rotate(6deg);filter:brightness(2)}}
@@ -222,7 +222,7 @@ body{touch-action:manipulation}
 /* ---------- شريط الأفعال ---------- */
 .actions{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;
   padding:3px 2px 1px;min-height:0}
-.act-btn{font-family:var(--fh);font-size:12px;font-weight:700;color:var(--txt);cursor:pointer;
+.act-btn{font-family:var(--fh);font-size:12px;font-weight:700;color:var(--txt);cursor:var(--cur-hand);
   background:linear-gradient(180deg,#2b2144,#191227);border:1px solid var(--line);
   border-radius:8px;padding:7px 11px;white-space:nowrap;transition:.12s}
 .act-btn:hover{border-color:var(--gold);color:#fff8e8}
@@ -247,7 +247,7 @@ body{touch-action:manipulation}
 .sheet .kv b{color:var(--gold2)}
 .choices{display:flex;flex-direction:column;gap:7px;margin-top:10px}
 .choice{background:linear-gradient(180deg,#251b3d,#171126);border:1px solid var(--line);border-radius:9px;
-  padding:9px 11px;cursor:pointer;font-size:12.5px;font-weight:600}
+  padding:9px 11px;cursor:var(--cur-hand);font-size:12.5px;font-weight:600}
 .choice:hover{border-color:var(--gold);background:linear-gradient(180deg,#31254d,#1d1530)}
 .choice small{display:block;font-weight:400;color:var(--dim);font-size:11px;margin-top:2px}
 
@@ -276,7 +276,7 @@ body{touch-action:manipulation}
 
 /* ---------- لوحة التفاصيل الصغيرة على الجنب ---------- */
 #miniDock{position:absolute;right:3px;top:50%;transform:translateY(-50%);z-index:42;
-  width:calc(var(--cw)*.72);display:none;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+  width:calc(var(--cw)*.72);display:none;flex-direction:column;align-items:center;gap:2px;cursor:var(--cur-hand)}
 #miniDock.on{display:flex}
 #miniDock .mini{position:relative;width:100%;aspect-ratio:.69;border-radius:6px;overflow:hidden;
   border:1px solid var(--line);box-shadow:0 8px 20px rgba(0,0,0,.65)}
@@ -311,7 +311,7 @@ body{touch-action:manipulation}
 .rail .pane-card .cdesc{margin-top:6px;max-width:100%;font-size:11.5px;text-align:right;flex:0 1 auto;max-height:44%}
 .phaserail{display:flex;flex-direction:column;justify-content:center;gap:5px;width:36px;min-height:0}
 .phaserail .ph{font-size:10px;font-weight:800;letter-spacing:.5px;color:var(--dim);border:1px solid rgba(227,189,114,.18);
-  border-radius:6px;padding:6px 0;text-align:center;background:rgba(255,255,255,.03);cursor:pointer;direction:ltr;transition:.15s}
+  border-radius:6px;padding:6px 0;text-align:center;background:rgba(255,255,255,.03);cursor:var(--cur-hand);direction:ltr;transition:.15s}
 .phaserail .ph.past{color:#5f5674;border-color:rgba(255,255,255,.06)}
 .phaserail .ph.on{color:#20180a;background:linear-gradient(180deg,#f7e3b4,#e3bd72);border-color:var(--gold);
   box-shadow:0 0 16px rgba(227,189,114,.4)}
@@ -567,7 +567,7 @@ body{touch-action:manipulation}
   width:clamp(28px,2.9vw,40px);height:clamp(28px,2.9vw,40px);border-radius:50%;
   display:grid;place-items:center;font-size:clamp(9px,.95vw,12px);font-weight:800;letter-spacing:.3px;
   color:var(--gold2);background:radial-gradient(circle at 38% 32%,#4a3576,#120d20);
-  border:1px solid rgba(227,189,114,.5);cursor:pointer;
+  border:1px solid rgba(227,189,114,.5);cursor:var(--cur-hand);
   box-shadow:0 0 14px rgba(227,189,114,.22),inset 0 1px 0 rgba(255,255,255,.12)}
 .onbtn.on{background:linear-gradient(180deg,#f7e3b4,#e3bd72);color:#20180a}
 /* يد الخصم أعلى اللوحة */
@@ -603,7 +603,7 @@ body:not(.no-cardimg) .card.hasimg{border-color:rgba(227,189,114,.75)}
 /* ---------- المجموعات (Sets) ---------- */
 .setchips{display:flex;gap:6px;flex-wrap:wrap}
 .chip{font-family:var(--fh);font-size:12px;color:var(--txt);background:linear-gradient(180deg,var(--panel2),var(--panel));
-  border:1px solid var(--line);border-radius:999px;padding:5px 12px;cursor:pointer}
+  border:1px solid var(--line);border-radius:999px;padding:5px 12px;cursor:var(--cur-hand)}
 .chip:hover{border-color:rgba(227,189,114,.55)}
 .chip.sel{border-color:var(--gold);color:#20180a;background:linear-gradient(180deg,#f6dfae,#e3bd72)}
 .chip b{opacity:.75;font-size:11px;margin-inline-start:4px}
@@ -617,7 +617,7 @@ body:not(.no-cardimg) .card.hasimg{border-color:rgba(227,189,114,.75)}
 .settabs{position:relative;z-index:1;display:flex;gap:6px;padding:2px 14px 8px;flex-wrap:wrap}
 .setpool{position:relative;z-index:1;flex:1;min-height:0;overflow-y:auto;display:grid;align-content:start;
   grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:7px;padding:6px 14px 14px}
-.pcell{position:relative;aspect-ratio:620/903;--cw:76px;cursor:pointer}
+.pcell{position:relative;aspect-ratio:620/903;--cw:76px;cursor:var(--cur-hand)}
 .pcell .card{transition:transform .15s,box-shadow .15s}
 .pcell:hover .card{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.6)}
 .pcell.indeck .card{box-shadow:0 0 0 2px var(--gold),0 4px 12px rgba(0,0,0,.55)}
@@ -629,13 +629,17 @@ body:not(.no-cardimg) .card.hasimg{border-color:rgba(227,189,114,.75)}
 
 /* ---------- مؤشر الماوس (Cursor) ---------- */
 :root{
-  --cur-arrow:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2226%22%20height%3D%2226%22%20viewBox%3D%220%200%2026%2026%22%3E%3Cg%20fill%3D%22%23f6dfae%22%20stroke%3D%22%23120d1c%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M7.4%2014%20V4.8%20a2.1%202.1%200%200%201%204.2%200%20V12%22%2F%3E%3Cpath%20d%3D%22M11.6%2012.4%20V10.6%20a1.9%201.9%200%200%201%203.8%200%20V12.8%22%2F%3E%3Cpath%20d%3D%22M15.4%2012.9%20V11.9%20a1.8%201.8%200%200%201%203.6%200%20V14%22%2F%3E%3Cpath%20d%3D%22M7.4%2013%20v3%20c0%203.6%202.2%205.8%205.8%205.8%20h1.2%20c3.6%200%205.6-2.2%205.6-5.8%20v-4.4%22%2F%3E%3Cpath%20d%3D%22M6.8%2013.2c-1.4-.4-2.7.5-2.8%201.9-.1%201.1.7%202%201.8%202.2l1.6.2%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") 9 3, default;
-  --cur-hand:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2226%22%20height%3D%2226%22%20viewBox%3D%220%200%2026%2026%22%3E%3Cg%20fill%3D%22%23f6dfae%22%20stroke%3D%22%23120d1c%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M7.4%2014%20V4.8%20a2.1%202.1%200%200%201%204.2%200%20V12%22%2F%3E%3Cpath%20d%3D%22M11.6%2012.4%20V10.6%20a1.9%201.9%200%200%201%203.8%200%20V12.8%22%2F%3E%3Cpath%20d%3D%22M15.4%2012.9%20V11.9%20a1.8%201.8%200%200%201%203.6%200%20V14%22%2F%3E%3Cpath%20d%3D%22M7.4%2013%20v3%20c0%203.6%202.2%205.8%205.8%205.8%20h1.2%20c3.6%200%205.6-2.2%205.6-5.8%20v-4.4%22%2F%3E%3Cpath%20d%3D%22M6.8%2013.2c-1.4-.4-2.7.5-2.8%201.9-.1%201.1.7%202%201.8%202.2l1.6.2%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") 9 3, pointer;
+  --cur-arrow:url("cursor-32.png") 1 0, default;
+  --cur-hand:url("cursor-32.png") 1 0, pointer;
+  --cur-down:url("cursor-down-32.png") 6 0, pointer;
 }
 html{cursor:var(--cur-arrow)}
 html :is(a,button,label,summary,[role="button"],[onclick],
   .btn,.iconbtn,.opt,.chip,.act-btn,.pcell,.pcell .card,
   .hand .card,.card.act,.slot,.slot.valid,.zoomcard,.phaserail .ph){cursor:var(--cur-hand)}
+html :is(a,button,label,summary,[role="button"],[onclick],
+  .btn,.iconbtn,.opt,.chip,.act-btn,.pcell,.pcell .card,
+  .hand .card,.card.act,.slot,.slot.valid,.zoomcard,.phaserail .ph,.entry):active{cursor:var(--cur-down)}
 
 
 /* ---------- تأثير المرور على الكارت (Hover) ---------- */
@@ -781,7 +785,7 @@ html .mid .phase-tag{display:none}
   border-radius:10px;padding:5px;box-shadow:0 14px 30px rgba(0,0,0,.6);z-index:60;direction:rtl}
 .dmenu.on{display:flex}
 .dmenu button{font-family:var(--fh);font-size:12.5px;font-weight:700;color:var(--txt);background:none;border:0;
-  text-align:right;padding:7px 9px;border-radius:7px;cursor:pointer;white-space:nowrap}
+  text-align:right;padding:7px 9px;border-radius:7px;cursor:var(--cur-hand);white-space:nowrap}
 .dmenu button:hover{background:rgba(227,189,114,.16);color:#fff8e8}
 
 /* ---------- قائمة الزر الأيمن على أرض الملعب ---------- */
@@ -790,7 +794,7 @@ html .mid .phase-tag{display:none}
   border-radius:10px;padding:5px;box-shadow:0 16px 34px rgba(0,0,0,.65);z-index:75;direction:rtl}
 .fmenu.on{display:flex}
 .fmenu button{font-family:var(--fh);font-size:12.5px;font-weight:700;color:var(--txt);background:none;border:0;
-  text-align:right;padding:7px 9px;border-radius:7px;cursor:pointer;white-space:nowrap}
+  text-align:right;padding:7px 9px;border-radius:7px;cursor:var(--cur-hand);white-space:nowrap}
 .fmenu button:hover{background:rgba(227,189,114,.16);color:#fff8e8}
 .fmenu button[disabled]{opacity:.34;pointer-events:none}
 .fmenu .sep{height:1px;background:rgba(227,189,114,.22);margin:3px 2px}
@@ -821,7 +825,7 @@ html .mid .phase-tag{display:none}
 
 /* ---------- شبكة عرض المقبرة ---------- */
 .pilegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px;max-height:50vh;overflow:auto;padding:4px;margin:6px 0}
-.pcell2{position:relative;aspect-ratio:.69;cursor:pointer}
+.pcell2{position:relative;aspect-ratio:.69;cursor:var(--cur-hand)}
 .pcell2 .card{position:absolute;inset:0}
 
 /* ---------- مروحة اليد: الرفع والتعديل عند المرور ---------- */
@@ -836,7 +840,7 @@ html .hand .card.act:hover{transform:rotate(0deg) translateY(calc(var(--hcw)*-.6
 .entries{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;width:100%}
 @media (max-width:620px){.entries{grid-template-columns:1fr}}
 .entry{position:relative;display:flex;flex-direction:column;gap:3px;text-align:start;
-  font-family:var(--fh);color:var(--txt);cursor:pointer;padding:15px 14px 14px 14px;
+  font-family:var(--fh);color:var(--txt);cursor:var(--cur-hand);padding:15px 14px 14px 14px;
   background:linear-gradient(180deg,var(--panel2),var(--panel));
   border:1px solid var(--line);border-radius:14px;
   transition:border-color .15s,transform .15s,box-shadow .15s}
@@ -1036,7 +1040,7 @@ html .hand .card.act:hover{transform:rotate(0deg) translateY(calc(var(--hcw)*-.6
   html #duel .slot:empty:after{color:rgba(226,244,236,.30);font-size:calc(var(--k) * 11);
     letter-spacing:.4px;text-shadow:0 1px 3px rgba(0,0,0,.85)}
   /* حالات التفاعل لازم تفضل واضحة على الصورة */
-  html #duel .slot.valid{background:rgba(84,196,139,.10);cursor:pointer;
+  html #duel .slot.valid{background:rgba(84,196,139,.10);cursor:var(--cur-hand);
     box-shadow:inset 0 0 0 calc(var(--k) * 2) rgba(120,240,180,.55),0 0 calc(var(--k) * 16) rgba(84,196,139,.35)}
   html #duel .slot.hover{background:rgba(246,223,174,.08);
     box-shadow:inset 0 0 0 calc(var(--k) * 2) rgba(246,223,174,.75),0 0 calc(var(--k) * 16) rgba(227,189,114,.35)}
@@ -1131,3 +1135,9 @@ html .hand .card.act:hover{transform:rotate(0deg) translateY(calc(var(--hcw)*-.6
   #menu{padding-top:18vh}
   #menu .entries{margin-top:23vh}
 }
+
+/* ===== v36: القائمة بقت الاختيارات الأربعة بس تحت الاسم ===== */
+#menu{justify-content:center;padding-top:calc(43vh + 8px)}
+#menu .menu-wrap{flex:0 0 auto;padding-top:0}
+#menu .entries{margin-top:0}
+@media (max-width:900px){ #menu{padding-top:calc(39vh + 8px)} }
