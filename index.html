@@ -645,7 +645,7 @@ body:not(.no-cardimg) .card.hasimg{border-color:rgba(227,189,114,.75)}
 html{cursor:var(--cur-arrow)}
 html :is(a,button,label,summary,[role="button"],[onclick],
   .btn,.iconbtn,.opt,.chip,.act-btn,.pcell,.pcell .card,
-  .hand .card,.card.act,.slot,.slot.valid,.zoomcard){cursor:var(--cur-hand)}
+  .hand .card,.card.act,.slot,.slot.valid,.zoomcard,.phaserail .ph){cursor:var(--cur-hand)}
 
 
 /* ---------- تأثير المرور على الكارت (Hover) ---------- */
@@ -687,6 +687,43 @@ html .pcell:hover .card{transform:none}
   box-shadow:0 0 26px rgba(227,189,114,.55),0 0 26px rgba(227,189,114,.45) inset;
   animation:fxRing .34s ease-out both}
 @keyframes fxRing{0%{transform:scale(.35);opacity:.95}100%{transform:scale(1.95);opacity:0}}
+
+
+/* ---------- عمود المراحل (Phase rail) — زي POC ---------- */
+html .phaserail{
+  width:clamp(40px,4vw,58px);
+  height:100%;
+  gap:7px;
+  padding:5px 0;
+  justify-content:stretch;
+}
+html .phaserail .ph{
+  flex:1 1 0;
+  min-height:38px;
+  width:100%;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  padding:2px 1px;
+  font-size:clamp(10px,1.1vw,14px);
+  font-weight:800;
+  letter-spacing:.5px;
+  border-radius:8px;
+  border:1px solid rgba(227,189,114,.28);
+  background:linear-gradient(180deg,rgba(40,31,62,.95),rgba(20,16,32,.95));
+  color:var(--gold2);
+  transition:background .15s,border-color .15s,color .15s,box-shadow .15s;
+}
+html .phaserail .ph.past{
+  color:#6a6080;border-color:rgba(255,255,255,.07);
+  background:linear-gradient(180deg,rgba(24,20,36,.92),rgba(13,11,21,.92));
+}
+html .phaserail .ph b{font-size:clamp(11px,1.15vw,15px);font-weight:800;line-height:1;letter-spacing:.5px}
+html .phaserail .ph i{font-style:normal;font-size:clamp(7px,.72vw,9.5px);line-height:1.1;opacity:.75;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+html .phaserail .ph.on i{opacity:.85}
+html .phaserail .ph.on{
+  color:#20180a;background:linear-gradient(180deg,#f9e8bd,#e3bd72);border-color:#f6dfae;
+  box-shadow:0 0 0 1px rgba(246,223,174,.5),0 0 16px rgba(227,189,114,.5);
+}
 </style>
 </head>
 <body>
@@ -3059,7 +3096,8 @@ function renderHUD(){
     const cur = PHASES.indexOf(s.phase);
     strip.innerHTML = "";
     PHASES.forEach((k,i)=>{
-      const d = el("span", "ph"+(i===cur?" on":"")+(i<cur?" past":""), PHASE_ABBR[k]);
+      const d = el("span", "ph"+(i===cur?" on":"")+(i<cur?" past":""),
+        `<b>${PHASE_ABBR[k]}</b><i>${PHASE_AR[k]}</i>`);
       d.title = PHASE_AR[k];
       if(i>cur && (s.phase==="main1"||s.phase==="battle"||s.phase==="main2") && !s.players[s.active].isAI){
         d.addEventListener("click", async ()=>{
