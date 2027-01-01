@@ -1012,3 +1012,63 @@ html .hand .card.act:hover{transform:rotate(0deg) translateY(calc(var(--hcw)*-.6
   #duel .onbtn{left:auto;right:calc(var(--k) * -125);top:calc(var(--k) * 34);transform:none;
     width:calc(var(--k) * 40);height:calc(var(--k) * 40);font-size:calc(var(--k) * 12)}
 }
+
+/* ================================================================================
+   v32 — لوحة الخلفية المرسومة لشاشة المبارزة (bg-duel.jpg)
+   اللوحة متثبتة على نفس مستطيل التخطيط 1280×720 (بإزاحة --ox/--oy)، فمستطيل
+   الملعب وعمود المراحل والشرايط المرسومين فيها بيقعوا فوق بتوعنا بالظبط على أي
+   مقاس شاشة (الصورة 16:9 والتخطيط 16:9، فـ cover بيغطي المستطيل من غير أي قص).
+   الموبايل مش بيشوفها خالص — بيفضل على الخلفية القديمة.
+   ================================================================================ */
+.duelbg{display:none}
+
+@media (min-width:901px){
+  #duel .duelbg{display:block;position:absolute;z-index:0;pointer-events:none;
+    left:var(--ox);top:var(--oy);width:calc(var(--k) * 1280);height:calc(var(--k) * 720);
+    background:url("bg-duel.jpg") center center / cover no-repeat;
+    filter:brightness(.84) saturate(.92)}
+  #duel .duelbg:after{content:"";position:absolute;inset:0;
+    box-shadow:inset 0 0 calc(var(--k) * 90) calc(var(--k) * 34) rgba(7,5,13,.8)}
+
+  /* الخانات بقت على الحفر اللي في الصورة: من غير إطار ولا تلوين */
+  html #duel .slot{border:0;background:none;box-shadow:none}
+  html #duel .slot.fs{background:none;border:0}
+  html #duel .slot:empty:after{color:rgba(226,244,236,.30);font-size:calc(var(--k) * 11);
+    letter-spacing:.4px;text-shadow:0 1px 3px rgba(0,0,0,.85)}
+  /* حالات التفاعل لازم تفضل واضحة على الصورة */
+  html #duel .slot.valid{background:rgba(84,196,139,.10);cursor:pointer;
+    box-shadow:inset 0 0 0 calc(var(--k) * 2) rgba(120,240,180,.55),0 0 calc(var(--k) * 16) rgba(84,196,139,.35)}
+  html #duel .slot.hover{background:rgba(246,223,174,.08);
+    box-shadow:inset 0 0 0 calc(var(--k) * 2) rgba(246,223,174,.75),0 0 calc(var(--k) * 16) rgba(227,189,114,.35)}
+  html #duel .slot.drop{background:rgba(84,196,139,.10);
+    box-shadow:inset 0 0 0 calc(var(--k) * 2) rgba(120,240,180,.6),0 0 calc(var(--k) * 18) rgba(84,196,139,.35)}
+  html #duel .slot.drop.hover{background:rgba(84,196,139,.20);
+    box-shadow:inset 0 0 0 calc(var(--k) * 3) rgba(142,240,182,.85),0 0 calc(var(--k) * 22) rgba(84,196,139,.5)}
+  html #duel .slot.dropatk{background:rgba(224,87,79,.10);
+    box-shadow:inset 0 0 0 calc(var(--k) * 2) rgba(255,140,130,.6),0 0 calc(var(--k) * 18) rgba(224,87,79,.35)}
+
+  /* الملعب: الصورة هي الملعب — مفيش خلفية ولا إطار تاني */
+  html #duel .arena{background:none}
+  html #duel .arena:before{display:none}
+  html #duel .board{background:none;border:0;box-shadow:none;border-radius:0}
+  html #duel .half{background:none}
+
+  /* الشريط اللي في النص: الخط الدهبي مرسوم في الصورة */
+  html #duel .mid{background:none}
+  html #duel .mid:before,html #duel .mid:after{background:none;height:0}
+  html #duel .mid .lastlog{color:#f4e6c6;text-shadow:0 1px 4px rgba(0,0,0,.95),0 0 12px rgba(0,0,0,.85)}
+
+  /* خانات المجموعات: الحفر موجودة في الصورة */
+  #duel .sitem .scard.empty{background:rgba(4,14,12,.32);border:0;box-shadow:none}
+
+  /* عمود المراحل: الأزرار قاعدة على النقرات المحفورة في الصورة
+     (النقرات المقاسة في الصورة: 107–158 · 187–238 · 269–320 · 349–401 · 431–483 · 511–563) */
+  html #duel .playfield .phaserail{padding:calc(var(--k) * 107) 0 calc(var(--k) * 157)}
+  html #duel .phaserail .ph{height:calc(var(--k) * 51)}
+  html #duel .phaserail .ph{background:none;border:0;box-shadow:none;color:rgba(246,223,174,.62);
+    text-shadow:0 1px 3px rgba(0,0,0,.9)}
+  html #duel .phaserail .ph.past{background:none;border:0;color:rgba(120,112,140,.45)}
+  html #duel .phaserail .ph.on{background:linear-gradient(180deg,rgba(249,232,189,.95),rgba(227,189,114,.92));
+    border:0;color:#20180a;text-shadow:none;
+    box-shadow:0 0 0 1px rgba(246,223,174,.5),0 0 18px rgba(227,189,114,.5)}
+}
