@@ -622,6 +622,12 @@ function fanLayout(zone, items, dir){
     c.style.setProperty("--z", String(10+i));
     c.style.marginInlineStart = i ? (-overlap).toFixed(1)+"px" : "0px";
   });
+  if(top){
+    // مروحة الخصم: 70% من الكارت فوق حرف الشاشة، 30% بس بيبان
+    const ys = items.map(c=>parseFloat(c.style.getPropertyValue("--y"))||0);
+    const maxY = Math.max(...ys);
+    zone.style.top = (-(ch*0.70) - maxY) + "px";
+  }
 }
 
 function renderHand(){
