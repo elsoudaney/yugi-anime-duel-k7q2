@@ -1407,60 +1407,103 @@ function openSets(setId){
 }
 
 function renderSets(){
-  const s = setById(UI.setView);
-  const cards = cardsOfSet(s.id);
-  $("#set-name").textContent = (s.en && s.en!==s.n) ? `${s.n} · ${s.en}` : s.n;
-  $("#set-meta").textContent = `${cards.length} كارت` + (s.date ? ` · صدرت في ${arDate(s.date)}` : "") + ` · ${s.desc}`;
-  const tabs = $("#set-tabs"); tabs.innerHTML = "";
-  SETS.forEach(st=>{
-    const b = el("button","chip"+(st.id===s.id?" sel":""), `${esc(st.n)}<b>${cardsOfSet(st.id).length}</b>`);
-    b.addEventListener("click", ()=>{ UI.setView = st.id; beep("set"); renderSets(); });
-    tabs.appendChild(b);
-  });
-  const pool = $("#set-pool"); pool.innerHTML = "";
-  cards.forEach(c=>{
+  renderBuild();
+}
+
+function renderBuild(){
+  const lg = $("#list-grid"), dg = $("#deck-grid");
+  if(!lg || !dg) return;
+  const all = Object.values(ALL).sort((a,b)=>(a.ord||99)-(b.ord||99));
+  lg.innerHTML = "";
+  all.forEach(c=>{
     const cell = el("div","pcell");
     cell.innerHTML = cardHTML(c,{});
-    const q = deckQty(c.id);
-    const own = ownedOf(c.id);
-    if(q) cell.classList.add("indeck");
-    if(q>1) cell.appendChild(el("div","qty", String(q)));
-    cell.appendChild(el("i","own", own ? String(own) : "0"));
-    if(!own) cell.classList.add("noown");
-    cell.addEventListener("click", ()=>addToDeck(c.id));
-    cell.addEventListener("dblclick", (e)=>{ e.preventDefault(); removeFromDeck(c.id); });
-    cell.addEventListener("contextmenu", (e)=>{ e.preventDefault(); removeFromDeck(c.id); });
-    pool.appendChild(cell);
+    cell.appendChild(el("i","own", String(ownedOf(c.id)||0)));
+    if(deckQty(c.id)) cell.classList.add("indeck");
+    if(!ownedOf(c.id)) cell.classList.add("noown");
+    cell.addEventListener("click", ()=>{ UI.buildSel = c.id; addToDeck(c.id); renderBuildData(); });
+    cell.addEventListener("mouseenter", ()=>{
+      clearTimeout(UI.buildT);
+      UI.buildT = setTimeout(()=>{ UI.buildHover = c.id; renderBuildData(); }, 1000);
+    });
+    cell.addEventListener("mouseleave", ()=>{
+      clearTimeout(UI.buildT);
+      if(UI.buildHover){ UI.buildHover = null; renderBuildData(); }
+    });
+    lg.appendChild(cell);
   });
-  markImgs(pool);
+  markImgs(lg);
+  $("#list-count").textContent = String(all.length);
+
+  const counts = {};
+  UI.deck.forEach(id=>{ counts[id] = (counts[id]||0)+1; });
+  dg.innerHTML = "";
+  Object.keys(counts).sort((a,b)=>{
+    const ca = ALL[a], cb = ALL[b];
+    return (ca?(ca.ord||99):99) - (cb?(cb.ord||99):99);
+  }).forEach(id=>{
+    const c = ALL[id]; if(!c) return;
+    const cell = el("div","pcell");
+    cell.innerHTML = cardHTML(c,{});
+    if(counts[id]>1) cell.appendChild(el("div","qty", String(counts[id])));
+    cell.addEventListener("click", ()=>{ UI.buildSel = id; removeFromDeck(id); });
+    dg.appendChild(cell);
+  });
+  markImgs(dg);
+  $("#deck-count").textContent = String(deckTotal());
   updateDeckBar();
+  renderBuildData();
+}
+
+function renderBuildData(){
+  const box = $("#data-body");
+  if(!box) return;
+  const id = UI.buildHover || UI.buildSel;
+  const c = id ? ALL[id] : null;
+  if(!c){
+    box.innerHTML = `<div class="bhint">اختار كارت من القائمة عشان تشوف بياناته، أو قف عليه ثانية.<br>الضغط على كارت في القائمة بيضيفه، والضغط على كارت في الديك بيشيله.</div>`;
+    return;
+  }
+  const kind = c.type==="monster" ? "وحش" : (c.type==="spell" ? "تعليم" : "فخ");
+  const rows = [];
+  rows.push(`<div class="bname">${esc(c.n)}</div>`);
+  rows.push(`<div class="brow"><span>النوع</span><b>${kind}${c.fam && FAM_AR[c.fam] ? " · "+FAM_AR[c.fam] : ""}</b></div>`);
+  if(c.attr) rows.push(`<div class="brow"><span>الانتماء</span><b>${ATTR[c.attr]||c.attr}</b></div>`);
+  if(c.lvl) rows.push(`<div class="brow"><span>المستوى</span><b>${c.lvl}</b></div>`);
+  if(c.type==="monster") rows.push(`<div class="brow"><span>الهجوم / الدفاع</span><b>${c.atk||0} / ${c.def||0}</b></div>`);
+  if(c.sub) rows.push(`<div class="brow"><span>التصنيف</span><b>${esc(c.sub)}</b></div>`);
+  rows.push(`<div class="brow"><span>في الديك</span><b>${deckQty(c.id)} / ${ownedOf(c.id)||0}</b></div>`);
+  rows.push(`<div class="bdesc">${esc(c.desc||"")}</div>`);
+  box.innerHTML = `<div class="bcard">${cardHTML(c,{})}</div>` + rows.join("");
+  markImgs(box);
 }
 
 function updateDeckBar(){
   const n = deckTotal();
-  $("#set-count").textContent = n;
+  const sc = $("#set-count"); if(sc) sc.textContent = String(n);
+  const dc = $("#deck-count"); if(dc) dc.textContent = String(n);
   const btn = $("#set-start");
   if(btn){
     btn.disabled = false;
     btn.textContent = "ابدأ المبارزة" + (n ? ` (${n})` : "");
   }
   setSetHint(n === 0
-    ? "مفيش كروت في المجموعة — اضغط على أي كارت لإضافته (٣ نسخ كحد أقصى)."
+    ? "الديك فاضي — اضغط على أي كارت في القائمة عشان تضيفه (٣ نسخ كحد أقصى)."
     : (n < DECK_MIN
-        ? `المجموعة فيها ${n} كارت (أقل من ${DECK_MIN}). الزر هيلعب بالكروت اللي عندك زي ما هي، أو ضيف كروت لحد ${DECK_MIN}.`
-        : "المجموعة محفوظة تلقائياً · اضغط على أي كارت لإضافة نسخة، ضغطة مزدوجة لإزالة نسخة."));
+        ? `الديك فيه ${n} كارت (الحد الأدنى ${DECK_MIN}). تقدر تلعب بيه زي ما هو أو تكمّل لحد ${DECK_MIN}.`
+        : "الديك محفوظ تلقائياً · كليك على كارت في القائمة يضيفه، وكليك على كارت في الديك بيشيله."));
 }
 
 function addToDeck(id){
   if(deckQty(id) >= DECK_COPIES){ setSetHint("٣ نسخ كحد أقصى من نفس الكارت."); beep("set"); return; }
-  if(deckQty(id) >= ownedOf(id)){ setSetHint("مش عندك نسخة زيادة من الكارت ده — اكسب مبارزات تجيب نسخ."); beep("set"); return; }
-  if(deckTotal() >= DECK_MAX){ setSetHint("٦٠ كارتاً هو الحد الأقصى للمجموعة."); beep("set"); return; }
-  UI.deck.push(id); saveDeck(); beep("set"); renderSets();
+  if(deckQty(id) >= ownedOf(id)){ setSetHint("مش عندك نسخة زيادة من الكارت ده — اكسب مبارزات تجيب نسخ."); beep("set"); renderBuildData(); return; }
+  if(deckTotal() >= DECK_MAX){ setSetHint("٦٠ كارتاً هو الحد الأقصى للديك."); beep("set"); return; }
+  UI.deck.push(id); saveDeck(); beep("set"); renderBuild();
 }
 function removeFromDeck(id){
   const i = UI.deck.lastIndexOf(id);
   if(i<0) return;
-  UI.deck.splice(i,1); saveDeck(); beep("set"); renderSets();
+  UI.deck.splice(i,1); saveDeck(); beep("set"); renderBuild();
 }
 function startFromSets(){
   if(!UI.deck || !UI.deck.length){

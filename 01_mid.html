@@ -99,20 +99,31 @@
   <!-- ============ بناء الديك ============ -->
   <section id="sets" class="screen">
     <div class="bgfx"></div>
-    <header class="sethead">
+    <header class="subhead">
       <button class="iconbtn back" id="set-back" data-home="1" title="رجوع للقائمة">&#8594;</button>
-      <div class="settitles">
-        <div class="setname" id="set-name">Vol.1</div>
-        <div class="setmeta" id="set-meta"></div>
+      <div class="shead">
+        <div class="shead-t">بناء ديك</div>
+        <div class="shead-d" id="set-hint">اضغط كارت من القائمة عشان تضيفه · اضغط كارت في الديك عشان تشيله</div>
       </div>
       <div class="setdeck">
-        <span>مجموعتك: <b id="set-count">0</b> كارت</span>
+        <span>الديك: <b id="set-count">0</b> كارت</span>
         <button class="btn small" id="set-start">ابدأ المبارزة</button>
       </div>
     </header>
-    <div class="settabs" id="set-tabs"></div>
-    <div class="setpool" id="set-pool"></div>
-    <div class="sethint" id="set-hint">اضغط على أي كارت لإضافته إلى مجموعتك (٣ نسخ كحد أقصى) · ضغطة مزدوجة أو زر يمين لإزالة نسخة.</div>
+    <div class="build">
+      <section class="bcol blist">
+        <h4>الكروت المتاحة <span id="list-count">0</span></h4>
+        <div class="bgrid" id="list-grid"></div>
+      </section>
+      <section class="bcol bdeck">
+        <h4>مجموعتي <span id="deck-count">0</span></h4>
+        <div class="bgrid" id="deck-grid"></div>
+      </section>
+      <section class="bcol bdata">
+        <h4>بيانات الكارت</h4>
+        <div class="bdatabody" id="data-body"></div>
+      </section>
+    </div>
   </section>
 
   <!-- ============ المبارزة ============ -->
