@@ -1319,3 +1319,45 @@ body:not(.no-cardimg) .card.hasimg.artwin{border-color:rgba(227,189,114,.45)}
 /* v51g: شريط النقاط جوه إطار اللوحة */
 .rail .hud .lpbar{width:auto!important;margin:0 6px!important;box-sizing:border-box!important;align-self:stretch}
 .playfield .rail .hud .lpbar{width:70px!important;margin:0!important}
+
+/* v52: شريط النقاط بحجم نسبي من ارتفاع الكارت، والمساحة الفاضية تروح لنافذة الصورة */
+.card .lvl{flex:0 0 9% !important;height:9% !important;min-height:0 !important;max-height:none !important;
+  padding:0 3px !important;box-sizing:border-box !important;align-items:center !important;
+  background:transparent !important;justify-content:flex-end !important;overflow:hidden}
+.card .lvl i{height:58% !important;width:auto !important;aspect-ratio:1/1;min-width:2px !important;max-width:none !important}
+.card .art{flex:1 1 auto !important;min-height:0 !important}
+/* v52b: نفس الشريط على الكروت اللي فيها صورة (قاعدة artwin كانت بتلغيه) */
+.card.artwin>.lvl, .hand .card>.lvl, .slot .card>.lvl{
+  flex:0 0 9% !important; height:9% !important; max-height:9% !important; min-height:0 !important;
+  padding:0 3px !important; box-sizing:border-box !important; align-items:center !important;
+  background:transparent !important; justify-content:flex-end !important; overflow:hidden}
+.card.artwin>.lvl i, .hand .card>.lvl i, .slot .card>.lvl i{
+  height:62% !important; width:auto !important; aspect-ratio:1/1; min-width:2px !important}
+/* v52c: شريط الاسم بنسبة ثابتة من ارتفاع الكارت، والزيادة تروح للصورة */
+.card .name, .card.artwin>.name, .hand .card>.name, .slot .card>.name{
+  flex:0 0 22% !important; height:22% !important; max-height:22% !important; min-height:0 !important;
+  overflow:hidden !important; display:flex !important; align-items:center !important; justify-content:center !important}
+.card .name span, .card.artwin>.name span{max-height:100%;overflow:hidden}
+
+/* v53: مؤشر الدور — أزرق لدورك، أحمر لدور الخصم (POC) */
+.rail .hud.active-turn{border-color:rgba(227,189,114,.55)}
+.rail .hud.turn-blue{border-color:#5aa9ff !important;
+  box-shadow:0 0 0 2px rgba(90,169,255,.55) inset, 0 0 26px rgba(90,169,255,.45) !important}
+.rail .hud.turn-red{border-color:#ff5f5f !important;
+  box-shadow:0 0 0 2px rgba(255,95,95,.55) inset, 0 0 26px rgba(255,95,95,.45) !important}
+.rail.turn-blue{box-shadow:0 0 0 2px rgba(90,169,255,.35) inset, 0 0 22px rgba(90,169,255,.25) !important}
+.rail.turn-red{box-shadow:0 0 0 2px rgba(255,95,95,.35) inset, 0 0 22px rgba(255,95,95,.25) !important}
+/* v53: شريط انتقال المرحلة */
+#phband{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:60;opacity:0}
+#phband span{font-size:clamp(16px,2.4vw,26px);font-weight:800;color:#1a1226;letter-spacing:.5px;
+  background:linear-gradient(180deg,#f7e3b4,#e3bd72);padding:6px 22px;border-radius:999px;
+  box-shadow:0 6px 26px rgba(0,0,0,.45)}
+#phband.go{animation:phband 1s ease-out forwards}
+@keyframes phband{
+  0%{opacity:0;transform:scale(.92)}
+  12%{opacity:1;transform:scale(1)}
+  78%{opacity:1;transform:scale(1)}
+  100%{opacity:0;transform:scale(1.02)}
+}
+.phase-tag.phswing{animation:phswing 1s ease-out}
+@keyframes phswing{0%{transform:scale(.9);opacity:.4}20%{transform:scale(1.06);opacity:1}100%{transform:scale(1);opacity:1}}

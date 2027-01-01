@@ -592,6 +592,12 @@ function renderHUD(){
     hud.querySelector(".deck-n").textContent = pl.deck.length;
     hud.querySelector(".gy-n").textContent = pl.gy.length;
     hud.classList.toggle("active-turn", s.active===i && !s.over);
+    /* v53: دورك أزرق ودور الخصم أحمر زي POC */
+    const _act = (s.active===i && !s.over);
+    hud.classList.toggle("turn-blue", _act && i===0);
+    hud.classList.toggle("turn-red",  _act && i!==0);
+    const _rail = hud.closest(".rail");
+    if(_rail){ _rail.classList.toggle("turn-blue", _act && i===0); _rail.classList.toggle("turn-red", _act && i!==0); }
   });
   const ph = PHASE_AR[s.phase]||"";
   const tag = $(".phase-tag");
@@ -722,6 +728,18 @@ function renderHand(){
   requestAnimationFrame(()=>requestAnimationFrame(()=>zone.classList.remove("nofan")));
 }
 
+/* v53: أنيميشن انتقال المرحلة — شريط بيعدّي على الميدان لمدة ثانية */
+H.phaseAnim = function(name){
+  const host = document.querySelector(".playfield") || document.querySelector("#duel") || document.body;
+  let band = document.getElementById("phband");
+  if(!band){ band = document.createElement("div"); band.id = "phband"; host.appendChild(band); }
+  band.innerHTML = '<span>' + esc(name||"") + '</span>';
+  band.classList.remove("go");
+  void band.offsetWidth;
+  band.classList.add("go");
+  const tag = document.querySelector(".phase-tag");
+  if(tag){ tag.classList.remove("phswing"); void tag.offsetWidth; tag.classList.add("phswing"); }
+};
 H.showPlay = (card, label, faceDown, pl)=>{
   UI.lastPlayed = card || null;
   UI.lastPlayedFaceDown = !!faceDown;
@@ -2219,7 +2237,7 @@ document.addEventListener("pointercancel", hideCurTip, true);
 /* ================================================================================
    v47 — شريط «فيه نسخة جديدة» + سطر النسخة
    ================================================================================ */
-const BUILD_VER = "v51";
+const BUILD_VER = "v53";
 window.__BUILD = BUILD_VER;
 function showUpdateBar(){
   if(document.getElementById("updbar")) return;

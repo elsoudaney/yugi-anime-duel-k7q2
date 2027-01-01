@@ -86,7 +86,7 @@ function log(msg, cls){
 /* ---------- بدء الدور ---------- */
 async function beginTurn(){
   const s = st();
-  s.phase = "draw";
+  await phaseTo("draw");
   const pl = ME();
   H.announce && H.announce(`دور ${pl.name}`, "turn");
   if(s.turn===1 && H.cutin) setTimeout(()=>H.cutin("start"), 1750);
@@ -105,14 +105,14 @@ async function beginTurn(){
     log("الدور الأول: لا سحب.", null);
   }
   // مرحلة الاستعداد
-  s.phase = "standby";
+  await phaseTo("standby");
   H.announce && H.announce("مرحلة الاستعداد");
   H.render();
   log("مرحلة الاستعداد.", null);
   await H.sleep(pl.isAI? 220 : 320);
   if(s.over) return;
 
-  s.phase = "main1";
+  await phaseTo("main1");
   H.announce && H.announce("المرحلة الرئيسية ١");
   H.render();
   if(pl.isAI) aiTurn(); else H.hint("المرحلة الرئيسية ١: استدعِ، فعّل، أو انتقل للقتال.");
@@ -872,23 +872,41 @@ async function endPhaseDiscard(){
   }
 }
 
+
+/* ---------- v53: انتقال المرحلة — ثانية كاملة بأنيميشن ---------- */
+async function phaseTo(p){
+  const s = st();
+  while(s.phtrans){ await H.sleep(40); }          /* لو فيه انتقال شغال، استنى ما يخلص */
+  s.phtrans = 1;
+  try{
+    const nm = (typeof PHASE_AR==="object" && PHASE_AR[p]) || p;
+    H.phaseAnim && H.phaseAnim(nm);
+    H.render();
+    await H.sleep(1000);
+    s.phase = p;
+  } finally {
+    s.phtrans = 0;
+  }
+  H.render();
+}
 function canAdvancePhase(){
   const s = st();
   if(s.over) return false;
+  if(s.phtrans) return false;   /* v53: مفيش كليك مرحلة تاني خلال الانتقال */
   return s.phase==="main1" || s.phase==="battle" || s.phase==="main2";
 }
 async function nextPhase(){
   const s = st();
   if(s.over) return;
   if(s.phase==="main1"){
-    s.phase = "battle";
+    await phaseTo("battle");
     H.announce && H.announce("مرحلة القتال");
     log("← مرحلة القتال.", null);
     H.hint("مرحلة القتال: اسحب وحشاً نحو وحش الخصم للهجوم.");
     H.render(); H.sfx("set"); return;
   }
   if(s.phase==="battle"){
-    s.phase = "main2";
+    await phaseTo("main2");
     H.announce && H.announce("المرحلة الرئيسية ٢");
     log("← المرحلة الرئيسية ٢.", null);
     H.hint("المرحلة الرئيسية ٢: يمكنك الاستدعاء أو التفعيل ثم إنهاء الدور.");
@@ -900,7 +918,7 @@ async function nextPhase(){
 async function endTurn(){
   const s = st();
   if(s.over) return;
-  s.phase = "end";
+  await phaseTo("end");
   H.announce && H.announce("مرحلة النهاية");
   H.render();
   log("مرحلة النهاية.", null);

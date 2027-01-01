@@ -1332,6 +1332,48 @@ body:not(.no-cardimg) .card.hasimg.artwin{border-color:rgba(227,189,114,.45)}
 /* v51g: شريط النقاط جوه إطار اللوحة */
 .rail .hud .lpbar{width:auto!important;margin:0 6px!important;box-sizing:border-box!important;align-self:stretch}
 .playfield .rail .hud .lpbar{width:70px!important;margin:0!important}
+
+/* v52: شريط النقاط بحجم نسبي من ارتفاع الكارت، والمساحة الفاضية تروح لنافذة الصورة */
+.card .lvl{flex:0 0 9% !important;height:9% !important;min-height:0 !important;max-height:none !important;
+  padding:0 3px !important;box-sizing:border-box !important;align-items:center !important;
+  background:transparent !important;justify-content:flex-end !important;overflow:hidden}
+.card .lvl i{height:58% !important;width:auto !important;aspect-ratio:1/1;min-width:2px !important;max-width:none !important}
+.card .art{flex:1 1 auto !important;min-height:0 !important}
+/* v52b: نفس الشريط على الكروت اللي فيها صورة (قاعدة artwin كانت بتلغيه) */
+.card.artwin>.lvl, .hand .card>.lvl, .slot .card>.lvl{
+  flex:0 0 9% !important; height:9% !important; max-height:9% !important; min-height:0 !important;
+  padding:0 3px !important; box-sizing:border-box !important; align-items:center !important;
+  background:transparent !important; justify-content:flex-end !important; overflow:hidden}
+.card.artwin>.lvl i, .hand .card>.lvl i, .slot .card>.lvl i{
+  height:62% !important; width:auto !important; aspect-ratio:1/1; min-width:2px !important}
+/* v52c: شريط الاسم بنسبة ثابتة من ارتفاع الكارت، والزيادة تروح للصورة */
+.card .name, .card.artwin>.name, .hand .card>.name, .slot .card>.name{
+  flex:0 0 22% !important; height:22% !important; max-height:22% !important; min-height:0 !important;
+  overflow:hidden !important; display:flex !important; align-items:center !important; justify-content:center !important}
+.card .name span, .card.artwin>.name span{max-height:100%;overflow:hidden}
+
+/* v53: مؤشر الدور — أزرق لدورك، أحمر لدور الخصم (POC) */
+.rail .hud.active-turn{border-color:rgba(227,189,114,.55)}
+.rail .hud.turn-blue{border-color:#5aa9ff !important;
+  box-shadow:0 0 0 2px rgba(90,169,255,.55) inset, 0 0 26px rgba(90,169,255,.45) !important}
+.rail .hud.turn-red{border-color:#ff5f5f !important;
+  box-shadow:0 0 0 2px rgba(255,95,95,.55) inset, 0 0 26px rgba(255,95,95,.45) !important}
+.rail.turn-blue{box-shadow:0 0 0 2px rgba(90,169,255,.35) inset, 0 0 22px rgba(90,169,255,.25) !important}
+.rail.turn-red{box-shadow:0 0 0 2px rgba(255,95,95,.35) inset, 0 0 22px rgba(255,95,95,.25) !important}
+/* v53: شريط انتقال المرحلة */
+#phband{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:60;opacity:0}
+#phband span{font-size:clamp(16px,2.4vw,26px);font-weight:800;color:#1a1226;letter-spacing:.5px;
+  background:linear-gradient(180deg,#f7e3b4,#e3bd72);padding:6px 22px;border-radius:999px;
+  box-shadow:0 6px 26px rgba(0,0,0,.45)}
+#phband.go{animation:phband 1s ease-out forwards}
+@keyframes phband{
+  0%{opacity:0;transform:scale(.92)}
+  12%{opacity:1;transform:scale(1)}
+  78%{opacity:1;transform:scale(1)}
+  100%{opacity:0;transform:scale(1.02)}
+}
+.phase-tag.phswing{animation:phswing 1s ease-out}
+@keyframes phswing{0%{transform:scale(.9);opacity:.4}20%{transform:scale(1.06);opacity:1}100%{transform:scale(1);opacity:1}}
 </style>
 </head>
 <body>
@@ -1373,7 +1415,7 @@ body:not(.no-cardimg) .card.hasimg.artwin{border-color:rgba(227,189,114,.45)}
         <div class="shead-d">كل قواعد المبارزة في شاشة واحدة</div>
       </div>
     </header>
-    <div class="scrollpad"><div class="tutbody" id="tutorial-sheet"></div><div class="verline">النسخة v51 · yugi-duel-v51</div></div>
+    <div class="scrollpad"><div class="tutbody" id="tutorial-sheet"></div><div class="verline">النسخة v53 · yugi-duel-v53</div></div>
   </section>
 
   <!-- ============ مبارزة (إعداد) ============ -->
@@ -2164,7 +2206,7 @@ function log(msg, cls){
 /* ---------- بدء الدور ---------- */
 async function beginTurn(){
   const s = st();
-  s.phase = "draw";
+  await phaseTo("draw");
   const pl = ME();
   H.announce && H.announce(`دور ${pl.name}`, "turn");
   if(s.turn===1 && H.cutin) setTimeout(()=>H.cutin("start"), 1750);
@@ -2183,14 +2225,14 @@ async function beginTurn(){
     log("الدور الأول: لا سحب.", null);
   }
   // مرحلة الاستعداد
-  s.phase = "standby";
+  await phaseTo("standby");
   H.announce && H.announce("مرحلة الاستعداد");
   H.render();
   log("مرحلة الاستعداد.", null);
   await H.sleep(pl.isAI? 220 : 320);
   if(s.over) return;
 
-  s.phase = "main1";
+  await phaseTo("main1");
   H.announce && H.announce("المرحلة الرئيسية ١");
   H.render();
   if(pl.isAI) aiTurn(); else H.hint("المرحلة الرئيسية ١: استدعِ، فعّل، أو انتقل للقتال.");
@@ -2950,23 +2992,41 @@ async function endPhaseDiscard(){
   }
 }
 
+
+/* ---------- v53: انتقال المرحلة — ثانية كاملة بأنيميشن ---------- */
+async function phaseTo(p){
+  const s = st();
+  while(s.phtrans){ await H.sleep(40); }          /* لو فيه انتقال شغال، استنى ما يخلص */
+  s.phtrans = 1;
+  try{
+    const nm = (typeof PHASE_AR==="object" && PHASE_AR[p]) || p;
+    H.phaseAnim && H.phaseAnim(nm);
+    H.render();
+    await H.sleep(1000);
+    s.phase = p;
+  } finally {
+    s.phtrans = 0;
+  }
+  H.render();
+}
 function canAdvancePhase(){
   const s = st();
   if(s.over) return false;
+  if(s.phtrans) return false;   /* v53: مفيش كليك مرحلة تاني خلال الانتقال */
   return s.phase==="main1" || s.phase==="battle" || s.phase==="main2";
 }
 async function nextPhase(){
   const s = st();
   if(s.over) return;
   if(s.phase==="main1"){
-    s.phase = "battle";
+    await phaseTo("battle");
     H.announce && H.announce("مرحلة القتال");
     log("← مرحلة القتال.", null);
     H.hint("مرحلة القتال: اسحب وحشاً نحو وحش الخصم للهجوم.");
     H.render(); H.sfx("set"); return;
   }
   if(s.phase==="battle"){
-    s.phase = "main2";
+    await phaseTo("main2");
     H.announce && H.announce("المرحلة الرئيسية ٢");
     log("← المرحلة الرئيسية ٢.", null);
     H.hint("المرحلة الرئيسية ٢: يمكنك الاستدعاء أو التفعيل ثم إنهاء الدور.");
@@ -2978,7 +3038,7 @@ async function nextPhase(){
 async function endTurn(){
   const s = st();
   if(s.over) return;
-  s.phase = "end";
+  await phaseTo("end");
   H.announce && H.announce("مرحلة النهاية");
   H.render();
   log("مرحلة النهاية.", null);
@@ -3897,6 +3957,12 @@ function renderHUD(){
     hud.querySelector(".deck-n").textContent = pl.deck.length;
     hud.querySelector(".gy-n").textContent = pl.gy.length;
     hud.classList.toggle("active-turn", s.active===i && !s.over);
+    /* v53: دورك أزرق ودور الخصم أحمر زي POC */
+    const _act = (s.active===i && !s.over);
+    hud.classList.toggle("turn-blue", _act && i===0);
+    hud.classList.toggle("turn-red",  _act && i!==0);
+    const _rail = hud.closest(".rail");
+    if(_rail){ _rail.classList.toggle("turn-blue", _act && i===0); _rail.classList.toggle("turn-red", _act && i!==0); }
   });
   const ph = PHASE_AR[s.phase]||"";
   const tag = $(".phase-tag");
@@ -4027,6 +4093,18 @@ function renderHand(){
   requestAnimationFrame(()=>requestAnimationFrame(()=>zone.classList.remove("nofan")));
 }
 
+/* v53: أنيميشن انتقال المرحلة — شريط بيعدّي على الميدان لمدة ثانية */
+H.phaseAnim = function(name){
+  const host = document.querySelector(".playfield") || document.querySelector("#duel") || document.body;
+  let band = document.getElementById("phband");
+  if(!band){ band = document.createElement("div"); band.id = "phband"; host.appendChild(band); }
+  band.innerHTML = '<span>' + esc(name||"") + '</span>';
+  band.classList.remove("go");
+  void band.offsetWidth;
+  band.classList.add("go");
+  const tag = document.querySelector(".phase-tag");
+  if(tag){ tag.classList.remove("phswing"); void tag.offsetWidth; tag.classList.add("phswing"); }
+};
 H.showPlay = (card, label, faceDown, pl)=>{
   UI.lastPlayed = card || null;
   UI.lastPlayedFaceDown = !!faceDown;
@@ -5524,7 +5602,7 @@ document.addEventListener("pointercancel", hideCurTip, true);
 /* ================================================================================
    v47 — شريط «فيه نسخة جديدة» + سطر النسخة
    ================================================================================ */
-const BUILD_VER = "v51";
+const BUILD_VER = "v53";
 window.__BUILD = BUILD_VER;
 function showUpdateBar(){
   if(document.getElementById("updbar")) return;
