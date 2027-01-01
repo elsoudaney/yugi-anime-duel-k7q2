@@ -1194,3 +1194,23 @@ html :is(.hand .card,.slot .card)[data-cursor="activate"]{cursor:url("cursor-act
 html :is(.hand .card,.slot .card)[data-cursor="set"]{cursor:url("cursor-set-32.png") 3 2, pointer}
 /* الضغط بيفضل على الإيد المقفولة */
 html :is(.hand .card,.slot .card)[data-cursor]:active{cursor:var(--cur-down)}
+
+/* ================================================================================
+   v38 — callout جنب المؤشر: بلاطة غامقة بحدود دهبي بتكتب اسم الفعل
+   ================================================================================ */
+#curtip{
+  position:fixed; left:0; top:0; z-index:9999;
+  pointer-events:none; -webkit-user-select:none; user-select:none;
+  display:block; visibility:hidden; opacity:0; will-change:transform;
+  padding:3px 9px 4px; border-radius:8px;
+  background:linear-gradient(180deg,rgba(26,19,11,.96),rgba(9,6,4,.97));
+  border:1px solid rgba(227,189,114,.92);
+  box-shadow:0 2px 10px rgba(0,0,0,.68), inset 0 0 0 1px rgba(227,189,114,.16);
+  color:var(--gold2); font-family:var(--fh);
+  font-size:12.5px; line-height:1.15; font-weight:700; letter-spacing:.2px;
+  white-space:nowrap; text-shadow:0 1px 0 rgba(0,0,0,.9);
+}
+#curtip.on{visibility:visible;opacity:1}
+#curtip span{display:block; white-space:nowrap}
+/* مفيش مؤشر على التاتش — مفيش callout */
+@media (hover:none) and (pointer:coarse){ #curtip{display:none !important} }

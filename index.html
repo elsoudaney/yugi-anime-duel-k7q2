@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="description" content="مبارزة كروت بقواعد الأنمي: يوجي ضد كايبا، 8000 نقطة حياة، تضحيات، دمج، فخاخ، وست مراحل.">
-<title>Yugi Fans Battle — لعبة كروت</title>
+<title>YuGi - The True Duel — لعبة كروت</title>
 <style>
 /* ============ أرضية اللعبة: أساطير الظل ============ */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -1207,6 +1207,26 @@ html :is(.hand .card,.slot .card)[data-cursor="activate"]{cursor:url("cursor-act
 html :is(.hand .card,.slot .card)[data-cursor="set"]{cursor:url("cursor-set-32.png") 3 2, pointer}
 /* الضغط بيفضل على الإيد المقفولة */
 html :is(.hand .card,.slot .card)[data-cursor]:active{cursor:var(--cur-down)}
+
+/* ================================================================================
+   v38 — callout جنب المؤشر: بلاطة غامقة بحدود دهبي بتكتب اسم الفعل
+   ================================================================================ */
+#curtip{
+  position:fixed; left:0; top:0; z-index:9999;
+  pointer-events:none; -webkit-user-select:none; user-select:none;
+  display:block; visibility:hidden; opacity:0; will-change:transform;
+  padding:3px 9px 4px; border-radius:8px;
+  background:linear-gradient(180deg,rgba(26,19,11,.96),rgba(9,6,4,.97));
+  border:1px solid rgba(227,189,114,.92);
+  box-shadow:0 2px 10px rgba(0,0,0,.68), inset 0 0 0 1px rgba(227,189,114,.16);
+  color:var(--gold2); font-family:var(--fh);
+  font-size:12.5px; line-height:1.15; font-weight:700; letter-spacing:.2px;
+  white-space:nowrap; text-shadow:0 1px 0 rgba(0,0,0,.9);
+}
+#curtip.on{visibility:visible;opacity:1}
+#curtip span{display:block; white-space:nowrap}
+/* مفيش مؤشر على التاتش — مفيش callout */
+@media (hover:none) and (pointer:coarse){ #curtip{display:none !important} }
 </style>
 </head>
 <body>
@@ -1478,6 +1498,9 @@ html :is(.hand .card,.slot .card)[data-cursor]:active{cursor:var(--cur-down)}
 
 <!-- ============ v37: الموبايل بالطول — شاشة لف الموبايل ============ -->
 <div id="rotate"><p class="rg-t">لفّ الموبايل بالعرض عشان تلعب</p></div>
+
+<!-- ============ v38: callout اسم الفعل جنب المؤشر ============ -->
+<div id="curtip"><span></span></div>
 
 <script>
 /* ================= بيانات الكروت: مبارزة يوجي ضد كايبا (قواعد الأنمي) ================= */
@@ -3485,6 +3508,7 @@ function wireHandCard(el, idx, pl, interactive){
     if(co && co.classList.contains("on")) calloutSet(t);
     setHint(`الفعل: ${t} — اضغط الكارت لتنفيذه`);
     if(typeof setCardCursor === "function") setCardCursor(el, cardCursorState(el));
+    if(typeof refreshCurTip === "function") refreshCurTip();
   });
   el.addEventListener("dblclick", ev=>{ ev.preventDefault(); if(interactive) showZoom(pl.hand[idx]); });
 }
@@ -4055,6 +4079,7 @@ function render(){
     });
   }
   applyFx(prevSnap);
+  if(typeof refreshCurTip === "function") refreshCurTip();
   UI._snap = snapState();
 }
 
@@ -5211,16 +5236,109 @@ function setCardCursor(card, state){
   else if(card.dataset.cursor) delete card.dataset.cursor;
 }
 
-function syncCursorAt(target){
-  if(!GS.st || !target || !target.closest) return;
-  const handCard = target.closest(".hand .card");
-  if(handCard){ setCardCursor(handCard, cardCursorState(handCard)); return; }
-  const slot = target.closest("#duel .slot");
-  if(slot){
-    const card = slot.querySelector(".card");
-    if(card) setCardCursor(card, cardCursorState(slot));
+/* ================================================================================
+   v38 — callout جنب المؤشر: بيكتب اسم الفعل بنفس حالة المؤشر بالظبط
+   استدعاء / استدعاء خاص / تفعيل / مقلوب — وبيختفي مع المؤشر العادي
+   ================================================================================ */
+const CUR_LABEL = {"summon":"استدعاء","special-summon":"استدعاء خاص","activate":"تفعيل","set":"مقلوب"};
+let curTip=null, curTipTxt=null, curTipCur="", curTipBox={}, lastPX=0, lastPY=0;
+/* تاتش خالص (مفيش ماوس) — مفيش callout أصلاً */
+const CUR_TOUCH_ONLY = !!(window.matchMedia && window.matchMedia("(hover:none) and (pointer:coarse)").matches);
+
+function curTipEl(){
+  if(curTip && curTip.isConnected) return curTip;
+  curTip = document.getElementById("curtip");
+  if(!curTip){
+    curTip = document.createElement("div");
+    curTip.id = "curtip";
+    curTip.appendChild(document.createElement("span"));
+    document.body.appendChild(curTip);
   }
+  curTipTxt = curTip.firstElementChild || curTip;
+  return curTip;
 }
+
+function hideCurTip(){
+  curTipCur = "";
+  if(curTip) curTip.classList.remove("on");
+}
+
+function placeCurTip(x, y, state, avoid){
+  if(CUR_TOUCH_ONLY){ hideCurTip(); return; }
+  const label = CUR_LABEL[state] || "";
+  if(!label){ hideCurTip(); return; }
+  const t = curTipEl();
+  if(curTipCur !== label){
+    curTipTxt.textContent = label;
+    curTipCur = label;
+    curTipBox[label] = [t.offsetWidth, t.offsetHeight];   // القياس مرة واحدة لكل كلمة
+  }
+  const b = curTipBox[label] || [0,0];
+  const w = b[0] || 64, h = b[1] || 20;
+  const VW = innerWidth, VH = innerHeight;
+  // تحت وشمال رأس المؤشر
+  let left = x - w - 12, top = y + 14;
+  if(left < 6) left = x + 18;                     // مفيش مكان على الشمال
+  if(top + h > VH - 6) top = y - h - 12;          // مفيش مكان تحت
+  // ما يغطّيش الكارت اللي بيتأشر عليه
+  if(avoid && avoid.getBoundingClientRect){
+    const a = avoid.getBoundingClientRect();
+    const hit = (l,tt)=> !(l >= a.right || l + w <= a.left || tt >= a.bottom || tt + h <= a.top);
+    if(hit(left, top)){
+      const tries = [
+        [a.left - w - 10, top],                    // شمال الكارت
+        [left, a.bottom + 8],                      // تحت الكارت
+        [left, a.top - h - 8],                     // فوق الكارت
+        [a.right + 10, top]                        // يمين الكارت
+      ];
+      for(const c of tries){
+        if(c[0] >= 6 && c[1] >= 6 && c[0] + w <= VW - 6 && c[1] + h <= VH - 6 && !hit(c[0], c[1])){
+          left = c[0]; top = c[1]; break;
+        }
+      }
+    }
+  }
+  if(left + w > VW - 6) left = VW - w - 6;
+  if(left < 6) left = 6;
+  if(top < 6) top = 6;
+  if(top + h > VH - 6) top = VH - h - 6;
+  t.style.transform = "translate3d(" + Math.round(left) + "px," + Math.round(top) + "px,0)";
+  if(!t.classList.contains("on")) t.classList.add("on");
+}
+
+/* لو الحالة اتغيرت من غير ما الماوس يتحرك (استدعاء، تفعيل، زر يمين) */
+function refreshCurTip(){
+  if(!curTip || !curTip.classList.contains("on")) return;
+  const el = document.elementFromPoint(lastPX, lastPY);
+  if(el) syncCursorAt(el, lastPX, lastPY);
+}
+
+function syncCursorAt(target, x, y){
+  if(!GS.st || !target || !target.closest){ hideCurTip(); return ""; }
+  let state = "", cardEl = null;
+  const handCard = target.closest(".hand .card");
+  if(handCard){ state = cardCursorState(handCard); setCardCursor(handCard, state); cardEl = handCard; }
+  else{
+    const slot = target.closest("#duel .slot");
+    if(slot){
+      const card = slot.querySelector(".card");
+      if(card){ state = cardCursorState(slot); setCardCursor(card, state); cardEl = card; }
+    }
+  }
+  if(typeof x === "number") placeCurTip(x, y, state, cardEl);
+  return state;
+}
+
 ["pointerover","pointermove"].forEach(ev=>
-  document.addEventListener(ev, e=>syncCursorAt(e.target), true));
+  document.addEventListener(ev, e=>{
+    if(e.pointerType && e.pointerType !== "mouse"){ hideCurTip(); return; }
+    lastPX = e.clientX; lastPY = e.clientY;
+    syncCursorAt(e.target, e.clientX, e.clientY);
+  }, true));
+
+/* المؤشر خرج من النافذة أو من الصفحة */
+document.addEventListener("mouseout", e=>{ if(!e.relatedTarget) hideCurTip(); }, true);
+document.documentElement.addEventListener("mouseleave", hideCurTip);
+window.addEventListener("blur", hideCurTip);
+document.addEventListener("pointercancel", hideCurTip, true);
 </script></body></html>

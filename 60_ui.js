@@ -315,6 +315,7 @@ function wireHandCard(el, idx, pl, interactive){
     if(co && co.classList.contains("on")) calloutSet(t);
     setHint(`الفعل: ${t} — اضغط الكارت لتنفيذه`);
     if(typeof setCardCursor === "function") setCardCursor(el, cardCursorState(el));
+    if(typeof refreshCurTip === "function") refreshCurTip();
   });
   el.addEventListener("dblclick", ev=>{ ev.preventDefault(); if(interactive) showZoom(pl.hand[idx]); });
 }
@@ -885,6 +886,7 @@ function render(){
     });
   }
   applyFx(prevSnap);
+  if(typeof refreshCurTip === "function") refreshCurTip();
   UI._snap = snapState();
 }
 
@@ -2041,15 +2043,108 @@ function setCardCursor(card, state){
   else if(card.dataset.cursor) delete card.dataset.cursor;
 }
 
-function syncCursorAt(target){
-  if(!GS.st || !target || !target.closest) return;
-  const handCard = target.closest(".hand .card");
-  if(handCard){ setCardCursor(handCard, cardCursorState(handCard)); return; }
-  const slot = target.closest("#duel .slot");
-  if(slot){
-    const card = slot.querySelector(".card");
-    if(card) setCardCursor(card, cardCursorState(slot));
+/* ================================================================================
+   v38 — callout جنب المؤشر: بيكتب اسم الفعل بنفس حالة المؤشر بالظبط
+   استدعاء / استدعاء خاص / تفعيل / مقلوب — وبيختفي مع المؤشر العادي
+   ================================================================================ */
+const CUR_LABEL = {"summon":"استدعاء","special-summon":"استدعاء خاص","activate":"تفعيل","set":"مقلوب"};
+let curTip=null, curTipTxt=null, curTipCur="", curTipBox={}, lastPX=0, lastPY=0;
+/* تاتش خالص (مفيش ماوس) — مفيش callout أصلاً */
+const CUR_TOUCH_ONLY = !!(window.matchMedia && window.matchMedia("(hover:none) and (pointer:coarse)").matches);
+
+function curTipEl(){
+  if(curTip && curTip.isConnected) return curTip;
+  curTip = document.getElementById("curtip");
+  if(!curTip){
+    curTip = document.createElement("div");
+    curTip.id = "curtip";
+    curTip.appendChild(document.createElement("span"));
+    document.body.appendChild(curTip);
   }
+  curTipTxt = curTip.firstElementChild || curTip;
+  return curTip;
 }
+
+function hideCurTip(){
+  curTipCur = "";
+  if(curTip) curTip.classList.remove("on");
+}
+
+function placeCurTip(x, y, state, avoid){
+  if(CUR_TOUCH_ONLY){ hideCurTip(); return; }
+  const label = CUR_LABEL[state] || "";
+  if(!label){ hideCurTip(); return; }
+  const t = curTipEl();
+  if(curTipCur !== label){
+    curTipTxt.textContent = label;
+    curTipCur = label;
+    curTipBox[label] = [t.offsetWidth, t.offsetHeight];   // القياس مرة واحدة لكل كلمة
+  }
+  const b = curTipBox[label] || [0,0];
+  const w = b[0] || 64, h = b[1] || 20;
+  const VW = innerWidth, VH = innerHeight;
+  // تحت وشمال رأس المؤشر
+  let left = x - w - 12, top = y + 14;
+  if(left < 6) left = x + 18;                     // مفيش مكان على الشمال
+  if(top + h > VH - 6) top = y - h - 12;          // مفيش مكان تحت
+  // ما يغطّيش الكارت اللي بيتأشر عليه
+  if(avoid && avoid.getBoundingClientRect){
+    const a = avoid.getBoundingClientRect();
+    const hit = (l,tt)=> !(l >= a.right || l + w <= a.left || tt >= a.bottom || tt + h <= a.top);
+    if(hit(left, top)){
+      const tries = [
+        [a.left - w - 10, top],                    // شمال الكارت
+        [left, a.bottom + 8],                      // تحت الكارت
+        [left, a.top - h - 8],                     // فوق الكارت
+        [a.right + 10, top]                        // يمين الكارت
+      ];
+      for(const c of tries){
+        if(c[0] >= 6 && c[1] >= 6 && c[0] + w <= VW - 6 && c[1] + h <= VH - 6 && !hit(c[0], c[1])){
+          left = c[0]; top = c[1]; break;
+        }
+      }
+    }
+  }
+  if(left + w > VW - 6) left = VW - w - 6;
+  if(left < 6) left = 6;
+  if(top < 6) top = 6;
+  if(top + h > VH - 6) top = VH - h - 6;
+  t.style.transform = "translate3d(" + Math.round(left) + "px," + Math.round(top) + "px,0)";
+  if(!t.classList.contains("on")) t.classList.add("on");
+}
+
+/* لو الحالة اتغيرت من غير ما الماوس يتحرك (استدعاء، تفعيل، زر يمين) */
+function refreshCurTip(){
+  if(!curTip || !curTip.classList.contains("on")) return;
+  const el = document.elementFromPoint(lastPX, lastPY);
+  if(el) syncCursorAt(el, lastPX, lastPY);
+}
+
+function syncCursorAt(target, x, y){
+  if(!GS.st || !target || !target.closest){ hideCurTip(); return ""; }
+  let state = "", cardEl = null;
+  const handCard = target.closest(".hand .card");
+  if(handCard){ state = cardCursorState(handCard); setCardCursor(handCard, state); cardEl = handCard; }
+  else{
+    const slot = target.closest("#duel .slot");
+    if(slot){
+      const card = slot.querySelector(".card");
+      if(card){ state = cardCursorState(slot); setCardCursor(card, state); cardEl = card; }
+    }
+  }
+  if(typeof x === "number") placeCurTip(x, y, state, cardEl);
+  return state;
+}
+
 ["pointerover","pointermove"].forEach(ev=>
-  document.addEventListener(ev, e=>syncCursorAt(e.target), true));
+  document.addEventListener(ev, e=>{
+    if(e.pointerType && e.pointerType !== "mouse"){ hideCurTip(); return; }
+    lastPX = e.clientX; lastPY = e.clientY;
+    syncCursorAt(e.target, e.clientX, e.clientY);
+  }, true));
+
+/* المؤشر خرج من النافذة أو من الصفحة */
+document.addEventListener("mouseout", e=>{ if(!e.relatedTarget) hideCurTip(); }, true);
+document.documentElement.addEventListener("mouseleave", hideCurTip);
+window.addEventListener("blur", hideCurTip);
+document.addEventListener("pointercancel", hideCurTip, true);
