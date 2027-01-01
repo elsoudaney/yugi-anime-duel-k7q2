@@ -700,9 +700,12 @@ function renderHand(){
     card.dataset.hand = i;
     if(owner===s.active && !s.over && !P(s.active).isAI) card.classList.add("act");
     if(TOUCH_MODE){
-      const lab = el("div","hlab", esc(handLabel(c, i, pl)));
-      if(handLabel(c, i, pl)==="مقلوب") lab.classList.add("set");
-      card.appendChild(lab);
+      const lb = handLabel(c, i, pl);
+      if(lb){                                    /* v43: مفيش شارة فاضية */
+        const lab = el("div","hlab", esc(lb));
+        if(lb==="مقلوب") lab.classList.add("set");
+        card.appendChild(lab);
+      }
     }
     wireHandCard(card, i, pl, owner===s.active && !s.over && !P(s.active).isAI);
     zone.appendChild(card);
@@ -975,18 +978,20 @@ function setHint(t){
 function handLabel(card, i, pl){
   if(!card) return "";
   const flipped = !!(card.uid && UI.handSetUid === card.uid);
+  /* v43: اللافتة بتظهر بس لو فيه فعل متاح فعلاً — غير كده مفيش أي حاجة */
   if(card.type==="monster"){
-    const canSum = canPlaceMonster(pl, card);
-    if(!canSum) return "مقلوب";
+    if(!canPlaceMonster(pl, card)) return "";        // استدعيت/عيّنت خلاص → مفيش لافتة
     if(flipped) return "مقلوب";
     return tributesNeeded(card.lvl)>0 ? "تضحية" : "استدعاء";
   }
   if(card.type==="spell"){
     const canAct = canActivateFromHand(pl, card);
-    if(!canAct) return "مقلوب";
-    return flipped ? "مقلوب" : "تفعيل";
+    const canSet = freeSpell(pl)>=0;
+    if(!canAct && !canSet) return "";
+    if(canAct) return flipped ? "مقلوب" : "تفعيل";
+    return "مقلوب";
   }
-  return "مقلوب";
+  return freeSpell(pl)>=0 ? "مقلوب" : "";
 }
 
 /* هل الكارت ده فيه فعل متاح دلوقتي؟ (اللافتة بتظهر بس لو فيه فعل) */
