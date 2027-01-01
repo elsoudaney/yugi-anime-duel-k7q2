@@ -1284,9 +1284,9 @@ function showZoom(card){
   const t = card.type==="monster"
     ? `مستوى ${card.lvl} · ${ATTR[card.attr]||""} · هجوم (هـ) ${card.atk} · دفاع (د) ${card.def}${card.lvl>4?` · يحتاج ${tributesNeeded(card.lvl)} تضحية`:""}`
     : (card.type==="spell"? "تعليم" : "فخ");
-  z.querySelector(".desc").innerHTML = `<b style="color:var(--gold)">${esc(card.n)}</b><br>
-    <span style="color:var(--dim);font-size:11px">${esc(card.e)}</span><br><br>
-    ${esc(t)}<br><br>${esc(card.desc||"")}`;
+  const enLine = (card.e || card.en) ? `<span style="color:var(--dim);font-size:11px">${esc(card.e || card.en)}</span><br><br>` : "";
+  z.querySelector(".desc").innerHTML = `<b style="color:var(--gold)">${esc(card.n)}</b><br>` +
+    enLine + `${esc(t)}<br><br>${esc(card.desc||"")}`;
   z.classList.add("on");
 }
 
@@ -2064,6 +2064,11 @@ function cardCursorState(el){
     if(s.phase==="battle" && canAttack(pl, zi)){
       return monsterCount(s.players[1-s.active])===0 ? "direct-attack" : "attack";
     }
+    /* v41: تغيير الوضع في المرحلة الرئيسية — دفاع / هجوم */
+    if((s.phase==="main1"||s.phase==="main2") && canChangePos(pl, zi)){
+      const mm = pl.monsters[zi];
+      return (mm && mm.pos==="atk") ? "to-def" : "to-atk";
+    }
     return canActivateMonsterEffect(pl, zi) ? "activate" : "";
   }
   if(slot.dataset.type === "spl"){
@@ -2086,7 +2091,7 @@ function setCardCursor(card, state){
    v38 — callout جنب المؤشر: بيكتب اسم الفعل بنفس حالة المؤشر بالظبط
    استدعاء / استدعاء خاص / تفعيل / مقلوب — وبيختفي مع المؤشر العادي
    ================================================================================ */
-const CUR_LABEL = {"summon":"استدعاء","special-summon":"استدعاء خاص","activate":"تفعيل","set":"مقلوب","attack":"هجوم","direct-attack":"هجوم مباشر"};
+const CUR_LABEL = {"summon":"استدعاء","special-summon":"استدعاء خاص","activate":"تفعيل","set":"مقلوب","attack":"هجوم","direct-attack":"هجوم مباشر","to-def":"دفاع","to-atk":"هجوم"};
 let curTip=null, curTipTxt=null, curTipCur="", curTipBox={}, lastPX=0, lastPY=0;
 /* تاتش خالص (مفيش ماوس) — مفيش callout أصلاً */
 const CUR_TOUCH_ONLY = !!(window.matchMedia && window.matchMedia("(hover:none) and (pointer:coarse)").matches);

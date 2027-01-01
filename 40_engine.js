@@ -547,12 +547,12 @@ async function activateSet(pl, si){
 
 /* ---------- تغيير الوضع ---------- */
 function canChangePos(pl, zi){
-  if(!pl.isAI && !isMainPhase()) return false;
+  if(!pl.isAI && !isMainPhase()) return false;   // تغيير الوضع في المرحلة الرئيسية بس
   const m = pl.monsters[zi];
-  if(!m || m.faceDown) return false;
-  if(m.changed) return false;
-  if(m.summonedTurn===st().turn) return false;
-  return true;
+  if(!m || m.faceDown) return false;             // المقلوب ما بيتقلبش
+  if(m.changed) return false;                    // مرة واحدة في الدور
+  if(m.attacked) return false;                   // اللي ضرب ما بيتنقلش بعدها
+  return true;                                   // المستدعى هذا الدور ينفع (v41)
 }
 async function changePos(pl, zi){
   const m = pl.monsters[zi];
