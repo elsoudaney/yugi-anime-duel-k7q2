@@ -912,6 +912,13 @@ html .hand .card.act:hover{transform:rotate(0deg) translateY(calc(var(--hcw)*-.6
   .bgrid{grid-template-columns:repeat(auto-fill,minmax(52px,1fr))}
 }
 
+.fsemblem{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.fsemblem:before{content:"";width:78%;aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle at 38% 32%,#6ff0c0,#1f7f5e 58%,#0b3a2c);
+  box-shadow:0 0 0 2px rgba(246,223,174,.55),0 0 10px rgba(80,220,170,.45),inset 0 0 8px rgba(0,0,0,.5)}
+.fsemblem:after{content:"\25C7";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  font-size:13px;line-height:1;color:rgba(255,255,255,.9)}
+
 /* ================================================================================
    v30 — تخطيط شاشة المبارزة على مقاس Power of Chaos (مرجع 1280×720)
    كل المقاسات = رقم POC × --k   (‏--k = 1px عند 1280×720، وبيكبر/يصغر مع الشاشة)
@@ -970,21 +977,29 @@ html .hand .card.act:hover{transform:rotate(0deg) translateY(calc(var(--hcw)*-.6
   html #duel .half>.pile,html #duel .half>.slot.fs{display:none}
   html #duel .mid{height:calc(var(--k) * 24);min-height:0}
 
-  /* ---------- 5) شرايط المجموعة/المقبرة/الميدان جانب الملعب ---------- */
-  #duel .strip{display:grid;grid-template-rows:1fr 1fr;align-items:center;justify-items:center;
-    padding:calc(var(--k) * 104) 0 calc(var(--k) * 112)}
-  #duel .strip .srow{display:flex;align-items:center;justify-content:center;gap:calc(var(--k) * 2)}
-  #duel .strip.stripl .srow{width:calc(var(--k) * 98)}
-  #duel .strip.stripr .srow{width:calc(var(--k) * 81)}
-  #duel .strip .pile{position:relative;flex:0 0 auto;width:calc(var(--k) * 44);height:calc(var(--k) * 64);
-    border-radius:calc(var(--k) * 5);font-size:0;display:grid;place-items:center;overflow:hidden}
-  #duel .strip.stripr .pile{width:calc(var(--k) * 38)}
-  #duel .strip .pile .n{position:absolute;left:0;right:0;bottom:calc(var(--k) * 1);
-    font-size:calc(var(--k) * 10);line-height:1;text-align:center}
-  #duel .strip .slot.fs{position:relative;flex:0 0 auto;width:calc(var(--k) * 44);height:calc(var(--k) * 64);
-    border-radius:calc(var(--k) * 5);overflow:hidden}
-  #duel .strip .slot.fs .card{position:absolute;inset:0;top:0;left:0;width:100%;height:100%;transform:none}
-  #duel .strip .slot.fs .card.act:hover,#duel .strip .slot.fs .card.sel{transform:none}
+  /* ---------- 5) شرايط جانب الملعب (v31): كل شريط بيخلط اللاعبين زي POC ---------- */
+  #duel .strip{display:block;position:relative;padding:0}
+  #duel .sitem{position:absolute;left:50%;transform:translateX(-50%);
+    width:calc(var(--k) * 44);height:calc(var(--k) * 64)}
+  #duel .stripr .sitem{width:calc(var(--k) * 38)}
+  #duel .stripl .sitem:nth-child(1){top:calc(var(--k) * 136)}   /* مجموعة الخصم  y=168 */
+  #duel .stripl .sitem:nth-child(2){top:calc(var(--k) * 249)}   /* مقبرة الخصم   y=281 */
+  #duel .stripl .sitem:nth-child(3){top:calc(var(--k) * 391)}   /* ميدانك        y=423 */
+  #duel .stripl .sitem:nth-child(4){top:calc(var(--k) * 520)}   /* الإضافي بتاعك y=552 */
+  #duel .stripr .sitem:nth-child(1){top:calc(var(--k) * 136)}   /* إضافي الخصم   y=168 */
+  #duel .stripr .sitem:nth-child(2){top:calc(var(--k) * 251)}   /* ميدان الخصم   y=283 */
+  #duel .stripr .sitem:nth-child(3){top:calc(var(--k) * 407)}   /* مقبرتك        y=439 */
+  #duel .stripr .sitem:nth-child(4){top:calc(var(--k) * 520)}   /* مجموعتك       y=552 */
+  #duel .sitem .scard{position:absolute;inset:0;border-radius:calc(var(--k) * 5);overflow:hidden;
+    --cw:calc(var(--k) * 44)}
+  #duel .stripr .sitem .scard{--cw:calc(var(--k) * 38)}
+  #duel .sitem .scard.empty{background:linear-gradient(150deg,#0d2a2c,#061618);
+    border:1px solid rgba(227,189,114,.26);box-shadow:inset 0 0 calc(var(--k) * 12) rgba(0,0,0,.6)}
+  #duel .sitem .scard .card{position:absolute;inset:0;width:100%;height:100%;transform:none;border-radius:inherit}
+  #duel .sitem .slabel{position:absolute;left:calc(var(--k) * -12);right:calc(var(--k) * -12);
+    top:calc(100% + var(--k) * 2);font-size:calc(var(--k) * 9);line-height:1;text-align:center;
+    color:var(--gold);white-space:nowrap;text-shadow:0 1px 2px #000}
+  #duel .sitem .slabel b{color:var(--gold2);font-weight:800}
 
   /* ---------- 7) يد اللاعب: كروت من y=630، ظهور 90px ---------- */
   #duel .handzone{position:absolute;left:0;right:0;top:calc(var(--oy) + var(--k) * 630);bottom:auto;padding:0;
@@ -3516,7 +3531,7 @@ function renderSide(plIdx){
   // ميدان
   document.querySelectorAll(`.slot[data-side="${side}"][data-type="fs"]`).forEach(fs=>{
     fs.className = "slot fs";
-    fs.innerHTML = pl.field ? cardHTML(pl.field.card, {}) : "";
+    fs.innerHTML = pl.field ? cardHTML(pl.field.card, {}) : '<span class="fsemblem"></span>';
   });
   // مجموعات
   document.querySelectorAll(`.pile[data-side="${side}"][data-pile="deck"]`).forEach(dk=>{
@@ -3528,6 +3543,7 @@ function renderSide(plIdx){
   document.querySelectorAll(`.pile[data-side="${side}"][data-pile="extra"]`).forEach(ex=>{
     ex.innerHTML = `إضافي<span class="n">0</span>`; ex.classList.add("extra");
   });
+  renderStrips(side, pl);
 }
 
 function renderHUD(){
@@ -4768,43 +4784,69 @@ function initBoard(){
   buildStrips();
 }
 
-/* v30: نسخة تانية من المجموعة/المقبرة/الميدان في شرايط جنب الملعب (ديسكتوب).
-   اللوحة بتاعت الموبايل بتفضل زي ما هي، والشرايط مخفية تحت 901px. */
+/* v31: شرايط جانب الملعب — كل شريط بيخلط اللاعبين زي POC (تناظر 180° حوالين نص الملعب).
+   شمال: مجموعة الخصم، مقبرة الخصم، ميدانك، الإضافي بتاعك.
+   يمين: الإضافي بتاع الخصم، ميدان الخصم، مقبرتك، مجموعتك. */
 function buildStrips(){
-  const mkPile = (side, kind, label, cls)=>{
+  const mkItem = (side, kind, label, cls)=>{
     const d = document.createElement("div");
-    d.className = "pile" + (cls ? " " + cls : "");
+    d.className = "sitem" + (cls ? " " + cls : "");
     d.dataset.side = side; d.dataset.pile = kind;
-    d.innerHTML = label + '<span class="n">0</span>';
+    d.innerHTML = '<div class="scard"></div><div class="slabel">' + label + '</div>';
     return d;
   };
   const mkFs = (side)=>{
     const d = document.createElement("div");
-    d.className = "slot fs";
-    d.dataset.side = side; d.dataset.type = "fs"; d.dataset.zi = "0"; d.dataset.label = "ميدان";
+    d.className = "sitem sfs";
+    d.dataset.side = side; d.dataset.type = "fs";
+    d.innerHTML = '<div class="scard"></div><div class="slabel">ميدان</div>';
     d.addEventListener("click", ()=>{
       const pl = GS.st && GS.st.players[side==="me" ? 0 : 1];
       if(pl && pl.field) showZoom(pl.field.card);
     });
     return d;
   };
-  const row = (a, b)=>{
-    const r = document.createElement("div");
-    r.className = "srow";
-    r.appendChild(a); r.appendChild(b);
-    return r;
-  };
   const L = $("#stripl"), R = $("#stripr");
   if(L){
     L.innerHTML = "";
-    L.appendChild(row(mkFs("opp"), mkPile("opp","extra","إضافي","extra")));
-    L.appendChild(row(mkFs("me"),  mkPile("me","extra","إضافي","extra")));
+    L.appendChild(mkItem("opp","deck","مجموعة"));
+    L.appendChild(mkItem("opp","gy","مقبرة","gy"));
+    L.appendChild(mkFs("me"));
+    L.appendChild(mkItem("me","extra","إضافي","extra"));
   }
   if(R){
     R.innerHTML = "";
-    R.appendChild(row(mkPile("opp","deck","مجموعة"), mkPile("opp","gy","مقبرة","gy")));
-    R.appendChild(row(mkPile("me","deck","مجموعة"),  mkPile("me","gy","مقبرة","gy")));
+    R.appendChild(mkItem("opp","extra","إضافي","extra"));
+    R.appendChild(mkFs("opp"));
+    R.appendChild(mkItem("me","gy","مقبرة","gy"));
+    R.appendChild(mkItem("me","deck","مجموعة"));
   }
+}
+
+/* رسم الشرايط: المجموعة ضهر كارت مقلوب، المقبرة أول كارت وجهه لفوق، والميدان الفاضي شعار أخضر */
+function renderStrips(side, pl){
+  const fill = (kind, inner, label, n)=>{
+    document.querySelectorAll(`.sitem[data-side="${side}"][data-pile="${kind}"]`).forEach(el=>{
+      const sc = el.querySelector(".scard");
+      if(sc){ sc.innerHTML = inner; sc.classList.toggle("empty", !inner); }
+      const sl = el.querySelector(".slabel");
+      if(sl) sl.innerHTML = label + " <b>" + n + "</b>";
+    });
+  };
+  fill("deck", pl.deck.length ? '<div class="card down"><div class="back"></div></div>' : "", "مجموعة", pl.deck.length);
+  const top = pl.gy.length ? pl.gy[pl.gy.length-1] : null;
+  fill("gy", top ? cardHTML(top, {}) : "", "مقبرة", pl.gy.length);
+  if(top){
+    document.querySelectorAll(`.sitem[data-side="${side}"][data-pile="gy"] .scard`).forEach(markImgs);
+  }
+  fill("extra", "", "إضافي", 0);
+  document.querySelectorAll(`.sitem.sfs[data-side="${side}"]`).forEach(el=>{
+    const sc = el.querySelector(".scard");
+    if(!sc) return;
+    sc.innerHTML = pl.field ? cardHTML(pl.field.card, {}) : '<span class="fsemblem"></span>';
+    sc.classList.toggle("empty", !pl.field);
+    if(pl.field) markImgs(sc);
+  });
 }
 
 function showError(e){

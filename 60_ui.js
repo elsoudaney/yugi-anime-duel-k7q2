@@ -542,7 +542,7 @@ function renderSide(plIdx){
   // ميدان
   document.querySelectorAll(`.slot[data-side="${side}"][data-type="fs"]`).forEach(fs=>{
     fs.className = "slot fs";
-    fs.innerHTML = pl.field ? cardHTML(pl.field.card, {}) : "";
+    fs.innerHTML = pl.field ? cardHTML(pl.field.card, {}) : '<span class="fsemblem"></span>';
   });
   // مجموعات
   document.querySelectorAll(`.pile[data-side="${side}"][data-pile="deck"]`).forEach(dk=>{
@@ -554,6 +554,7 @@ function renderSide(plIdx){
   document.querySelectorAll(`.pile[data-side="${side}"][data-pile="extra"]`).forEach(ex=>{
     ex.innerHTML = `إضافي<span class="n">0</span>`; ex.classList.add("extra");
   });
+  renderStrips(side, pl);
 }
 
 function renderHUD(){
@@ -1794,43 +1795,69 @@ function initBoard(){
   buildStrips();
 }
 
-/* v30: نسخة تانية من المجموعة/المقبرة/الميدان في شرايط جنب الملعب (ديسكتوب).
-   اللوحة بتاعت الموبايل بتفضل زي ما هي، والشرايط مخفية تحت 901px. */
+/* v31: شرايط جانب الملعب — كل شريط بيخلط اللاعبين زي POC (تناظر 180° حوالين نص الملعب).
+   شمال: مجموعة الخصم، مقبرة الخصم، ميدانك، الإضافي بتاعك.
+   يمين: الإضافي بتاع الخصم، ميدان الخصم، مقبرتك، مجموعتك. */
 function buildStrips(){
-  const mkPile = (side, kind, label, cls)=>{
+  const mkItem = (side, kind, label, cls)=>{
     const d = document.createElement("div");
-    d.className = "pile" + (cls ? " " + cls : "");
+    d.className = "sitem" + (cls ? " " + cls : "");
     d.dataset.side = side; d.dataset.pile = kind;
-    d.innerHTML = label + '<span class="n">0</span>';
+    d.innerHTML = '<div class="scard"></div><div class="slabel">' + label + '</div>';
     return d;
   };
   const mkFs = (side)=>{
     const d = document.createElement("div");
-    d.className = "slot fs";
-    d.dataset.side = side; d.dataset.type = "fs"; d.dataset.zi = "0"; d.dataset.label = "ميدان";
+    d.className = "sitem sfs";
+    d.dataset.side = side; d.dataset.type = "fs";
+    d.innerHTML = '<div class="scard"></div><div class="slabel">ميدان</div>';
     d.addEventListener("click", ()=>{
       const pl = GS.st && GS.st.players[side==="me" ? 0 : 1];
       if(pl && pl.field) showZoom(pl.field.card);
     });
     return d;
   };
-  const row = (a, b)=>{
-    const r = document.createElement("div");
-    r.className = "srow";
-    r.appendChild(a); r.appendChild(b);
-    return r;
-  };
   const L = $("#stripl"), R = $("#stripr");
   if(L){
     L.innerHTML = "";
-    L.appendChild(row(mkFs("opp"), mkPile("opp","extra","إضافي","extra")));
-    L.appendChild(row(mkFs("me"),  mkPile("me","extra","إضافي","extra")));
+    L.appendChild(mkItem("opp","deck","مجموعة"));
+    L.appendChild(mkItem("opp","gy","مقبرة","gy"));
+    L.appendChild(mkFs("me"));
+    L.appendChild(mkItem("me","extra","إضافي","extra"));
   }
   if(R){
     R.innerHTML = "";
-    R.appendChild(row(mkPile("opp","deck","مجموعة"), mkPile("opp","gy","مقبرة","gy")));
-    R.appendChild(row(mkPile("me","deck","مجموعة"),  mkPile("me","gy","مقبرة","gy")));
+    R.appendChild(mkItem("opp","extra","إضافي","extra"));
+    R.appendChild(mkFs("opp"));
+    R.appendChild(mkItem("me","gy","مقبرة","gy"));
+    R.appendChild(mkItem("me","deck","مجموعة"));
   }
+}
+
+/* رسم الشرايط: المجموعة ضهر كارت مقلوب، المقبرة أول كارت وجهه لفوق، والميدان الفاضي شعار أخضر */
+function renderStrips(side, pl){
+  const fill = (kind, inner, label, n)=>{
+    document.querySelectorAll(`.sitem[data-side="${side}"][data-pile="${kind}"]`).forEach(el=>{
+      const sc = el.querySelector(".scard");
+      if(sc){ sc.innerHTML = inner; sc.classList.toggle("empty", !inner); }
+      const sl = el.querySelector(".slabel");
+      if(sl) sl.innerHTML = label + " <b>" + n + "</b>";
+    });
+  };
+  fill("deck", pl.deck.length ? '<div class="card down"><div class="back"></div></div>' : "", "مجموعة", pl.deck.length);
+  const top = pl.gy.length ? pl.gy[pl.gy.length-1] : null;
+  fill("gy", top ? cardHTML(top, {}) : "", "مقبرة", pl.gy.length);
+  if(top){
+    document.querySelectorAll(`.sitem[data-side="${side}"][data-pile="gy"] .scard`).forEach(markImgs);
+  }
+  fill("extra", "", "إضافي", 0);
+  document.querySelectorAll(`.sitem.sfs[data-side="${side}"]`).forEach(el=>{
+    const sc = el.querySelector(".scard");
+    if(!sc) return;
+    sc.innerHTML = pl.field ? cardHTML(pl.field.card, {}) : '<span class="fsemblem"></span>';
+    sc.classList.toggle("empty", !pl.field);
+    if(pl.field) markImgs(sc);
+  });
 }
 
 function showError(e){
