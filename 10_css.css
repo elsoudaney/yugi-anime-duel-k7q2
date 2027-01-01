@@ -209,7 +209,7 @@ body{touch-action:manipulation}
 .hand::-webkit-scrollbar{display:none}
 .hand .card{touch-action:pan-x}
 .hand .card{position:relative;width:var(--hcw);height:calc(var(--hcw)*1.45);flex:0 0 auto;
-  transform-origin:50% 126%;transform:rotate(var(--a,0deg)) translateY(var(--y,0px));
+  transform-origin:50% 100%;transform:rotate(var(--a,0deg)) translateY(var(--y,0px));
   transition:transform .16s ease,box-shadow .16s ease;z-index:var(--z,1)}
 .hand .card.act:hover,.hand .card.sel{transform:rotate(0deg) translateY(-30px) scale(1.06);z-index:60}
 .phases{display:flex;gap:3px;flex:0 0 auto;align-items:center}
@@ -807,4 +807,8 @@ html .mid .phase-tag{display:none}
 
 /* ---------- مروحة اليد: الرفع والتعديل عند المرور ---------- */
 html .hand .card{transition:translate .15s ease-out,scale .15s ease-out,transform .16s ease,box-shadow .15s ease-out,filter .15s ease-out}
-html .hand .card.act:hover{transform:none;translate:0 -34px;scale:1.09;z-index:60}
+html .hand .card.act:hover{transform:rotate(0deg) translateY(-22px);translate:0 0;scale:1.02;z-index:60}
+
+/* ---------- أرقام الكارت في اليد: مضغوطة ومصفوفة على اليمين عشان تبان كاملة في المروحة ---------- */
+.hand .card .stats{font-size:calc(var(--hcw)*.082);justify-content:flex-start;gap:5px;padding:0 5px 1px}
+.hand .card .stats .a,.hand .card .stats .d{letter-spacing:-.2px}

@@ -505,22 +505,26 @@ function renderHUD(){
 function fanLayout(zone, items, dir){
   const n = items.length;
   if(!n) return;
-  const d = dir || -1;                       // -1 = مروحة اللاعب (الوسط أعلى)، +1 = مروحة الخصم (الوسط أوطى)
+  const top = dir === 1;                       // مروحة الخصم (فوق) — معكوسة
   const cw = items[0].offsetWidth || 80;
-  const avail = Math.max(120, zone.clientWidth - 6);
-  const overFrac = Math.min(0.52, 0.14 + n*0.04);
-  let step = cw * (1 - overFrac);
+  const ch = items[0].offsetHeight || cw*1.45;
+  const avail = Math.max(160, zone.clientWidth - 8);
+  const A = Math.min(13, 3.5 + n*1.0);                        // أقصى زاوية دوران
+  let step = cw * 0.80;                                        // تراكب ثابت ~20%
   if(n > 1){
     const fit = (avail - cw) / (n - 1);
-    if(fit < step) step = Math.max(cw*0.26, fit);
+    if(fit < step) step = Math.max(cw*0.62, fit);
   }
   const overlap = Math.max(0, cw - step);
-  const maxA = Math.min(16, 5 + n*1.3);
-  const drop = cw * (d<0 ? 0.22 : 0.14);
+  const lift = Math.min(15, cw*0.17);                          // ارتفاع وسط المروحة
+  const rtl = getComputedStyle(zone).direction === "rtl";
   items.forEach((c,i)=>{
-    const t = n===1 ? 0 : (i/(n-1))*2 - 1;
-    const a = t*maxA;
-    const y = d * (1 - t*t) * drop;
+    const t = n===1 ? 0 : 1 - (i/(n-1))*2;                     // 1 = أقصى اليمين
+    const a = (rtl ? t : -t) * A;                              // دوران في اتجاه الترتيب
+    const rad = Math.abs(a) * Math.PI/180;
+    const corner = (cw/2) * Math.sin(rad);                     // نزول الركن السفلي بسبب الدوران
+    const arc = (1 - t*t) * lift;                              // الوسط أعلى من الطرفين
+    const y = top ? (corner*0.5 + arc*0.7) : -(corner + arc);
     c.style.setProperty("--a", a.toFixed(2)+"deg");
     c.style.setProperty("--y", y.toFixed(1)+"px");
     c.style.setProperty("--z", String(10+i));
