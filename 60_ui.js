@@ -123,10 +123,13 @@ function musReact(){
 }
 
 /* ---------- الكارت ---------- */
+/* v49: صور الكروت اللي المستخدم عملها بنفسه */
+const FINE_POINTER = (typeof matchMedia==="function") ? matchMedia("(hover:hover) and (pointer:fine)").matches : false;
+const ARTV2 = {v103:1, v102:1, m05:1, m01:1, v101:1};
 function cardHTML(card, o){
   o = o||{};
   const down = o.faceDown;
-  const cls = "card " + (card.type==="monster"?"mon":card.type) + (down?" down":"") + (o.extra||"");
+  const cls = "card " + (card.type==="monster"?"mon":card.type) + (down?" down":"") + (ARTV2[card.id]?" artwin":"") + (o.extra||"");
   if(down) return `<div class="${cls}"><div class="back"></div></div>`;
   const a = o.atk!==undefined?o.atk:card.atk;
   const d = o.def!==undefined?o.def:card.def;
@@ -136,12 +139,12 @@ function cardHTML(card, o){
     ? `<div class="type">[${ATTR[card.attr]||""} / ${FAM_AR[card.fam]||card.fam||""}]</div>`
     : `<div class="type">[${esc(card.sub||"")}]</div>`;
   const stats = isMon
-    ? `<div class="stats"><span class="a">ATK/${a}</span><span class="d">DEF/${d}</span></div>`
-    : `<div class="stats"><span>${esc(card.sub||"")}</span></div>`;
+    ? `<div class="stats"><span class="a"><i>ATK</i><b>${a}</b></span><span class="d"><i>DEF</i><b>${d}</b></span></div>`
+    : `<div class="stats"><span><i>${esc(card.sub||"")}</i></span></div>`;
   const buff = (o.buff? `<div class="buff">${o.buff}</div>`:"");
   return `<div class="${cls}" data-cid="${card.id}">
     <div class="name">${esc(card.n)}</div>${lvl}
-    <div class="art"><img class="pic" alt="" src="cards/${card.id}.png" onload="this.closest('.card').classList.add('hasimg')" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='${card.id}.png';}else{this.remove();}"><span class="ph">${esc(card.n)}</span></div>
+    <div class="art"><img class="pic" alt="" src="cards/${card.id}${ARTV2[card.id]?"-v2":""}.png" onload="this.closest('.card').classList.add('hasimg')" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='${card.id}.png';}else{this.remove();}"><span class="ph"></span></div>
     ${typeLine}${stats}${buff}</div>`;
 }
 
@@ -703,7 +706,7 @@ function renderHand(){
     const card = wrap.firstElementChild;
     card.dataset.hand = i;
     if(owner===s.active && !s.over && !P(s.active).isAI) card.classList.add("act");
-    if(TOUCH_MODE){
+    if(TOUCH_MODE && !FINE_POINTER){   /* v51: على الماوس مفيش شارة على الكارت — اللافتة العائمة بس */
       const lb = handLabel(c, i, pl);
       if(lb){                                    /* v43: مفيش شارة فاضية */
         const lab = el("div","hlab", esc(lb));
@@ -1296,6 +1299,7 @@ function askTarget(msg, cands){
 function showZoom(card){
   if(!card) return;
   const z = $("#zoom");
+  if(z) z.querySelectorAll(".hlab").forEach(x=>x.remove());   /* v49: شارة الفعل مش في التكبير */
   z.querySelector(".big").innerHTML = cardHTML(card,{});
   const t = card.type==="monster"
     ? `مستوى ${card.lvl} · ${ATTR[card.attr]||""} · هجوم (هـ) ${card.atk} · دفاع (د) ${card.def}${card.lvl>4?` · يحتاج ${tributesNeeded(card.lvl)} تضحية`:""}`
@@ -1950,7 +1954,7 @@ function showError(e){
 /* ---------- لافتة الفعل بتتبع الماوس ---------- */
 document.addEventListener("pointermove", ev=>{
   UI.ptr = {x:ev.clientX, y:ev.clientY};
-  if(TOUCH_MODE || UI.dragActive){ calloutHide(); return; }
+  if(!TOUCH_MODE || UI.dragActive){ calloutHide(); return; }   /* v51: اللافتة القديمة للتاتش بس */
   const t = ev.target && ev.target.closest ? ev.target.closest("#hand .card") : null;
   if(!t || !t.classList.contains("act")){ calloutHide(); return; }
   const s = GS.st;
@@ -2215,7 +2219,7 @@ document.addEventListener("pointercancel", hideCurTip, true);
 /* ================================================================================
    v47 — شريط «فيه نسخة جديدة» + سطر النسخة
    ================================================================================ */
-const BUILD_VER = "v48";
+const BUILD_VER = "v51";
 window.__BUILD = BUILD_VER;
 function showUpdateBar(){
   if(document.getElementById("updbar")) return;

@@ -1249,3 +1249,73 @@ html .phaserail .ph i{position:absolute;left:0;right:0;top:calc(50% + 0.72em);
 
 /* v47 — سطر النسخة في صفحة المعلومات بس */
 .verline{font-size:10.5px;color:var(--dim);text-align:center;padding:12px 0 16px;letter-spacing:.4px;opacity:.8}
+
+/* ================================================================================
+   v50 — كروت الصور الجديدة: الصورة جوه نافذة الصورة بس
+   (الكروت القديمة اللي صورتها هي وش الكارت كله تفضل زي ما هي)
+   ================================================================================ */
+body:not(.no-cardimg) .card.hasimg.artwin>.type,
+body:not(.no-cardimg) .card.hasimg.artwin>.stats{display:block}
+body:not(.no-cardimg) .card.hasimg.artwin>.art{
+  position:relative;inset:auto;flex:1 1 auto;z-index:0;min-height:0;overflow:hidden;
+  background:#0d0a14;border-radius:0}
+body:not(.no-cardimg) .card.hasimg.artwin>.art>.pic{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+body:not(.no-cardimg) .card.hasimg.artwin{border-color:rgba(227,189,114,.45)}
+
+/* ================================================================================
+   v51 — كارت الصورة: نفس تكوين الكارت المؤقت بالظبط في اليد والملعب والتكبير
+   ================================================================================ */
+.card.artwin>.name,.card.artwin>.lvl,.card.artwin>.type,.card.artwin>.stats{
+  display:block !important; position:relative !important; z-index:3 !important; flex:0 0 auto !important}
+.card.artwin>.art{
+  position:relative !important; inset:auto !important; flex:1 1 auto !important;
+  min-height:0 !important; width:auto !important; height:auto !important;
+  overflow:hidden !important; z-index:0 !important; border-radius:0 !important; background:#0d0a14}
+.card.artwin>.art>.pic{position:absolute !important; inset:0 !important; width:100% !important; height:100% !important; object-fit:cover !important}
+/* سطر النوع والأرقام: مايتلاصقوش */
+.card.artwin>.type{font-size:calc(var(--cw)*.085) !important; line-height:1.15; white-space:nowrap;
+  overflow:hidden; text-overflow:ellipsis; padding:0 2px}
+.card.artwin>.stats{display:flex !important; align-items:center; justify-content:space-between !important;
+  gap:3px; font-size:calc(var(--cw)*.09) !important; line-height:1.2; white-space:nowrap; padding:0 2px}
+.card.artwin>.stats>span{display:block; white-space:nowrap}
+/* الاسم: يتقلّص لو طويل بدل ما يتقطع */
+.card.artwin>.name{font-size:calc(var(--cw)*.10) !important; line-height:1.2; white-space:nowrap;
+  overflow:hidden; text-overflow:ellipsis; padding:0 2px}
+
+/* v51b: سطر الأرقام يتظبط على عرض الكارت — مايتقطعش أبداً */
+.card.artwin>.stats{display:flex !important; align-items:center; justify-content:space-between !important;
+  gap:2px; padding:0 2px; overflow:visible !important; white-space:nowrap !important;
+  font-size:calc(var(--cw)*.068) !important; letter-spacing:0 !important; line-height:1.25}
+.card.artwin>.stats>span{display:block; white-space:nowrap; overflow:visible; text-overflow:clip}
+
+/* v51c: الأرقام على عمودين — اسم فوق ورقم تحته، مايتقطعش على أي عرض */
+.card .stats{display:flex !important; justify-content:space-between !important; align-items:flex-end !important;
+  gap:2px; padding:0 2px; white-space:nowrap !important; overflow:visible !important}
+.card .stats>span{display:flex !important; flex-direction:column; align-items:center; line-height:1.02; white-space:nowrap}
+.card .stats>span>i{font-style:normal; font-size:.74em; opacity:.82; letter-spacing:0}
+.card .stats>span>b{font-weight:800}
+
+.card .stats{font-size:calc(var(--cw)*.075) !important; letter-spacing:0 !important}
+
+/* v51d: كارت التكبير جوه الشاشة بالكامل */
+#zoom .big{max-height:calc(100vh - 210px) !important; height:auto !important; aspect-ratio:200/290}
+#zoom .big .card{height:100% !important}
+
+/* v51e: شريط الإحصاءات بحجم مشتق من عرض الكارت — عمودين، ولا قص */
+.card .stats{display:flex!important;justify-content:space-between!important;align-items:flex-end!important;
+  white-space:nowrap!important;overflow:visible!important;gap:0!important;padding:0 2px 1px!important;box-sizing:border-box}
+.card .stats>span{display:flex!important;flex-direction:column;align-items:center;line-height:1.02;min-width:0;white-space:nowrap}
+.card .stats>span>i{font-style:normal;font-size:.72em;opacity:.85;letter-spacing:0}
+.card .stats>span>b{font-weight:800;letter-spacing:0}
+.hand .card .stats{font-size:calc(var(--hcw, var(--cw)) * .075)!important}
+.slot .card .stats{font-size:calc(var(--cw) * .075)!important}
+/* v51f: علامة الميدان في نص الخانة */
+.slot.fs{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  padding:0!important;overflow:hidden}
+.slot.fs>*{margin-left:auto!important;margin-right:auto!important;left:auto!important;right:auto!important;
+  transform:none!important;text-align:center!important;position:relative!important;inset:auto!important}
+.slot.fs .slabel{width:100%!important;text-align:center!important;display:block!important}
+/* v51g: شريط النقاط جوه إطار اللوحة */
+.rail .hud .lpbar{width:auto!important;margin:0 6px!important;box-sizing:border-box!important;align-self:stretch}
+.playfield .rail .hud .lpbar{width:70px!important;margin:0!important}

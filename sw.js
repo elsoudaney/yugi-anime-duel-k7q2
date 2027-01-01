@@ -1,5 +1,5 @@
 /* v47: تحديث نظيف — الشبكة أولاً لصفحة اللعبة، وكاش للباقي، ومسح كل الكاش القديم */
-const CACHE = "yugi-duel-v48";
+const CACHE = "yugi-duel-v51";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", e=>{
