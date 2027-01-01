@@ -2215,7 +2215,7 @@ document.addEventListener("pointercancel", hideCurTip, true);
 /* ================================================================================
    v47 — شريط «فيه نسخة جديدة» + سطر النسخة
    ================================================================================ */
-const BUILD_VER = "v47";
+const BUILD_VER = "v48";
 window.__BUILD = BUILD_VER;
 function showUpdateBar(){
   if(document.getElementById("updbar")) return;
@@ -2231,4 +2231,11 @@ function showUpdateBar(){
 }
 if("serviceWorker" in navigator){
   navigator.serviceWorker.addEventListener("controllerchange", showUpdateBar);
+  /* v48: فحص تحديث في كل مرة التطبيق يرجع للمقدمة — من غير ما يمسح أي حاجة */
+  const swCheck = ()=>{
+    if(document.visibilityState!=="visible") return;
+    navigator.serviceWorker.getRegistration().then(r=>{ if(r) r.update().catch(()=>{}); }).catch(()=>{});
+  };
+  document.addEventListener("visibilitychange", swCheck);
+  window.addEventListener("load", ()=>setTimeout(swCheck, 1500));
 }

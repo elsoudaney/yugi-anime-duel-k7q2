@@ -1303,7 +1303,7 @@ html .phaserail .ph i{position:absolute;left:0;right:0;top:calc(50% + 0.72em);
         <div class="shead-d">كل قواعد المبارزة في شاشة واحدة</div>
       </div>
     </header>
-    <div class="scrollpad"><div class="tutbody" id="tutorial-sheet"></div><div class="verline">النسخة v47 · yugi-duel-v47</div></div>
+    <div class="scrollpad"><div class="tutbody" id="tutorial-sheet"></div><div class="verline">النسخة v48 · yugi-duel-v48</div></div>
   </section>
 
   <!-- ============ مبارزة (إعداد) ============ -->
@@ -5450,7 +5450,7 @@ document.addEventListener("pointercancel", hideCurTip, true);
 /* ================================================================================
    v47 — شريط «فيه نسخة جديدة» + سطر النسخة
    ================================================================================ */
-const BUILD_VER = "v47";
+const BUILD_VER = "v48";
 window.__BUILD = BUILD_VER;
 function showUpdateBar(){
   if(document.getElementById("updbar")) return;
@@ -5466,5 +5466,12 @@ function showUpdateBar(){
 }
 if("serviceWorker" in navigator){
   navigator.serviceWorker.addEventListener("controllerchange", showUpdateBar);
+  /* v48: فحص تحديث في كل مرة التطبيق يرجع للمقدمة — من غير ما يمسح أي حاجة */
+  const swCheck = ()=>{
+    if(document.visibilityState!=="visible") return;
+    navigator.serviceWorker.getRegistration().then(r=>{ if(r) r.update().catch(()=>{}); }).catch(()=>{});
+  };
+  document.addEventListener("visibilitychange", swCheck);
+  window.addEventListener("load", ()=>setTimeout(swCheck, 1500));
 }
 </script></body></html>
