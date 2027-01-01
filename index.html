@@ -639,13 +639,54 @@ body:not(.no-cardimg) .card.hasimg{border-color:rgba(227,189,114,.75)}
 
 /* ---------- مؤشر الماوس (Cursor) ---------- */
 :root{
-  --cur-arrow:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2226%22%20height%3D%2226%22%20viewBox%3D%220%200%2026%2026%22%3E%3Cpath%20d%3D%22M3%202%20L3%2021%20L8.3%2016.2%20L11.8%2023.4%20L15.5%2021.7%20L12%2014.6%20L19.3%2014%20Z%22%20fill%3D%22%23f6dfae%22%20stroke%3D%22%23120d1c%22%20stroke-width%3D%222.2%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M3%202%20L3%2021%20L8.3%2016.2%20L11.8%2023.4%20L15.5%2021.7%20L12%2014.6%20L19.3%2014%20Z%22%20fill%3D%22none%22%20stroke%3D%22%23e3bd72%22%20stroke-width%3D%22.9%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E") 3 2, default;
+  --cur-arrow:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2226%22%20height%3D%2226%22%20viewBox%3D%220%200%2026%2026%22%3E%3Cg%20fill%3D%22%23f6dfae%22%20stroke%3D%22%23120d1c%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M7.4%2014%20V4.8%20a2.1%202.1%200%200%201%204.2%200%20V12%22%2F%3E%3Cpath%20d%3D%22M11.6%2012.4%20V10.6%20a1.9%201.9%200%200%201%203.8%200%20V12.8%22%2F%3E%3Cpath%20d%3D%22M15.4%2012.9%20V11.9%20a1.8%201.8%200%200%201%203.6%200%20V14%22%2F%3E%3Cpath%20d%3D%22M7.4%2013%20v3%20c0%203.6%202.2%205.8%205.8%205.8%20h1.2%20c3.6%200%205.6-2.2%205.6-5.8%20v-4.4%22%2F%3E%3Cpath%20d%3D%22M6.8%2013.2c-1.4-.4-2.7.5-2.8%201.9-.1%201.1.7%202%201.8%202.2l1.6.2%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") 9 3, default;
   --cur-hand:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2226%22%20height%3D%2226%22%20viewBox%3D%220%200%2026%2026%22%3E%3Cg%20fill%3D%22%23f6dfae%22%20stroke%3D%22%23120d1c%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M7.4%2014%20V4.8%20a2.1%202.1%200%200%201%204.2%200%20V12%22%2F%3E%3Cpath%20d%3D%22M11.6%2012.4%20V10.6%20a1.9%201.9%200%200%201%203.8%200%20V12.8%22%2F%3E%3Cpath%20d%3D%22M15.4%2012.9%20V11.9%20a1.8%201.8%200%200%201%203.6%200%20V14%22%2F%3E%3Cpath%20d%3D%22M7.4%2013%20v3%20c0%203.6%202.2%205.8%205.8%205.8%20h1.2%20c3.6%200%205.6-2.2%205.6-5.8%20v-4.4%22%2F%3E%3Cpath%20d%3D%22M6.8%2013.2c-1.4-.4-2.7.5-2.8%201.9-.1%201.1.7%202%201.8%202.2l1.6.2%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") 9 3, pointer;
 }
 html{cursor:var(--cur-arrow)}
 html :is(a,button,label,summary,[role="button"],[onclick],
   .btn,.iconbtn,.opt,.chip,.act-btn,.pcell,.pcell .card,
   .hand .card,.card.act,.slot,.slot.valid,.zoomcard){cursor:var(--cur-hand)}
+
+
+/* ---------- تأثير المرور على الكارت (Hover) ---------- */
+html :is(.hand .card,.slot .card,.pcell .card){
+  transition:translate .15s ease-out,scale .15s ease-out,box-shadow .15s ease-out,filter .15s ease-out}
+html :is(.hand .card,.slot .card,.pcell .card):hover{
+  translate:0 -6px; scale:1.05; z-index:30;
+  box-shadow:0 12px 26px rgba(0,0,0,.62),0 0 0 1px rgba(246,223,174,.6),0 0 20px rgba(227,189,114,.45);
+  filter:drop-shadow(0 0 7px rgba(246,223,174,.35))}
+html .hand .card.act:hover{transform:none}
+html .pcell:hover .card{transform:none}
+
+
+/* ---------- حركات الكروت وتأثيرات التفعيل (FX) ---------- */
+@keyframes fxFly{0%{opacity:.25;translate:0 72px;scale:.76;filter:brightness(1.55)}
+  70%{opacity:1}100%{opacity:1;translate:0 0;scale:1;filter:brightness(1)}}
+.card.fx-fly{animation:fxFly .34s cubic-bezier(.2,.8,.25,1) both}
+@keyframes fxFlipIn{0%{rotate:y 88deg;filter:brightness(1.5)}100%{rotate:y 0deg;filter:none}}
+.card.fx-flip{animation:fxFlipIn .32s ease-out both}
+@keyframes fxLunge{0%{translate:0 0;scale:1}38%{translate:0 -34px;scale:1.07}
+  62%{translate:0 -26px;scale:1.05}100%{translate:0 0;scale:1}}
+.card.fx-lunge{animation:fxLunge .42s ease-in-out both}
+@keyframes fxHit{0%,100%{filter:none}22%{filter:brightness(2.5) saturate(.25)}50%{filter:brightness(1.35)}}
+.card.fx-hit{animation:fxHit .42s ease-out both}
+@keyframes fxRise{0%{translate:0 46px;scale:.72;opacity:0;filter:brightness(1.7)}
+  45%{opacity:1}100%{translate:0 -4px;scale:1.06;opacity:1;filter:brightness(1.05)}}
+@keyframes fxHalo{0%{transform:scale(.42);opacity:0}35%{opacity:.9}100%{transform:scale(1.5);opacity:0}}
+@keyframes fxLabel{0%{opacity:0;translate:0 9px}40%{opacity:1;translate:0 0}100%{opacity:1}}
+#playpop.activating{pointer-events:none}
+#playpop.activating .popcard{animation:fxRise .66s cubic-bezier(.2,.75,.2,1) both;
+  box-shadow:0 0 0 1px rgba(246,223,174,.7),0 0 34px rgba(227,189,114,.55),0 18px 40px rgba(0,0,0,.72)}
+#playpop.activating:before{content:"";position:absolute;left:50%;top:45%;width:270px;height:270px;
+  margin:-135px 0 0 -135px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(246,223,174,.30),rgba(227,189,114,.10) 55%,transparent 72%);
+  animation:fxHalo .8s ease-out both}
+#playpop.activating .poplabel{animation:fxLabel .66s ease-out both}
+.fx-ring{position:absolute;left:50%;top:46%;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;
+  border:2px solid rgba(246,223,174,.85);pointer-events:none;z-index:56;
+  box-shadow:0 0 26px rgba(227,189,114,.55),0 0 26px rgba(227,189,114,.45) inset;
+  animation:fxRing .34s ease-out both}
+@keyframes fxRing{0%{transform:scale(.35);opacity:.95}100%{transform:scale(1.95);opacity:0}}
 </style>
 </head>
 <body>
@@ -1651,6 +1692,7 @@ async function activateSpell(pl, handIdx, zoneIdx){
   log(`${pl.name} فعّل تعليم: ${card.n}`, "hl");
   H.sfx("spell");
   H.showPlay && H.showPlay(card, "تعليم", false, pl);
+  await H.fxActivate(card, "تعليم");
 
   if(card.eff==="fieldAtk"){
     if(pl.field){ pl.gy.push(pl.field.card); log(`تعاليم الميدان القديمة ← المقبرة`, null); }
@@ -1675,6 +1717,7 @@ async function activateSpell(pl, handIdx, zoneIdx){
 
 async function resolveSpell(card, pl){
   const s = st();
+  if(H.fxResolve) await H.fxResolve(card, pl);
   switch(card.eff){
     case "draw": await drawCard(pl, card.val); break;
     case "heal": pl.lp += card.val; log(`${pl.name} استعاد ${card.val} نقطة حياة`, null); H.floatLP(pl, "+"+card.val, "#54c48b"); break;
@@ -1875,6 +1918,7 @@ async function activateSet(pl, si){
   log(`${pl.name} فعّل ${z.card.type==="trap"?"فخاً":"تعليماً"}: ${z.card.n}`, "hl");
   H.sfx("trap");
   H.showPlay && H.showPlay(z.card, z.card.type==="trap"?"فخ":"تعليم", false, pl);
+  await H.fxActivate(z.card, z.card.type==="trap"?"فخ":"تعليم");
   if(z.card.type==="trap"){
     const card = z.card;
     pl.spells[si]=null; pl.gy.push(card);
@@ -1937,7 +1981,8 @@ async function declareAttack(ai, ti){
   const target = (ti!==null && ti!==undefined) ? defPl.monsters[ti] : null;
   H.sfx("attack");
   H.render();
-  await H.sleep(180);
+  if(H.fxAttack) await H.fxAttack(s.active, ai, ti);
+  await H.sleep(120);
 
   // فخ عند إعلان الهجوم
   const r = await trapWindow(1-s.active, "attack", {attackerPl:atkPl, attackerZi:ai});
@@ -2045,6 +2090,7 @@ async function trapWindow(defIdx, trigger, ctx){
     log(`${pl.name} فعّل فخاً: ${card.n}`, "hl");
     H.sfx("trap");
     H.showPlay && H.showPlay(card, "فخ", false, pl);
+    await H.fxActivate(card, "فخ");
     H.render();
     await H.sleep(220);
     const res = await resolveTrapEffect(card, pl, ctx);
@@ -2056,6 +2102,7 @@ async function trapWindow(defIdx, trigger, ctx){
 }
 
 async function resolveTrapEffect(card, pl, ctx){
+  if(H.fxResolve) await H.fxResolve(card, pl);
   const s = st();
   const foe = s.players[1-s.players.indexOf(pl)];
   switch(card.eff){
@@ -3241,6 +3288,7 @@ function renderActions(){
 
 function render(){
   if(!GS.st) return;
+  const prevSnap = UI._snap || null;
   fit();
   renderSide(0); renderSide(1);
   renderHUD(); renderHand(); renderActions(); renderLog(); renderPanes();
@@ -3277,7 +3325,70 @@ function render(){
       }
     });
   }
+  applyFx(prevSnap);
+  UI._snap = snapState();
 }
+
+/* ---------- حركات الكروت (FX) ---------- */
+function snapState(){
+  const map = {};
+  if(!GS.st) return map;
+  GS.st.players.forEach((pl,pi)=>{
+    pl.monsters.forEach((m,zi)=>{ if(m) map[pi+"m"+zi] = !!m.faceDown; });
+    pl.spells.forEach((z,si)=>{ if(z) map[pi+"s"+si] = !!z.faceDown; });
+  });
+  return map;
+}
+function applyFx(prev){
+  if(!prev) return;
+  const cur = snapState();
+  Object.keys(cur).forEach(k=>{
+    const side = k[0]==="0" ? "me" : "opp";
+    const type = k[1]==="m" ? "mon" : "spl";
+    const zi = k.slice(2);
+    const slot = document.querySelector(`.slot[data-side="${side}"][data-type="${type}"][data-zi="${zi}"]`);
+    const cardEl = slot && slot.querySelector(".card");
+    if(!cardEl) return;
+    const was = prev[k];
+    const now = cur[k];
+    if(was === undefined){
+      cardEl.classList.add("fx-fly");
+      cardEl.addEventListener("animationend", ()=>cardEl.classList.remove("fx-fly"), {once:true});
+    } else if(was !== now){
+      cardEl.classList.add("fx-flip");
+      cardEl.addEventListener("animationend", ()=>cardEl.classList.remove("fx-flip"), {once:true});
+    }
+  });
+}
+H.fxActivate = async (card, label)=>{
+  H.showPlay(card, label, false, ME());
+  const box = $("#playpop");
+  if(box){ box.classList.remove("activating"); void box.offsetWidth; box.classList.add("activating"); }
+  clearTimeout(UI.popTimer);
+  await H.sleep(700);
+  if(box) box.classList.remove("activating");
+  UI.popTimer = setTimeout(()=>{ if(box) box.classList.remove("on"); }, 260);
+};
+H.fxResolve = async (card, pl)=>{
+  const host = $("#duel");
+  if(!host) return;
+  const ring = el("div","fx-ring");
+  host.appendChild(ring);
+  setTimeout(()=>ring.remove(), 420);
+  await H.sleep(280);
+};
+H.fxAttack = async (plIdx, zi, targetZi)=>{
+  const side = plIdx===0 ? "me" : "opp";
+  const c = document.querySelector(`.slot[data-side="${side}"][data-type="mon"][data-zi="${zi}"] .card`);
+  if(c){ c.classList.remove("fx-lunge"); void c.offsetWidth; c.classList.add("fx-lunge");
+         setTimeout(()=>c.classList.remove("fx-lunge"), 500); }
+  await H.sleep(300);
+  if(targetZi!==null && targetZi!==undefined){
+    const t = document.querySelector(`.slot[data-side="${plIdx===0?"opp":"me"}"][data-type="mon"][data-zi="${targetZi}"] .card`);
+    if(t){ t.classList.add("fx-hit"); setTimeout(()=>t.classList.remove("fx-hit"), 480); }
+  }
+  await H.sleep(110);
+};
 
 function setHint(t){
   const h = $("#hint");
