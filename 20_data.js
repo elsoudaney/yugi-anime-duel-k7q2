@@ -13,7 +13,9 @@ const SETS = [
   {id:"base", n:"المجموعة الأساسية", en:"Base Game", date:null,
    desc:"كروت اللعبة الأصلية: ساحر الظلام والتنين الأبيض وما بُني عليها."},
   {id:"vol1", n:"Vol.1", en:"Vol.1", date:"1999-02-04",
-   desc:"أول مجموعة في لعبة الورق الرسمية (OCG) — 40 كارتاً: 30 وحشاً عادياً و10 تعاليم وفخ."}
+   desc:"أول مجموعة في لعبة الورق الرسمية (OCG) — 40 كارتاً: 30 وحشاً عادياً و10 تعاليم وفخ."},
+  {id:"vol2", n:"Vol.2", en:"Vol.2", date:"1999-03-27",
+   desc:"ثاني مجموعة رسمية (OCG) — 40 كارتاً: 30 وحشاً و10 تعاليم. الدفعة الأولى: 20 كارتاً."}
 ];
 function setById(id){ return SETS.find(s=>s.id===id) || SETS[0]; }
 function cardsOfSet(id){ return Object.values(ALL).filter(c=>c.set===id).sort((a,b)=>(a.ord||99)-(b.ord||99)); }
@@ -209,6 +211,53 @@ const V1_SPELL = [
    desc:"دمّر وحشاً مكشوفاً واحداً عند خصمك، وهو الأقل هجوماً."},
 ];
 MONSTERS.push(...V1_MON); SPELLS.push(...V1_SPELL);
+
+/* ================= مجموعة Vol.2 (27 مارس 1999) — الدفعة الأولى: 20 كارت ================= */
+const V2_MON = [
+  {id:"v201", n:"الجنّية المقدّسة", ar:"الجنّية المقدّسة", en:"Mystical Elf", set:"vol2", ord:1, fam:"spellcaster", attr:"light", lvl:4, atk:800, def:2000,
+   pal:["#16202e","#8fd8ff","#e8f8ff"], desc:"جنّية من النور، دفاعها 2000 يخلّيها حصن في وش أي هجوم."},
+  {id:"v202", n:"تيهون", ar:"تيهون", en:"Tyhone", set:"vol2", ord:2, fam:"avian", attr:"wind", lvl:4, atk:1200, def:1400,
+   pal:["#1c2436","#5aa9e6","#d0ecff"], desc:"وحش مجنّح بينفث النار من بقه، بيحرس السما فوق القلعة."},
+  {id:"v203", n:"لعنة التنّين", ar:"لعنة التنّين", en:"Curse of Dragon", set:"vol2", ord:3, fam:"dragon", attr:"dark", lvl:5, atk:2000, def:1500,
+   pal:["#1b1436","#8b5cf6","#d8c7ff"], desc:"تنّين ملعون، بيظهر حيث تحترق القرى، ومبيسيبش أثر غير الرماد."},
+  {id:"v204", n:"الرابتور المتوحّش", ar:"الرابتور المتوحّش", en:"Uraby", set:"vol2", ord:4, fam:"dinosaur", attr:"earth", lvl:4, atk:1500, def:800,
+   pal:["#22242c","#a8a090","#e8e0d0"], desc:"ديناصور سريع، أسنانه بتحصد اللي أضعف منه في لحظة."},
+  {id:"v205", n:"المسانِد في الظلال", ar:"المسانِد في الظلال", en:"Supporter in the Shadows", set:"vol2", ord:5, fam:"warrior", attr:"earth", lvl:3, atk:1000, def:1000,
+   pal:["#1c2a1a","#6fbf5a","#d8ffc4"], desc:"محارب مبينش غير وقت الحاجة، بيضرب من ورا ويرجع للظل."},
+  {id:"v206", n:"الزومبي الفضي أزرق العينين", ar:"الزومبي الفضي أزرق العينين", en:"Blue-Eyed Silver Zombie", set:"vol2", ord:6, fam:"zombie", attr:"dark", lvl:3, atk:900, def:700,
+   pal:["#1a1a2e","#7fb0ff","#d8ecff"], desc:"زومبي بعينين زرقاوين، مبيكمّلش غير لما يتقطّع."},
+  {id:"v207", n:"اللصّ الشبح الفاتن", ar:"اللصّ الشبح الفاتن", en:"The Bewitching Phantom Thief", set:"vol2", ord:7, fam:"spellcaster", attr:"dark", lvl:2, atk:700, def:700,
+   pal:["#241026","#b14bd8","#f0c8ff"], desc:"لصّ بيسرق الأنفاس قبل الدهب، ومحدش شاف وشه."},
+  {id:"v208", n:"لارفاس", ar:"لارفاس", en:"Larvas", set:"vol2", ord:8, fam:"beast", attr:"earth", lvl:3, atk:800, def:1000,
+   pal:["#221c14","#a8874a","#f0dcb0"], desc:"وحش طيني صغير، جسمه بيبلع أي حاجة تلمسه."},
+  {id:"v209", n:"الدرع الصلب", ar:"الدرع الصلب", en:"Hard Armor", set:"vol2", ord:9, fam:"warrior", attr:"earth", lvl:3, atk:300, def:1200,
+   pal:["#22242c","#9aa0b0","#e8ecf4"], desc:"محارب بدرع من الحجر، هجومه ضعيف بس دفاعه مش بيتخرق."},
+  {id:"v210", n:"آكل البشر", ar:"آكل البشر", en:"Man Eater", set:"vol2", ord:10, fam:"plant", attr:"earth", lvl:2, atk:800, def:600,
+   pal:["#1c2a1a","#7fcf6a","#e0ffd0"], desc:"زهرة بتفتح فمها للعابرين، ومبتسيبش عضم."},
+  {id:"v211", n:"روح القيثارة", ar:"روح القيثارة", en:"Spirit of the Harp", set:"vol2", ord:11, fam:"fairy", attr:"light", lvl:4, atk:800, def:2000,
+   pal:["#16202e","#a8e4ff","#eefaff"], desc:"روح بتعزف على قيثارتها، ولحنها بيحمي اللي بيسمع."},
+  {id:"v212", n:"تيرا، الشيطان المرعب", ar:"تيرا، الشيطان المرعب", en:"Terra the Terrible", set:"vol2", ord:12, fam:"fiend", attr:"dark", lvl:4, atk:1200, def:1300,
+   pal:["#201a26","#a05bd8","#e8d0ff"], desc:"شيطان من طبقات الأرض السفلى، شايل نار في إيديه."},
+  {id:"v213", n:"العنكبوت المفترس", ar:"العنكبوت المفترس", en:"Kumootoko", set:"vol2", ord:13, fam:"insect", attr:"earth", lvl:3, atk:700, def:1400,
+   pal:["#1e1a24","#8f9f6a","#e8f0d0"], desc:"عنكبوت بحجم إنسان، بينسج شباكه حوالين فريسته."},
+  {id:"v214", n:"الحورية الساحرة", ar:"الحورية الساحرة", en:"Enchanting Mermaid", set:"vol2", ord:14, fam:"aqua", attr:"water", lvl:3, atk:1200, def:900,
+   pal:["#122436","#5fd8e0","#d8fbff"], desc:"حورية بتغنّي في الماية، واللي بيسمعها بينسى طريق الرجوع."},
+  {id:"v215", n:"تنّين الدرع ذو العين الواحدة", ar:"تنّين الدرع ذو العين الواحدة", en:"One-Eyed Shield Dragon", set:"vol2", ord:15, fam:"dragon", attr:"wind", lvl:3, atk:700, def:1300,
+   pal:["#1c2436","#7fb0ff","#dcecff"], desc:"تنّين بعين واحدة ودرع على ضهره، بيقف قدام الضربات من غير حركة."}
+];
+const V2_SPELL = [
+  {id:"v216", n:"اللهيب الأخير", ar:"اللهيب الأخير", en:"Final Flame", set:"vol2", ord:16, sub:"عادية", eff:"burn", val:600,
+   desc:"ألحق 600 نقطة ضرر بنقاط حياة خصمك."},
+  {id:"v217", n:"دواء العفريت السرّي", ar:"دواء العفريت السرّي", en:"Goblin's Secret Remedy", set:"vol2", ord:17, sub:"عادية", eff:"heal", val:600,
+   desc:"استعد 600 نقطة حياة."},
+  {id:"v218", n:"الطاقة المظلمة", ar:"الطاقة المظلمة", en:"Dark Energy", set:"vol2", ord:18, sub:"تجهيز", eff:"equipAD", val:300, fam:"fiend",
+   desc:"جهّز وحشاً من نوع الشيطان فقط. يزيد هجومه ودفاعه 300."},
+  {id:"v219", n:"درع مدفع الليزر", ar:"درع مدفع الليزر", en:"Laser Cannon Armor", set:"vol2", ord:19, sub:"تجهيز", eff:"equipAD", val:300, fam:"insect",
+   desc:"جهّز وحشاً من نوع الحشرة فقط. يزيد هجومه ودفاعه 300."},
+  {id:"v220", n:"الجراثيم الشرّيرة", ar:"الجراثيم الشرّيرة", en:"Vile Germs", set:"vol2", ord:20, sub:"تجهيز", eff:"equipAD", val:300, fam:"plant",
+   desc:"جهّز وحشاً من نوع النبات فقط. يزيد هجومه ودفاعه 300."}
+];
+MONSTERS.push(...V2_MON); SPELLS.push(...V2_SPELL);
 
 const ALL = {};
 MONSTERS.forEach(c=>{ALL[c.id]=Object.assign({type:"monster"},c)});

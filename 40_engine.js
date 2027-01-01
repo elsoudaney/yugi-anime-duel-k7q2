@@ -305,7 +305,7 @@ async function activateSpell(pl, handIdx, zoneIdx){
   }
   if(card.eff==="equipAtk"||card.eff==="equipDef"||card.eff==="equipAD"){
     const t = await pickMonster(pl, "اختر وحشاً لتجهيزه", {own:true, faceUp:true, fam:card.fam});
-    if(!t){ pl.hand.unshift(card); return false; }
+    if(t===null || t===undefined){ pl.hand.unshift(card); return false; }
     const zi = freeSpell(pl);
     if(zi<0){ pl.hand.unshift(card); H.hint("لا توجد مساحة تعاليم/فخاخ."); return false; }
     pl.spells[zi] = { card, faceDown:false, setTurn:s.turn, equipTarget:pl.monsters[t].card.uid };

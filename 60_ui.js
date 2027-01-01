@@ -501,6 +501,33 @@ function renderHUD(){
   if(tb) tb.textContent = s.active===0 ? "دورك" : "دور الخصم";
 }
 
+/* توزيع اليد على شكل مروحة: دوران بسيط لكل كارت، الوسط أعلى من الطرفين، والحواف متراكبة */
+function fanLayout(zone, items, dir){
+  const n = items.length;
+  if(!n) return;
+  const d = dir || -1;                       // -1 = مروحة اللاعب (الوسط أعلى)، +1 = مروحة الخصم (الوسط أوطى)
+  const cw = items[0].offsetWidth || 80;
+  const avail = Math.max(120, zone.clientWidth - 6);
+  const overFrac = Math.min(0.52, 0.14 + n*0.04);
+  let step = cw * (1 - overFrac);
+  if(n > 1){
+    const fit = (avail - cw) / (n - 1);
+    if(fit < step) step = Math.max(cw*0.26, fit);
+  }
+  const overlap = Math.max(0, cw - step);
+  const maxA = Math.min(16, 5 + n*1.3);
+  const drop = cw * (d<0 ? 0.22 : 0.14);
+  items.forEach((c,i)=>{
+    const t = n===1 ? 0 : (i/(n-1))*2 - 1;
+    const a = t*maxA;
+    const y = d * (1 - t*t) * drop;
+    c.style.setProperty("--a", a.toFixed(2)+"deg");
+    c.style.setProperty("--y", y.toFixed(1)+"px");
+    c.style.setProperty("--z", String(10+i));
+    c.style.marginInlineStart = i ? (-overlap).toFixed(1)+"px" : "0px";
+  });
+}
+
 function renderHand(){
   const s = GS.st;
   const owner = (GS.mode==="2p") ? s.active : 0;
@@ -521,6 +548,7 @@ function renderHand(){
     wireHandCard(card, i, pl, owner===s.active && !s.over && !P(s.active).isAI);
     zone.appendChild(card);
   });
+  fanLayout(zone, [...zone.querySelectorAll(".card")]);
 }
 
 H.showPlay = (card, label, faceDown, pl)=>{
@@ -546,6 +574,7 @@ function renderPanes(){
   if(fh){
     const n = GS.st.players[1-GS.st.active].hand.length;
     fh.innerHTML = new Array(n).fill("<i></i>").join("");
+    fanLayout(fh, [...fh.querySelectorAll("i")], 1);
   }
   const dock = $("#miniDock");
   if(dock){
@@ -1075,7 +1104,9 @@ function loadStore(){
     Object.keys(ALL).forEach(id=>UI.owned[id]=1);
     saveOwned();
   }
-  Object.keys(ALL).forEach(id=>{ if(typeof UI.owned[id]!=="number") UI.owned[id]=0; });
+  let grew = false;
+  Object.keys(ALL).forEach(id=>{ if(typeof UI.owned[id]!=="number"){ UI.owned[id]=1; grew=true; } });
+  if(grew) saveOwned();
   UI.deck = UI.deck.filter(id=>ALL[id]);
 }
 function saveDeck(){ try{ localStorage.setItem(STORE.deck, JSON.stringify(UI.deck)); }catch(e){} }
