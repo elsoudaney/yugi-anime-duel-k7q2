@@ -67,6 +67,7 @@ body{touch-action:manipulation}
   border:1px solid var(--line);box-shadow:none}
 .btn.ghost:hover{border-color:rgba(227,189,114,.55)}
 .btn[disabled]{opacity:.4;pointer-events:none}
+.btn.small{font-size:12px;padding:6px 12px}
 
 /* ---------- شاشة المبارزة ---------- */
 #duel{background:var(--bg)}
@@ -548,6 +549,92 @@ body{touch-action:manipulation}
 
 /* المنصة تنتهي فوق شريط الأزرار */
 .playfield .arena .board{justify-content:center;padding:10px 8px 50px}
+
+/* ====== LAYOUT v3: نِسَب الشاشة المرجعية (1280×680) ====== */
+@media (min-width:901px){
+  .playfield{grid-template-columns:auto auto 1fr;gap:4px;padding:2px 3px 0}
+  .rail{width:clamp(132px,14.7vw,196px);gap:4px}
+  .phaserail{width:clamp(24px,2.7vw,34px);gap:3px}
+  .phaserail .ph{font-size:9px;padding:5px 0;border-radius:5px}
+  .rail .hud{padding:4px 6px;gap:3px 5px}
+  .rail .hud .lpnum{font-size:clamp(13px,1.9vw,17px)}
+  .rail .hud .pills .pill{font-size:9px;padding:1px 4px}
+  .rail .pane-card .cdesc{font-size:10.5px}
+  .playfield .arena{padding:6px 4px 20px}
+}
+/* بانر حالة الدور أعلى منتصف الملعب */
+.statusbanner{position:absolute;top:1px;left:50%;transform:translateX(-50%);z-index:32;
+  font-size:clamp(10px,1.05vw,13px);font-weight:700;color:#fff2d0;white-space:nowrap;
+  padding:3px 14px;border-radius:20px;border:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(64,44,96,.96),rgba(20,14,34,.96));
+  box-shadow:0 6px 18px rgba(0,0,0,.55),0 0 18px rgba(227,189,114,.16);
+  display:none;pointer-events:none;letter-spacing:.2px}
+.statusbanner.on{display:block}
+/* زرار ON على يمين اللوحة */
+.onbtn{position:absolute;right:2px;top:50%;transform:translateY(-50%);z-index:35;
+  width:clamp(28px,2.9vw,40px);height:clamp(28px,2.9vw,40px);border-radius:50%;
+  display:grid;place-items:center;font-size:clamp(9px,.95vw,12px);font-weight:800;letter-spacing:.3px;
+  color:var(--gold2);background:radial-gradient(circle at 38% 32%,#4a3576,#120d20);
+  border:1px solid rgba(227,189,114,.5);cursor:pointer;
+  box-shadow:0 0 14px rgba(227,189,114,.22),inset 0 1px 0 rgba(255,255,255,.12)}
+.onbtn.on{background:linear-gradient(180deg,#f7e3b4,#e3bd72);color:#20180a}
+/* يد الخصم أعلى اللوحة */
+.foehand{top:0;gap:3px;opacity:.9}
+.foehand i{width:clamp(16px,3.1vw,36px);height:calc(clamp(16px,3.1vw,36px)*1.45);border-radius:4px}
+
+/* ====== LAYOUT v3b: اليد تعوم فوق قاع الملعب زي الشاشة المرجعية ====== */
+@media (min-width:901px){
+  #duel .handzone{position:absolute;left:calc(clamp(132px,14.7vw,196px) + 40px);right:0;bottom:0;z-index:40;pointer-events:none;padding:0 6px 3px}
+  #duel .handzone .hand{pointer-events:auto}
+  #duel .handzone .hint{pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.9)}
+  .playfield .arena .board{padding:8px 8px 22px;max-height:70vh;align-self:center}
+  .arena .actions{bottom:calc(var(--hcw,90px)*1.45 + 14px);right:2px;left:auto;top:auto;
+    width:min(158px,calc((100% - min(54.5vw,100%))/2 - 10px));max-width:none;flex-direction:column;align-items:stretch;
+    gap:4px;padding:5px;border-radius:10px}
+  .arena .actions button{width:100%;font-size:11px;padding:4px 6px;white-space:normal;line-height:1.2}
+  .foehand i{width:clamp(20px,4.6vw,64px);height:calc(clamp(20px,4.6vw,64px)*1.45)}
+}
+
+/* ====== وضع الصورة الكاملة: أي كارت عنده cards/<id>.png يظهر كصورة كاملة ======
+   الكروت اللي معندهاش صورة بتفضل بشكلها الحالي بالظبط.
+   لإلغاء الوضع كله بسطر واحد: ضيف كلاس no-cardimg على <body> في 01_mid.html
+   (أو غيّر .card.hasimg هنا). لإرجاع كارت واحد لإطاره: شيل ملف صورته. */
+body:not(.no-cardimg) .card.hasimg>.name,
+body:not(.no-cardimg) .card.hasimg>.lvl,
+body:not(.no-cardimg) .card.hasimg>.type,
+body:not(.no-cardimg) .card.hasimg>.stats,
+body:not(.no-cardimg) .card.hasimg>.art>.ph{display:none}
+body:not(.no-cardimg) .card.hasimg>.art{position:absolute;inset:0;flex:none;z-index:1;
+  background:transparent;border-radius:inherit}
+body:not(.no-cardimg) .card.hasimg>.art>.pic{object-fit:cover}
+body:not(.no-cardimg) .card.hasimg{border-color:rgba(227,189,114,.75)}
+
+
+/* ---------- المجموعات (Sets) ---------- */
+.setchips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-family:var(--fh);font-size:12px;color:var(--txt);background:linear-gradient(180deg,var(--panel2),var(--panel));
+  border:1px solid var(--line);border-radius:999px;padding:5px 12px;cursor:pointer}
+.chip:hover{border-color:rgba(227,189,114,.55)}
+.chip.sel{border-color:var(--gold);color:#20180a;background:linear-gradient(180deg,#f6dfae,#e3bd72)}
+.chip b{opacity:.75;font-size:11px;margin-inline-start:4px}
+#sets{background:transparent}
+.sethead{position:relative;z-index:1;display:flex;align-items:center;gap:12px;padding:10px 14px 4px;flex-wrap:wrap}
+.sethead .settitles{flex:1;min-width:170px}
+.setname{font-size:clamp(16px,2.3vw,22px);font-weight:800;color:var(--gold2);letter-spacing:.3px}
+.setmeta{font-size:11.5px;color:var(--dim);margin-top:2px;line-height:1.5}
+.setdeck{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dim)}
+.setdeck b{color:var(--gold2);font-size:14px}
+.settabs{position:relative;z-index:1;display:flex;gap:6px;padding:2px 14px 8px;flex-wrap:wrap}
+.setpool{position:relative;z-index:1;flex:1;min-height:0;overflow-y:auto;display:grid;align-content:center;
+  grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:7px;padding:2px 14px 12px;align-content:center}
+.pcell{position:relative;aspect-ratio:620/903;--cw:76px;cursor:pointer}
+.pcell .card{transition:transform .15s,box-shadow .15s}
+.pcell:hover .card{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.6)}
+.pcell.indeck .card{box-shadow:0 0 0 2px var(--gold),0 4px 12px rgba(0,0,0,.55)}
+.pcell .qty{position:absolute;top:-5px;left:-5px;z-index:5;min-width:18px;height:18px;border-radius:9px;
+  background:linear-gradient(180deg,#f6dfae,#e3bd72);color:#20180a;font-size:11px;font-weight:800;
+  display:grid;place-items:center;padding:0 4px;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.sethint{position:relative;z-index:1;font-size:11px;color:var(--dim);padding:0 14px 10px}
 </style>
 </head>
 <body>
@@ -564,6 +651,10 @@ body{touch-action:manipulation}
         <div class="opts" id="deck-opts"></div>
       </div>
       <div class="menu-sec">
+        <h3>المجموعات (Sets)</h3>
+        <div class="setchips" id="set-chips"></div>
+      </div>
+      <div class="menu-sec">
         <h3>وضع اللعب</h3>
         <div class="opts" id="mode-opts"></div>
       </div>
@@ -576,6 +667,25 @@ body{touch-action:manipulation}
         <button class="btn ghost" id="help-btn">كيف تلعب؟</button>
       </div>
     </div>
+  </section>
+
+  <!-- ============ المجموعات ============ -->
+  <section id="sets" class="screen">
+    <div class="bgfx"></div>
+    <header class="sethead">
+      <button class="iconbtn" id="set-back" title="رجوع">&#8594;</button>
+      <div class="settitles">
+        <div class="setname" id="set-name">Vol.1</div>
+        <div class="setmeta" id="set-meta"></div>
+      </div>
+      <div class="setdeck">
+        <span>مجموعتك: <b id="set-count">0</b> كارت</span>
+        <button class="btn small" id="set-start">ابدأ المبارزة</button>
+      </div>
+    </header>
+    <div class="settabs" id="set-tabs"></div>
+    <div class="setpool" id="set-pool"></div>
+    <div class="sethint" id="set-hint">اضغط على أي كارت لإضافته إلى مجموعتك (٣ نسخ كحد أقصى) · ضغطة مزدوجة أو زر يمين لإزالة نسخة.</div>
   </section>
 
   <!-- ============ المبارزة ============ -->
@@ -630,6 +740,7 @@ body{touch-action:manipulation}
 
       <div class="arena">
         <div class="foehand" id="foehand"></div>
+        <div class="statusbanner" id="statusbanner"></div>
         <div class="board">
           <div class="half opp"></div>
           <div class="mid"><div class="lastlog" id="lastlog"></div><span class="phase-tag"></span></div>
@@ -638,6 +749,7 @@ body{touch-action:manipulation}
         <div id="miniDock"></div>
         <div id="playpop"></div>
         <div class="actions" id="actions"></div>
+        <button class="onbtn" id="onbtn" title="السجل">ON</button>
       </div>
     </div>
 
@@ -698,15 +810,27 @@ body{touch-action:manipulation}
 /* ================= بيانات الكروت: مبارزة يوجي ضد كايبا (قواعد الأنمي) ================= */
 const ATTR = {dark:"ظلام", light:"نور", earth:"أرض", water:"ماء", fire:"نار", wind:"ريح"};
 const FAM_EN = {spellcaster:"Spellcaster", dragon:"Dragon", fiend:"Fiend", warrior:"Warrior",
-  beast:"Beast", rock:"Rock", fairy:"Fairy", aqua:"Aqua", machine:"Machine", plant:"Plant", avian:"Winged Beast"};
+  beast:"Beast", rock:"Rock", fairy:"Fairy", aqua:"Aqua", machine:"Machine", plant:"Plant", avian:"Winged Beast",
+  beastwarrior:"Beast-Warrior", dinosaur:"Dinosaur", insect:"Insect", thunder:"Thunder", zombie:"Zombie"};
 const ATTR_EN = {dark:"DARK", light:"LIGHT", earth:"EARTH", water:"WATER", fire:"FIRE", wind:"WIND"};
 const FAM_AR = {spellcaster:"ساحر", dragon:"تنين", fiend:"شيطان", warrior:"محارب", beast:"وحش",
-  rock:"صخر", fairy:"جنّي", aqua:"مائي", machine:"آلة", plant:"نبات", avian:"طائر"};
+  rock:"صخر", fairy:"جنّي", aqua:"مائي", machine:"آلة", plant:"نبات", avian:"طائر",
+  beastwarrior:"محارب وحوش", dinosaur:"ديناصور", insect:"حشرة", thunder:"صاعق", zombie:"زومبي"};
+
+/* ================= المجموعات (Sets) ================= */
+const SETS = [
+  {id:"base", n:"المجموعة الأساسية", en:"Base Game", date:null,
+   desc:"كروت اللعبة الأصلية: ساحر الظلام والتنين الأبيض وما بُني عليها."},
+  {id:"vol1", n:"Vol.1", en:"Vol.1", date:"1999-02-04",
+   desc:"أول مجموعة في لعبة الورق الرسمية (OCG) — 40 كارتاً: 30 وحشاً عادياً و10 تعاليم وفخ."}
+];
+function setById(id){ return SETS.find(s=>s.id===id) || SETS[0]; }
+function cardsOfSet(id){ return Object.values(ALL).filter(c=>c.set===id).sort((a,b)=>(a.ord||99)-(b.ord||99)); }
 
 /* الوحوش بقيم الأنمي: lvl مستوى، atk/def */
 const MONSTERS = [
   /* ---- وحوش يوجي ---- */
-  {id:"m01", n:"فارس الظلام", ar:"فارس الظلام", fam:"spellcaster", attr:"dark", lvl:7, atk:2500, def:2100,
+  {id:"m01", n:"فارس الظلام", ar:"فارس الظلام", en:"Dark Magician", set:"vol1", ord:2, fam:"spellcaster", attr:"dark", lvl:7, atk:2500, def:2100,
    pal:["#1b1436","#8b5cf6","#d8c7ff"], desc:"فارس الظلام الأعظم. لا يوجد وحش في العالم يضاهيه سحراً."},
   {id:"m02", n:"عملاق القرنين", ar:"عملاق القرنين", fam:"fiend", attr:"dark", lvl:6, atk:2500, def:1200,
    pal:["#241026","#b14bd8","#f0c8ff"], desc:"شيطان الصاعقة. يستدعى بصوت واحد فقط، ومن يستدعيه لا يستدعيه مرتين."},
@@ -714,7 +838,7 @@ const MONSTERS = [
    pal:["#1c2a1a","#6fbf5a","#d8ffc4"], desc:"فارس من عصر آخر، سيفه لم يخن صاحبه يوماً."},
   {id:"m04", n:"كوريبوه", ar:"كوريبوه", fam:"fiend", attr:"dark", lvl:1, atk:300, def:200,
    pal:["#2a1c10","#c98a3a","#ffe1b0"], desc:"صغير وضعيف، لكنه يحمي صاحبه عندما لا يفعل أحد."},
-  {id:"m05", n:"غايا، الفارس العنيف", ar:"غايا، الفارس العنيف", fam:"warrior", attr:"earth", lvl:7, atk:2300, def:2100,
+  {id:"m05", n:"غايا، الفارس العنيف", ar:"غايا، الفارس العنيف", en:"Gaia The Fierce Knight", set:"vol1", ord:3, fam:"warrior", attr:"earth", lvl:7, atk:2300, def:2100,
    pal:["#2a1a24","#c85a8a","#ffd0e4"], desc:"فارس يركض أسرع من الريح، ورمحه لا يخطئ."},
   {id:"m06", n:"قوّة التنّين", ar:"قوّة التنّين", fam:"dragon", attr:"dark", lvl:5, atk:2000, def:1500,
    pal:["#1a1a2e","#6b4bff","#c0b0ff"], desc:"تنين ملعون، أنفاسه تترك أرضاً لا تنبت شيئاً."},
@@ -770,7 +894,7 @@ const SPELLS = [
    desc:"استدعِ وحشاً من مقبرتك في وضع الدفاع."},
   {id:"s03", n:"سيوف الضّوء الكاشف", ar:"سيوف الضّوء الكاشف", sub:"عادية", eff:"swords",
    desc:"خصمك لا يستطيع الهجوم لثلاثة أدوار."},
-  {id:"s04", n:"الثقب الأسود", ar:"الثقب الأسود", sub:"عادية", eff:"wipe",
+  {id:"s04", n:"الثقب الأسود", ar:"الثقب الأسود", en:"Dark Hole", set:"vol1", ord:36, sub:"عادية", eff:"wipe",
    desc:"دمّر كل الوحوش على الملعب، لك وخصمك."},
   {id:"s05", n:"الانصهار", ar:"الانصهار", sub:"عادية", eff:"fusion",
    desc:"دمج: ضحِّ بوحشين لك لاستدعاء كايميرا (2100/1800)."},
@@ -780,13 +904,17 @@ const SPELLS = [
    desc:"إذا كان ساحر الظلام على ملعبك: دمّر وحشاً واحداً عند الخصم."},
   {id:"s08", n:"المُتحكم بالخصم", ar:"المُتحكم بالخصم", sub:"سريعة", eff:"enemyController",
    desc:"حوّل وحش الخصم إلى وضع الدفاع."},
+  {id:"s09", n:"تغيير القلب", ar:"تغيير القلب", sub:"عادية", eff:"changeOfHeart",
+   desc:"خذ السيطرة على وحش واحد مكشوف عند خصمك حتى نهاية الدور."},
   {id:"s10", n:"ديان كيتو سيدة العلاج", ar:"ديان كيتو سيدة العلاج", sub:"عادية", eff:"heal", val:1000,
    desc:"استعد 1000 نقطة حياة."},
+  {id:"s11", n:"الصدقة الجميلة", ar:"الصدقة الجميلة", sub:"عادية", eff:"gracefulCharity", val:3,
+   desc:"اسحب 3 كروت، ثم تخلص من كارتين من يدك."},
 ];
 
 /* الفخاخ */
 const TRAPS = [
-  {id:"t01", n:"الوجرة", ar:"الوجرة", trg:"oppSummon", eff:"destroySummoned", val:1000,
+  {id:"t01", n:"الوجرة", ar:"الوجرة", en:"Trap Hole", set:"vol1", ord:40, trg:"oppSummon", eff:"destroySummoned", val:1000,
    desc:"عندما يستدعي الخصم وحشاً هجومه 1000 أو أكثر: دمّره."},
   {id:"t02", n:"المرآة العاكسة", ar:"المرآة العاكسة", trg:"attack", eff:"mirrorForce",
    desc:"عندما يهاجم الخصم: ألغِ الهجوم ودمّر كل وحوشه في وضع الهجوم."},
@@ -802,7 +930,7 @@ const TRAPS = [
 const DECKS = [
   {id:"yugi", name:"مجموعة يوجي", desc:"ساحر الظلام والجمجمة المستدعاة: قوة وتضحيات.",
    list:["m01","m01","m02","m02","m03","m03","m10","m04","m04","m05","m06","m07","m14","m08","m08","m09","m09","m12","m13","m11",
-         "s01","s07","s02","s03","s04","s05","s06",
+         "s01","s07","s02","s03","s04","s05","s06","s09","s11",
          "t01","t02","t03"]},
   {id:"kaiba", name:"مجموعة كايبا", desc:"التنين الأبيض أزرق العيون: هجوم خام بلا رحمة.",
    list:["m15","m15","m15","m16","m16","m16","m17","m17","m24","m18","m18","m19","m19","m20","m20","m21","m21","m22","m22","m23",
@@ -810,10 +938,94 @@ const DECKS = [
          "t05","t04","t03"]},
 ];
 
+
+
+/* ================= مجموعة Vol.1 (4 فبراير 1999 · 40 كارت) ================= */
+const V1_MON = [
+  {id:"v101", n:"العملاق ذو العين الواحدة", ar:"العملاق ذو العين الواحدة", en:"Hitotsu-Me Giant", set:"vol1", ord:1, fam:"beastwarrior", attr:"earth", lvl:4, atk:1200, def:1000,
+   pal:["#1a1726","#8f7bd0","#e0d8ff"], desc:"عملاق بعين واحدة وذراعين غليظتين، ضرباته لا تُحتمل."},
+  {id:"v102", n:"مقبرة الماموث", ar:"مقبرة الماموث", en:"Mammoth Graveyard", set:"vol1", ord:4, fam:"dinosaur", attr:"earth", lvl:3, atk:1200, def:800,
+   pal:["#1a1726","#8f7bd0","#e0d8ff"], desc:"ماموث يحرس قبور قطيعه، لا يرحم سارقي القبور."},
+  {id:"v103", n:"الناب الفضي", ar:"الناب الفضي", en:"Silver Fang", set:"vol1", ord:5, fam:"beast", attr:"earth", lvl:3, atk:1200, def:800,
+   pal:["#1a1726","#8f7bd0","#e0d8ff"], desc:"ذئب ثلجي جميل المنظر، لكنه شرس في القتال."},
+  {id:"v104", n:"ستارة أهل الظلام", ar:"ستارة أهل الظلام", en:"Curtain of the Dark Ones", set:"vol1", ord:6, fam:"spellcaster", attr:"dark", lvl:2, atk:600, def:500,
+   pal:["#1a1726","#8f7bd0","#e0d8ff"], desc:"ستارة صنعها ساحر، يُقال إنها ترفع قوة الظلام."},
+  {id:"v105", n:"توموزوروس", ar:"توموزوروس", en:"Tomozaurus", set:"vol1", ord:7, fam:"dinosaur", attr:"earth", lvl:2, atk:500, def:400,
+   pal:["#1a1726","#8f7bd0","#e0d8ff"], desc:"صغير لكنه شرس، يهاجم حتى أبناء جنسه."},
+  {id:"v106", n:"الرمادي القاتم", ar:"الرمادي القاتم", en:"Dark Gray", set:"vol1", ord:8, fam:"beast", attr:"earth", lvl:3, atk:800, def:900,
+   pal:["#1a1726","#8f7bd0","#e0d8ff"], desc:"وحش رمادي بالكامل، قلّما رأته عين بشر."},
+  {id:"v107", n:"نيموريكو", ar:"نيموريكو", en:"Nemuriko", set:"vol1", ord:9, fam:"spellcaster", attr:"dark", lvl:3, atk:800, def:700,
+   pal:["#1a1726","#8f7bd0","#e0d8ff"], desc:"كائن كالطفل يتحكم بشيطان النوم، يجرّ أعداءه إلى سبات أبدي."},
+  {id:"v108", n:"يد الشيطان", ar:"يد الشيطان", en:"Fiend's Hand", set:"vol1", ord:10, fam:"zombie", attr:"dark", lvl:2, atk:600, def:600,
+   pal:["#1a1726","#8f7bd0","#e0d8ff"], desc:"أيادٍ تخرج من مستنقع الفوضى لتسحب الغافلين."},
+  {id:"v109", n:"حاصد النار", ar:"حاصد النار", en:"Fire Reaper", set:"vol1", ord:11, fam:"zombie", attr:"dark", lvl:2, atk:700, def:500,
+   pal:["#1a1726","#8f7bd0","#e0d8ff"], desc:"حاصد بسهم ملتهب يحرق عدوه حتى يصير رماداً."},
+  {id:"v110", n:"العشب الناري", ar:"العشب الناري", en:"Firegrass", set:"vol1", ord:12, fam:"plant", attr:"earth", lvl:2, atk:700, def:600,
+   pal:["#1a1726","#8f7bd0","#e0d8ff"], desc:"نبات ينفث النار، ينمو قرب البراكين."},
+  {id:"v111", n:"إيرمور", ar:"إيرمور", en:"Eyearmor", set:"vol1", ord:13, fam:"warrior", attr:"earth", lvl:2, atk:600, def:500,
+   pal:["#1a1726","#8f7bd0","#e0d8ff"], desc:"محارب يتحول إلى مخلوقات مختلفة ليربك أعداءه."},
+  {id:"v112", n:"لالا لي-أون", ar:"لالا لي-أون", en:"LaLa Li-oon", set:"vol1", ord:14, fam:"thunder", attr:"wind", lvl:2, atk:600, def:600,
+   pal:["#1a1726","#8f7bd0","#e0d8ff"], desc:"سحابة كهربائية، مطرها الحمضي يجعلها خطيرة جداً."},
+  {id:"v113", n:"التنين الصغير", ar:"التنين الصغير", en:"Petit Dragon", set:"vol1", ord:15, fam:"dragon", attr:"wind", lvl:2, atk:600, def:700,
+   pal:["#1a1726","#8f7bd0","#e0d8ff"], desc:"تنين صغير الحجم، معروف بهجماته الشرسة."},
+  {id:"v114", n:"قندس الشيطان", ar:"قندس الشيطان", en:"Archfiend Marmot of Nefariousness", set:"vol1", ord:16, fam:"beast", attr:"earth", lvl:2, atk:400, def:600,
+   pal:["#1a1726","#8f7bd0","#e0d8ff"], desc:"قندس جوي بقرن شيطاني وأجنحة، يهاجم برمي البلوط."},
+  {id:"v115", n:"الملاك الصغير", ar:"الملاك الصغير", en:"Petit Angel", set:"vol1", ord:17, fam:"fairy", attr:"light", lvl:3, atk:600, def:900,
+   pal:["#1a1726","#8f7bd0","#e0d8ff"], desc:"جنّية صغيرة سريعة الحركة، يصعب إصابتها."},
+  {id:"v116", n:"القاتل المجنّح", ar:"القاتل المجنّح", en:"Winged Cleaver", set:"vol1", ord:18, fam:"insect", attr:"earth", lvl:2, atk:700, def:700,
+   pal:["#1a1726","#8f7bd0","#e0d8ff"], desc:"قليلون يتحملون ذراعي هذا المخلوق الشبيهتين بالمنجل."},
+  {id:"v117", n:"طفل الرعد", ar:"طفل الرعد", en:"Thunder Kid", set:"vol1", ord:19, fam:"thunder", attr:"wind", lvl:2, atk:700, def:600,
+   pal:["#1a1726","#8f7bd0","#e0d8ff"], desc:"يخزّن الكهرباء في جسده ويفرج عنها بقوة مدمّرة."},
+  {id:"v118", n:"ميو-توكو", ar:"ميو-توكو", en:"Meotoko", set:"vol1", ord:20, fam:"beast", attr:"earth", lvl:2, atk:700, def:600,
+   pal:["#1a1726","#8f7bd0","#e0d8ff"], desc:"وحش بعين واحدة كبيرة يطلق شعاعاً كاوياً على خصمه."},
+  {id:"v119", n:"ظلّ اللهب الأزرق", ar:"ظلّ اللهب الأزرق", en:"Kagemusha of the Blue Flame", set:"vol1", ord:21, fam:"warrior", attr:"earth", lvl:2, atk:800, def:400,
+   pal:["#1a1726","#8f7bd0","#e0d8ff"], desc:"بديل حاكم اللهب الأزرق، سيّاف بارع بسيف رفيع."},
+  {id:"v120", n:"هيتودنشاك", ar:"هيتودنشاك", en:"Hitodenchak", set:"vol1", ord:22, fam:"aqua", attr:"water", lvl:2, atk:600, def:700,
+   pal:["#1a1726","#8f7bd0","#e0d8ff"], desc:"نجم بحر مسعور يبصق حامضاً يذيب كل شيء تقريباً."},
+  {id:"v121", n:"ساعة الحياة", ar:"ساعة الحياة", en:"Hourglass of Life", set:"vol1", ord:23, fam:"fairy", attr:"light", lvl:2, atk:700, def:600,
+   pal:["#1a1726","#8f7bd0","#e0d8ff"], desc:"مخلوق يمنح القوة بدل أن يقصّر العمر."},
+  {id:"v122", n:"هانيوا", ar:"هانيوا", en:"Haniwa", set:"vol1", ord:24, fam:"rock", attr:"earth", lvl:2, atk:500, def:500,
+   pal:["#1a1726","#8f7bd0","#e0d8ff"], desc:"تمثال من الطين يحرس مقبرة حاكم قديم."},
+  {id:"v123", n:"الدراديك", ar:"الدراديك", en:"The Drdek", set:"vol1", ord:25, fam:"fiend", attr:"dark", lvl:3, atk:700, def:800,
+   pal:["#1a1726","#8f7bd0","#e0d8ff"], desc:"عين تسير على قدمين، مخالبها القاتلة لا تخطئ هدفها."},
+  {id:"v124", n:"شمعة المصير", ar:"شمعة المصير", en:"Candle of Fate", set:"vol1", ord:26, fam:"fiend", attr:"dark", lvl:2, atk:600, def:600,
+   pal:["#1a1726","#8f7bd0","#e0d8ff"], desc:"يقرر مصير خصمه حين تنطفئ الشمعة على إصبعه."},
+  {id:"v125", n:"مرآة الشيطان", ar:"مرآة الشيطان", en:"Archfiend Mirror", set:"vol1", ord:27, fam:"fiend", attr:"dark", lvl:2, atk:700, def:600,
+   pal:["#1a1726","#8f7bd0","#e0d8ff"], desc:"مرآة خبيثة تنوّم أعداءها وتُحوّل هجماتهم عن هدفها."},
+  {id:"v126", n:"ملك البحر الغاضب", ar:"ملك البحر الغاضب", en:"The Furious Sea King", set:"vol1", ord:28, fam:"aqua", attr:"water", lvl:3, atk:800, def:700,
+   pal:["#1a1726","#8f7bd0","#e0d8ff"], desc:"ملك البحار السبعة، يستدعي أمواجاً عاتية تغرق العدو."},
+  {id:"v127", n:"كاهن الأسرار", ar:"كاهن الأسرار", en:"Sectarian of Secrets", set:"vol1", ord:29, fam:"spellcaster", attr:"dark", lvl:2, atk:700, def:500,
+   pal:["#1a1726","#8f7bd0","#e0d8ff"], desc:"ساحر يعبد الظلام، تخدمه يد خفية تجرّ أعداءه إلى الفناء."},
+  {id:"v128", n:"كوراما", ar:"كوراما", en:"Kurama", set:"vol1", ord:30, fam:"avian", attr:"wind", lvl:3, atk:800, def:800,
+   pal:["#1a1726","#8f7bd0","#e0d8ff"], desc:"طائر شرس يهجم من السماء بذيل كالسوط."},
+];
+const V1_SPELL = [
+  {id:"v129", n:"السيف الأسطوري", ar:"السيف الأسطوري", en:"Legendary Sword", set:"vol1", ord:31, sub:"تجهيز", eff:"equipAD", val:300, fam:"warrior",
+   desc:"جهّز وحشاً من نوع المحارب فقط. يزيد هجومه ودفاعه 300."},
+  {id:"v130", n:"أنياب الوحوش", ar:"أنياب الوحوش", en:"Beast Fangs", set:"vol1", ord:32, sub:"تجهيز", eff:"equipAD", val:300, fam:"beast",
+   desc:"وحش من نوع الوحوش مجهّز بهذه البطاقة يزيد هجومه ودفاعه 300."},
+  {id:"v131", n:"الكريستال البنفسجي", ar:"الكريستال البنفسجي", en:"Violet Crystal", set:"vol1", ord:33, sub:"تجهيز", eff:"equipAD", val:300, fam:"zombie",
+   desc:"جهّز وحشاً من نوع الزومبي فقط. يزيد هجومه ودفاعه 300."},
+  {id:"v132", n:"كتاب الفنون السرّية", ar:"كتاب الفنون السرّية", en:"Book of Secret Arts", set:"vol1", ord:34, sub:"تجهيز", eff:"equipAD", val:300, fam:"spellcaster",
+   desc:"وحش من نوع الساحر مجهّز بهذه البطاقة يزيد هجومه ودفاعه 300."},
+  {id:"v133", n:"قوة إله البحر", ar:"قوة إله البحر", en:"Power of Kaishin", set:"vol1", ord:35, sub:"تجهيز", eff:"equipAD", val:300, fam:"aqua",
+   desc:"جهّز وحشاً من نوع المائي فقط. يزيد هجومه ودفاعه 300."},
+  {id:"v134", n:"الدواء الأحمر", ar:"الدواء الأحمر", en:"Red Medicine", set:"vol1", ord:37, sub:"عادية", eff:"heal", val:500,
+   desc:"استعد 500 نقطة حياة."},
+  {id:"v135", n:"الشرر", ar:"الشرر", en:"Sparks", set:"vol1", ord:38, sub:"عادية", eff:"burn", val:200,
+   desc:"ألحق 200 نقطة ضرر بنقاط حياة خصمك."},
+  {id:"v136", n:"شقّ الأرض", ar:"شقّ الأرض", en:"Fissure", set:"vol1", ord:39, sub:"عادية", eff:"fissure", val:300,
+   desc:"دمّر وحشاً مكشوفاً واحداً عند خصمك، وهو الأقل هجوماً."},
+];
+MONSTERS.push(...V1_MON); SPELLS.push(...V1_SPELL);
+
 const ALL = {};
 MONSTERS.forEach(c=>{ALL[c.id]=Object.assign({type:"monster"},c)});
 SPELLS.forEach(c=>{ALL[c.id]=Object.assign({type:"spell"},c)});
 TRAPS.forEach(c=>{ALL[c.id]=Object.assign({type:"trap"},c)});
+Object.values(ALL).forEach(c=>{ if(!c.set) c.set="base"; });
+DECKS.push({id:"vol1", name:"مجموعة Vol.1", desc:"أول مجموعة رسمية (1999): 40 كارتاً كما نزلت.",
+  list:cardsOfSet("vol1").map(c=>c.id)});
 
 /* عدد التضحيات المطلوبة للمستوى (قواعد الأنمي) */
 function tributesNeeded(lvl){ if(lvl<=4) return 0; if(lvl<=6) return 1; return 2; }
@@ -1192,6 +1404,7 @@ function equipBonus(pl, m){
     if(s && !s.faceDown && s.equipTarget===m.card.uid){
       if(s.card.eff==="equipAtk") a+=s.card.val;
       if(s.card.eff==="equipDef") d+=s.card.val;
+      if(s.card.eff==="equipAD"){ a+=s.card.val; d+=s.card.val; }
     }
   });
   return {a,d};
@@ -1332,14 +1545,40 @@ async function afterSummon(pl, zi){
 
 /* ---------- الإرسال للمقبرة ---------- */
 async function sendToGY(pl, zi, card, reason){
+  const s = st();
+  const mz = pl.monsters[zi];
+  // الوحش المسيطَر عليه يرجع لصاحبه الأصلي حتى في المقبرة
+  const ownerPl = (mz && mz.ctrlFrom!==undefined && mz.ctrlFrom!==null && s.players[mz.ctrlFrom]) ? s.players[mz.ctrlFrom] : pl;
   // امسح التجهيزات المرتبطة
   pl.spells.forEach((sp,si)=>{
     if(sp && sp.equipTarget===card.uid){ pl.gy.push(sp.card); pl.spells[si]=null; }
   });
   pl.monsters[zi] = null;
-  pl.gy.push(card);
-  log(`${card.n} ← مقبرة ${pl.name} (${reason})`, "bad");
+  ownerPl.gy.push(card);
+  log(`${card.n} ← مقبرة ${ownerPl.name} (${reason})`, "bad");
   H.render();
+}
+
+/* إرجاع الوحوش المسيطَر عليها لملعب أصحابها في نهاية الدور */
+function returnControlled(){
+  const s = st();
+  s.players.forEach(pl=>{
+    pl.monsters.forEach((m,zi)=>{
+      if(!m || m.ctrlFrom===undefined || m.ctrlFrom===null) return;
+      const owner = s.players[m.ctrlFrom];
+      pl.monsters[zi] = null;
+      delete m.ctrlFrom; delete m.ctrlUntilTurn;
+      if(!owner) return;
+      const fz = freeZone(owner);
+      if(fz>=0){
+        owner.monsters[fz] = m;
+        log(`${m.card.n} رجع لملعب ${owner.name}`, null);
+      } else {
+        owner.gy.push(m.card);
+        log(`${m.card.n} ← مقبرة ${owner.name} (لا مساحة للإرجاع)`, "bad");
+      }
+    });
+  });
 }
 
 /* ---------- التعاليم ---------- */
@@ -1349,6 +1588,12 @@ function canActivateFromHand(pl, card){
   if(card.type==="spell"){
     if(card.eff==="fieldAtk") return true;
     if(card.eff==="equipAtk"||card.eff==="equipDef") return pl.monsters.some(Boolean);
+    if(card.eff==="equipAD") return pl.monsters.some(m=>m && !m.faceDown && m.card.fam===card.fam);
+    if(card.eff==="burn") return true;
+    if(card.eff==="fissure"){
+      const foe = st().players[1-st().players.indexOf(pl)];
+      return foe.monsters.some(m=>m && !m.faceDown);
+    }
     if(card.eff==="destroyLow") return anyFaceUpMonster(1600);
     if(card.eff==="destroyDef") return anyDefMonster();
     if(card.eff==="revive") return pl.gy.some(c=>c.type==="monster");
@@ -1358,6 +1603,11 @@ function canActivateFromHand(pl, card){
     if(card.eff==="darkMagicAttack") return hasDarkMagician(pl) && (P(0).spells.some(Boolean)||P(1).spells.some(Boolean)||!!P(0).field||!!P(1).field);
     if(card.eff==="thousandKnives") return hasDarkMagician(pl) && st().players[1-st().players.indexOf(pl)].monsters.some(m=>m && !m.faceDown);
     if(card.eff==="enemyController") return st().players[1-st().players.indexOf(pl)].monsters.some(m=>m && !m.faceDown);
+    if(card.eff==="changeOfHeart"){
+      const foe = st().players[1-st().players.indexOf(pl)];
+      return freeZone(pl)>=0 && foe.monsters.some(m=>m && !m.faceDown);
+    }
+    if(card.eff==="gracefulCharity") return true;
     return true;
   }
   return false;
@@ -1396,8 +1646,8 @@ async function activateSpell(pl, handIdx, zoneIdx){
     pl.field = { card, faceDown:false };
     H.render(); return true;
   }
-  if(card.eff==="equipAtk"||card.eff==="equipDef"){
-    const t = await pickMonster(pl, "اختر وحشاً لتجهيزه", {own:true, faceUp:true});
+  if(card.eff==="equipAtk"||card.eff==="equipDef"||card.eff==="equipAD"){
+    const t = await pickMonster(pl, "اختر وحشاً لتجهيزه", {own:true, faceUp:true, fam:card.fam});
     if(!t){ pl.hand.unshift(card); return false; }
     const zi = freeSpell(pl);
     if(zi<0){ pl.hand.unshift(card); H.hint("لا توجد مساحة تعاليم/فخاخ."); return false; }
@@ -1426,6 +1676,27 @@ async function resolveSpell(card, pl){
     case "destroyDef": {
       const t = await pickAnyDef("اختر وحشاً في وضع الدفاع لتدميره");
       if(t) await destroyMonster(t.pl, t.zi, "تعليم");
+      break;
+    }
+    case "burn": {
+      const foe = s.players[1-s.players.indexOf(pl)];
+      foe.lp = Math.max(0, foe.lp - card.val);
+      log(`${foe.name} فقد ${card.val} نقطة حياة (${card.n})`, "bad");
+      H.floatLP(foe, "-"+card.val, "#e0574f");
+      H.render();
+      await H.sleep(160);
+      if(foe.lp<=0) await endGame(s.players.indexOf(foe)===0?1:0, "نفاد نقاط الحياة");
+      break;
+    }
+    case "fissure": {
+      const foe = s.players[1-s.players.indexOf(pl)];
+      let best = null;
+      foe.monsters.forEach((m,zi)=>{
+        if(!m || m.faceDown) return;
+        if(!best || atkOf(foe,m) < atkOf(foe,best.m)) best = {m, zi};
+      });
+      if(best) await destroyMonster(foe, best.zi, "شقّ الأرض");
+      else H.hint("لا يوجد وحش مكشوف عند الخصم.");
       break;
     }
     case "pump": {
@@ -1522,6 +1793,46 @@ async function resolveSpell(card, pl){
       if(pick===null) break;
       const m = foe4.monsters[pick];
       if(m){ m.pos = "def"; log(`${m.card.n} ← وضع الدفاع`, null); }
+      break;
+    }
+    case "changeOfHeart": {
+      const foe5 = s.players[1-s.players.indexOf(pl)];
+      const myZone = freeZone(pl);
+      const cands5 = foe5.monsters.map((m,i)=>({m,i})).filter(x=>x.m && !x.m.faceDown)
+        .sort((a,b)=>atkOf(foe5,b.m)-atkOf(foe5,a.m));
+      if(!cands5.length){ H.hint("لا يوجد وحش مكشوف عند الخصم."); break; }
+      if(myZone<0){ H.hint("لا توجد مساحة فاضية عندك للسيطرة."); break; }
+      const pick5 = await chooseFor(pl, "تغيير القلب", "اختر وحش الخصم الذي ستسيطر عليه",
+        cands5.map(x=>({label:x.m.card.n, sub:`${atkOf(foe5,x.m)}/${defOf(foe5,x.m)}`, value:x.i})), 0);
+      if(pick5===null) break;
+      const m5 = foe5.monsters[pick5];
+      if(!m5) break;
+      foe5.monsters[pick5] = null;
+      m5.ctrlFrom = s.players.indexOf(foe5);
+      m5.ctrlUntilTurn = s.turn;
+      pl.monsters[myZone] = m5;
+      log(`${pl.name} سيطر على ${m5.card.n} حتى نهاية الدور`, "hl");
+      H.sfx("summon");
+      break;
+    }
+    case "gracefulCharity": {
+      await drawCard(pl, card.val||3);
+      let need = 2;
+      while(need>0 && pl.hand.length>0){
+        if(pl.isAI){
+          let worst = 0, sc = 1e9;
+          pl.hand.forEach((c,i)=>{ const v = aiCardValue(c); if(v<sc){ sc=v; worst=i; } });
+          const c = pl.hand.splice(worst,1)[0]; pl.gy.push(c);
+          log(`${pl.name} تخلص من ${c.n} (الصدقة الجميلة)`, null);
+        } else {
+          const v = await H.askChoice("الصدقة الجميلة", `تخلص من ${need} كروت من يدك`,
+            pl.hand.map((c,i)=>({label:c.n, sub:`${c.type==="monster"?`${c.atk}/${c.def}`:c.sub}`, value:i})));
+          const idx = (v===null||v===undefined) ? 0 : v;
+          const c = pl.hand.splice(idx,1)[0];
+          if(c){ pl.gy.push(c); log(`تخلصت من ${c.n} (الصدقة الجميلة)`, null); }
+        }
+        need--; H.render();
+      }
       break;
     }
   }
@@ -1817,6 +2128,7 @@ async function pickMonster(pl, msg, opt){
   pl.monsters.forEach((m,zi)=>{
     if(!m) return;
     if(opt.faceUp && m.faceDown) return;
+    if(opt.fam && m.card.fam!==opt.fam) return;
     cands.push({pl, zi, plIdx:s.players.indexOf(pl)});
   });
   if(!cands.length) return null;
@@ -1916,6 +2228,7 @@ async function endTurn(){
   log("مرحلة النهاية.", null);
   await H.sleep(220);
   await endPhaseDiscard();
+  returnControlled();
   // نظّف التأثيرات المؤقتة
   s.players.forEach(pl=> pl.monsters.forEach(m=>{ if(m){ m.tempAtk=0; m.tempDef=0; } }));
   s.active = 1-s.active;
@@ -2137,6 +2450,11 @@ function aiSpellScore(c, me, foe){
   const myMon = me.monsters.filter(Boolean);
   const foeMon = foe.monsters.filter(Boolean);
   switch(c.eff){
+    case "changeOfHeart": {
+      const t = foeMon.filter(m=>!m.faceDown).sort((a,b)=>atkOf(foe,b)-atkOf(foe,a))[0];
+      return (t && freeZone(me)>=0) ? 50 + Math.min(45, atkOf(foe,t)/60) : -5;
+    }
+    case "gracefulCharity": return me.hand.length<=3 ? 65 : 40;
     case "draw": return me.hand.length<=4 ? 70 : 45;
     case "drawHeal": return me.hand.length<=5 ? 50 : 25;
     case "heal": return me.lp<4000 ? 80 : 0;
@@ -2150,6 +2468,15 @@ function aiSpellScore(c, me, foe){
     }
     case "pump": return myMon.length ? (foeMon.length? 40: 30) : -5;
     case "equipAtk": return myMon.length ? 42 : -5;
+    case "equipAD": {
+      const t = myMon.filter(m=>!m.faceDown && m.card.fam===c.fam)[0];
+      return t ? 44 : -5;
+    }
+    case "burn": return 55;
+    case "fissure": {
+      const t = foeMon.filter(m=>!m.faceDown).sort((a,b)=>atkOf(foe,a)-atkOf(foe,b))[0];
+      return t ? 62 : -5;
+    }
     case "equipDef": return myMon.length && me.lp<6000 ? 30 : 10;
     case "fieldAtk": return hasFieldSpell(me) ? 0 : (myMon.length? 48: 20);
     case "wipe": {
@@ -2272,8 +2599,15 @@ function cardHTML(card, o){
   const buff = (o.buff? `<div class="buff">${o.buff}</div>`:"");
   return `<div class="${cls}">
     <div class="name">${esc(card.n)}</div>${lvl}
-    <div class="art"><img class="pic" alt="" src="cards/${card.id}.png" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='${card.id}.png';}else{this.remove();}"><span class="ph">${esc(card.n)}</span></div>
+    <div class="art"><img class="pic" alt="" src="cards/${card.id}.png" onload="this.closest('.card').classList.add('hasimg')" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='${card.id}.png';}else{this.remove();}"><span class="ph">${esc(card.n)}</span></div>
     ${typeLine}${stats}${buff}</div>`;
+}
+
+/* الصور المحفوظة في الكاش بتتحمّل فوراً من غير حدث load → نتأكد إن كلاس الصورة الكاملة اتحط */
+function markImgs(root){
+  (root||document).querySelectorAll(".card .pic").forEach(im=>{
+    if(im.complete && im.naturalWidth>0) im.closest(".card").classList.add("hasimg");
+  });
 }
 
 /* ---------- الضغط المطول يفتح التفاصيل ---------- */
@@ -2541,18 +2875,23 @@ function fit(){
   const arena = $(".arena");
   if(!arena) return;
   const bd = $(".board");
+  const wideQ = window.matchMedia("(min-width:901px)").matches;
   const root = document.documentElement;
   const acs = getComputedStyle(arena);
   const bcs = bd ? getComputedStyle(bd) : null;
   const padW = parseFloat(acs.paddingLeft)+parseFloat(acs.paddingRight) + (bcs?parseFloat(bcs.paddingLeft)+parseFloat(bcs.paddingRight):0);
   const padH = parseFloat(acs.paddingTop)+parseFloat(acs.paddingBottom) + (bcs?parseFloat(bcs.paddingTop)+parseFloat(bcs.paddingBottom):0);
-  const W = arena.clientWidth - padW - 6;
-  const H = arena.clientHeight - padH - 6;
+  const bPadW = bcs?parseFloat(bcs.paddingLeft)+parseFloat(bcs.paddingRight):0;
+  const bPadH = bcs?parseFloat(bcs.paddingTop)+parseFloat(bcs.paddingBottom):0;
+  const capW = wideQ ? window.innerWidth*0.545 : 1e6;
+  const capH = wideQ ? window.innerHeight*0.69 : 1e6;
+  const W = Math.min(arena.clientWidth - padW - 6, capW - bPadW);
+  const H = Math.min(arena.clientHeight - padH - 6, capH - bPadH);
   const gap = W<480 ? 4 : (W<760? 5 : 7);
   root.style.setProperty("--gap", gap+"px");
   const hz = $(".handzone");
   const handW = (hz ? hz.clientWidth : W) - 10;
-  const hcw = Math.min(handW/4.35, 126);
+  const hcw = wideQ ? Math.min(handW/4.35, window.innerWidth*0.070, 118) : Math.min(handW/4.35, 126);
   root.style.setProperty("--hcw", hcw+"px");
   const midH = 24;
   const wide = window.matchMedia("(min-width:901px)").matches;
@@ -2651,6 +2990,12 @@ function renderHUD(){
   const ph = PHASE_AR[s.phase]||"";
   const tag = $(".phase-tag");
   if(tag) tag.textContent = `دور ${s.turn} · ${s.players[s.active].name} · ${ph}`;
+  const bn = $("#statusbanner");
+  if(bn){
+    const aiTurn = !s.over && !!s.players[s.active].isAI;
+    bn.textContent = aiTurn ? "الخصم بيلعب..." : "";
+    bn.classList.toggle("on", aiTurn);
+  }
   const strip = $("#phases");
   if(strip){
     const cur = PHASES.indexOf(s.phase);
@@ -2888,6 +3233,7 @@ function render(){
   fit();
   renderSide(0); renderSide(1);
   renderHUD(); renderHand(); renderActions(); renderLog(); renderPanes();
+  markImgs();
   // علامات الأهداف
   if(UI.targetReq){
     UI.targetReq.cands.forEach(c=>{
@@ -3173,10 +3519,93 @@ function showZoom(card){
 }
 
 /* ---------- اللعب ---------- */
+/* ---------- المجموعات (Sets) وبناء المجموعة ---------- */
+const MONTHS_AR = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+function arDate(iso){ if(!iso) return ""; const p=iso.split("-").map(Number); return `${p[2]} ${MONTHS_AR[p[1]-1]} ${p[0]}`; }
+function deckQty(id){ return UI.deck.filter(x=>x===id).length; }
+function deckTotal(){ return UI.deck.length; }
+function setSetHint(t){ const h=$("#set-hint"); if(h) h.textContent=t; }
+
+function openSets(setId){
+  UI.setView = setId || UI.setView || "vol1";
+  if(!UI.deck || !UI.deck.length) UI.deck = cardsOfSet(UI.setView).map(c=>c.id);
+  $("#menu").classList.remove("on");
+  $("#duel").classList.remove("on");
+  $("#result").classList.remove("on");
+  $("#sets").classList.add("on");
+  renderSets();
+}
+
+function renderSets(){
+  const s = setById(UI.setView);
+  const cards = cardsOfSet(s.id);
+  $("#set-name").textContent = (s.en && s.en!==s.n) ? `${s.n} · ${s.en}` : s.n;
+  $("#set-meta").textContent = `${cards.length} كارت` + (s.date ? ` · صدرت في ${arDate(s.date)}` : "") + ` · ${s.desc}`;
+  const tabs = $("#set-tabs"); tabs.innerHTML = "";
+  SETS.forEach(st=>{
+    const b = el("button","chip"+(st.id===s.id?" sel":""), `${esc(st.n)}<b>${cardsOfSet(st.id).length}</b>`);
+    b.addEventListener("click", ()=>{ UI.setView = st.id; beep("set"); renderSets(); });
+    tabs.appendChild(b);
+  });
+  const pool = $("#set-pool"); pool.innerHTML = "";
+  cards.forEach(c=>{
+    const cell = el("div","pcell");
+    cell.innerHTML = cardHTML(c,{});
+    const q = deckQty(c.id);
+    if(q) cell.classList.add("indeck");
+    if(q>1) cell.appendChild(el("div","qty", String(q)));
+    cell.addEventListener("click", ()=>addToDeck(c.id));
+    cell.addEventListener("dblclick", (e)=>{ e.preventDefault(); removeFromDeck(c.id); });
+    cell.addEventListener("contextmenu", (e)=>{ e.preventDefault(); removeFromDeck(c.id); });
+    pool.appendChild(cell);
+  });
+  markImgs(pool);
+  updateDeckBar();
+}
+
+function updateDeckBar(){
+  const n = deckTotal();
+  $("#set-count").textContent = n;
+  $("#set-start").disabled = n < 20;
+  setSetHint(n < 20
+    ? `أضف ${20-n} كارتاً على الأقل لتبدأ المبارزة · اضغط على أي كارت لإضافته (٣ نسخ كحد أقصى).`
+    : "اضغط على أي كارت لإضافته إلى مجموعتك (٣ نسخ كحد أقصى) · ضغطة مزدوجة أو زر يمين لإزالة نسخة.");
+}
+
+function addToDeck(id){
+  if(deckQty(id) >= 3){ setSetHint("٣ نسخ كحد أقصى من نفس الكارت."); beep("set"); return; }
+  if(deckTotal() >= 60){ setSetHint("٦٠ كارتاً هو الحد الأقصى للمجموعة."); beep("set"); return; }
+  UI.deck.push(id); beep("set"); renderSets();
+}
+function removeFromDeck(id){
+  const i = UI.deck.lastIndexOf(id);
+  if(i<0) return;
+  UI.deck.splice(i,1); beep("set"); renderSets();
+}
+function startFromSets(){
+  if(deckTotal() < 20) return;
+  UI.customDeck = UI.deck.slice();
+  UI.deckId = "custom";
+  startGame();
+}
+function initSetsMenu(){
+  const box = $("#set-chips");
+  if(!box) return;
+  SETS.forEach(st=>{
+    const b = el("button","chip", `${esc(st.n)}<b>${cardsOfSet(st.id).length}</b>`);
+    b.addEventListener("click", ()=>openSets(st.id));
+    box.appendChild(b);
+  });
+  $("#set-back").addEventListener("click", ()=>{ $("#sets").classList.remove("on"); $("#menu").classList.add("on"); });
+  $("#set-start").addEventListener("click", ()=>{ try{ startFromSets(); }catch(e){ showError(e); } });
+}
+
 function startGame(){
   const deckId = UI.deckId || "yugi";
   const foeDeckId = (deckId==="kaiba") ? "yugi" : "kaiba";
-  const deckA = DECKS.find(d=>d.id===deckId).list;
+  const preset = DECKS.find(d=>d.id===deckId);
+  const deckA = (deckId==="custom" && UI.customDeck && UI.customDeck.length) ? UI.customDeck.slice()
+              : (preset ? preset.list.slice() : DECKS[0].list.slice());
   const deckB = DECKS.find(d=>d.id===foeDeckId).list;
   GS.mode = UI.mode || "ai";
   GS.diff = UI.diff || "normal";
@@ -3185,6 +3614,7 @@ function startGame(){
   UI.sel=null; UI.targetReq=null; UI.tribute=null;
   $("#menu").classList.remove("on");
   $("#result").classList.remove("on");
+  $("#sets").classList.remove("on");
   $("#duel").classList.add("on");
   requestAnimationFrame(()=>{ fit(); render(); setTimeout(()=>fit(),120); });
   beginTurn();
@@ -3269,6 +3699,7 @@ function initMenu(){
     diffBox.appendChild(o);
   });
   UI.diff = "normal";
+  initSetsMenu();
 
   $("#start").addEventListener("click", ()=>{ try{ startGame(); }catch(e){ showError(e); } });
   $("#help-btn").addEventListener("click", ()=>$("#help").classList.add("on"));
@@ -3282,6 +3713,12 @@ function initMenu(){
   $("#fs").addEventListener("click", toggleFS);
   const lb = $("#log-btn");
   if(lb) lb.addEventListener("click", ()=>$("#logpane").classList.toggle("on"));
+  const ob = $("#onbtn");
+  if(ob) ob.addEventListener("click", ()=>{
+    const pn = $("#logpane");
+    pn.classList.toggle("on");
+    ob.classList.toggle("on", pn.classList.contains("on"));
+  });
   $("#snd").addEventListener("click", ()=>{
     UI.sound = !UI.sound;
     $("#snd").textContent = UI.sound ? "🔊" : "🔇";
