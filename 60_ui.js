@@ -682,6 +682,7 @@ function renderActions(){
 
 function render(){
   if(!GS.st) return;
+  const prevSnap = UI._snap || null;
   fit();
   renderSide(0); renderSide(1);
   renderHUD(); renderHand(); renderActions(); renderLog(); renderPanes();
@@ -718,7 +719,70 @@ function render(){
       }
     });
   }
+  applyFx(prevSnap);
+  UI._snap = snapState();
 }
+
+/* ---------- حركات الكروت (FX) ---------- */
+function snapState(){
+  const map = {};
+  if(!GS.st) return map;
+  GS.st.players.forEach((pl,pi)=>{
+    pl.monsters.forEach((m,zi)=>{ if(m) map[pi+"m"+zi] = !!m.faceDown; });
+    pl.spells.forEach((z,si)=>{ if(z) map[pi+"s"+si] = !!z.faceDown; });
+  });
+  return map;
+}
+function applyFx(prev){
+  if(!prev) return;
+  const cur = snapState();
+  Object.keys(cur).forEach(k=>{
+    const side = k[0]==="0" ? "me" : "opp";
+    const type = k[1]==="m" ? "mon" : "spl";
+    const zi = k.slice(2);
+    const slot = document.querySelector(`.slot[data-side="${side}"][data-type="${type}"][data-zi="${zi}"]`);
+    const cardEl = slot && slot.querySelector(".card");
+    if(!cardEl) return;
+    const was = prev[k];
+    const now = cur[k];
+    if(was === undefined){
+      cardEl.classList.add("fx-fly");
+      cardEl.addEventListener("animationend", ()=>cardEl.classList.remove("fx-fly"), {once:true});
+    } else if(was !== now){
+      cardEl.classList.add("fx-flip");
+      cardEl.addEventListener("animationend", ()=>cardEl.classList.remove("fx-flip"), {once:true});
+    }
+  });
+}
+H.fxActivate = async (card, label)=>{
+  H.showPlay(card, label, false, ME());
+  const box = $("#playpop");
+  if(box){ box.classList.remove("activating"); void box.offsetWidth; box.classList.add("activating"); }
+  clearTimeout(UI.popTimer);
+  await H.sleep(700);
+  if(box) box.classList.remove("activating");
+  UI.popTimer = setTimeout(()=>{ if(box) box.classList.remove("on"); }, 260);
+};
+H.fxResolve = async (card, pl)=>{
+  const host = $("#duel");
+  if(!host) return;
+  const ring = el("div","fx-ring");
+  host.appendChild(ring);
+  setTimeout(()=>ring.remove(), 420);
+  await H.sleep(280);
+};
+H.fxAttack = async (plIdx, zi, targetZi)=>{
+  const side = plIdx===0 ? "me" : "opp";
+  const c = document.querySelector(`.slot[data-side="${side}"][data-type="mon"][data-zi="${zi}"] .card`);
+  if(c){ c.classList.remove("fx-lunge"); void c.offsetWidth; c.classList.add("fx-lunge");
+         setTimeout(()=>c.classList.remove("fx-lunge"), 500); }
+  await H.sleep(300);
+  if(targetZi!==null && targetZi!==undefined){
+    const t = document.querySelector(`.slot[data-side="${plIdx===0?"opp":"me"}"][data-type="mon"][data-zi="${targetZi}"] .card`);
+    if(t){ t.classList.add("fx-hit"); setTimeout(()=>t.classList.remove("fx-hit"), 480); }
+  }
+  await H.sleep(110);
+};
 
 function setHint(t){
   const h = $("#hint");
