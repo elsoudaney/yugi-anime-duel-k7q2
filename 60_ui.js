@@ -453,7 +453,8 @@ function renderHUD(){
     const cur = PHASES.indexOf(s.phase);
     strip.innerHTML = "";
     PHASES.forEach((k,i)=>{
-      const d = el("span", "ph"+(i===cur?" on":"")+(i<cur?" past":""), PHASE_ABBR[k]);
+      const d = el("span", "ph"+(i===cur?" on":"")+(i<cur?" past":""),
+        `<b>${PHASE_ABBR[k]}</b><i>${PHASE_AR[k]}</i>`);
       d.title = PHASE_AR[k];
       if(i>cur && (s.phase==="main1"||s.phase==="battle"||s.phase==="main2") && !s.players[s.active].isAI){
         d.addEventListener("click", async ()=>{
