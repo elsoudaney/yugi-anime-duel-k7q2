@@ -451,8 +451,10 @@ function fit(){
   const gap = W<480 ? 4 : (W<760? 5 : 7);
   root.style.setProperty("--gap", gap+"px");
   const hz = $(".handzone");
-  const handW = (hz ? hz.clientWidth : W) - 10;
-  const hcw = wideQ ? Math.min(handW/4.35, window.innerWidth*0.070, 118) : Math.min(handW/4.35, 126);
+  const handW = (hz ? hz.clientWidth : W) - 8 - (wideQ ? 0 : 36);    // مساحة لدوران أطراف المروحة على الموبايل
+  const nHand = (GS.st && GS.st.players && GS.st.players[0] && GS.st.players[0].hand.length) || 5;
+  const need = 0.45 + 0.55*Math.max(1, nHand);                 // عرض المروحة بوحدات الكارت
+  const hcw = wideQ ? Math.min(handW/need, window.innerWidth*0.093, 168) : Math.min(handW/need, 170);
   root.style.setProperty("--hcw", hcw+"px");
   const midH = 24;
   const wide = window.matchMedia("(min-width:901px)").matches;
@@ -586,12 +588,13 @@ function fanLayout(zone, items, dir){
   const top = dir === 1;                       // مروحة الخصم (فوق) — معكوسة
   const cw = items[0].offsetWidth || 80;
   const ch = items[0].offsetHeight || cw*1.45;
-  const avail = Math.max(160, zone.clientWidth - 8);
-  const A = Math.min(13, 3.5 + n*1.0);                        // أقصى زاوية دوران
+  const avail = Math.max(160, zone.clientWidth - 8 - (window.matchMedia("(min-width:901px)").matches ? 0 : 36));
+  const wideScr = window.matchMedia("(min-width:901px)").matches;
+  const A = Math.min(wideScr ? 14 : 10, 4 + n*1.0);           // أقصى زاوية دوران
   let step = cw * 0.80;                                        // تراكب ثابت ~20%
   if(n > 1){
     const fit = (avail - cw) / (n - 1);
-    if(fit < step) step = Math.max(cw*0.62, fit);
+    if(fit < step) step = Math.max(cw*0.55, fit);
   }
   const overlap = Math.max(0, cw - step);
   const lift = Math.min(15, cw*0.17);                          // ارتفاع وسط المروحة
@@ -631,6 +634,7 @@ function renderHand(){
     zone.appendChild(card);
   });
   fanLayout(zone, [...zone.querySelectorAll(".card")]);
+  if(UI.handN !== pl.hand.length){ UI.handN = pl.hand.length; fit(); fanLayout(zone, [...zone.querySelectorAll(".card")]); }
 }
 
 H.showPlay = (card, label, faceDown, pl)=>{
