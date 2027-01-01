@@ -4044,10 +4044,16 @@ function renderSets(){
 function updateDeckBar(){
   const n = deckTotal();
   $("#set-count").textContent = n;
-  $("#set-start").disabled = n < DECK_MIN;
-  setSetHint(n < DECK_MIN
-    ? `المجموعة لازم ${DECK_MIN} كارت على الأقل — ناقصك ${DECK_MIN-n}. اضغط على أي كارت لإضافته (٣ نسخ كحد أقصى).`
-    : "المجموعة محفوظة تلقائياً · اضغط على أي كارت لإضافة نسخة، ضغطة مزدوجة لإزالة نسخة.");
+  const btn = $("#set-start");
+  if(btn){
+    btn.disabled = false;
+    btn.textContent = "ابدأ المبارزة" + (n ? ` (${n})` : "");
+  }
+  setSetHint(n === 0
+    ? "مفيش كروت في المجموعة — اضغط على أي كارت لإضافته (٣ نسخ كحد أقصى)."
+    : (n < DECK_MIN
+        ? `المجموعة فيها ${n} كارت (أقل من ${DECK_MIN}). الزر هيلعب بالكروت اللي عندك زي ما هي، أو ضيف كروت لحد ${DECK_MIN}.`
+        : "المجموعة محفوظة تلقائياً · اضغط على أي كارت لإضافة نسخة، ضغطة مزدوجة لإزالة نسخة."));
 }
 
 function addToDeck(id){
@@ -4062,7 +4068,10 @@ function removeFromDeck(id){
   UI.deck.splice(i,1); saveDeck(); beep("set"); renderSets();
 }
 function startFromSets(){
-  if(deckTotal() < DECK_MIN) return;
+  if(!UI.deck || !UI.deck.length){
+    UI.deck = cardsOfSet(UI.setView).map(c=>c.id);
+  }
+  if(!UI.deck || !UI.deck.length){ setSetHint("مفيش كروت في المجموعة."); return; }
   saveDeck();
   UI.customDeck = UI.deck.slice();
   UI.deckId = "custom";
