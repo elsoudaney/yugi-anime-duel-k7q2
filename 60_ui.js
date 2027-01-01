@@ -1889,6 +1889,8 @@ document.addEventListener("pointerdown", ev=>{
 document.addEventListener("scroll", ()=>calloutHide(), true);
 window.addEventListener("blur", ()=>calloutHide());
 
+
+
 document.addEventListener("mouseover", (e)=>{
   const t = e.target && e.target.closest ? e.target.closest(".card[data-cid]") : null;
   if(!t || !GS.st) return;
