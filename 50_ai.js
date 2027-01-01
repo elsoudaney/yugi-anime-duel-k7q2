@@ -208,7 +208,7 @@ function aiSpellScore(c, me, foe){
     case "gracefulCharity": return me.hand.length<=3 ? 65 : 40;
     case "draw": return me.hand.length<=4 ? 70 : 45;
     case "drawHeal": return me.hand.length<=5 ? 50 : 25;
-    case "heal": return me.lp<4000 ? 80 : 0;
+    case "heal": return me.lp<8000 ? 80 : 0;
     case "destroyLow": {
       const t = foeMon.filter(m=>!m.faceDown && atkOf(foe,m)<=c.val).sort((a,b)=>atkOf(foe,b)-atkOf(foe,a))[0];
       return t ? 60 + atkOf(foe,t)/50 : -5;
@@ -228,7 +228,7 @@ function aiSpellScore(c, me, foe){
       const t = foeMon.filter(m=>!m.faceDown).sort((a,b)=>atkOf(foe,a)-atkOf(foe,b))[0];
       return t ? 62 : -5;
     }
-    case "equipDef": return myMon.length && me.lp<6000 ? 30 : 10;
+    case "equipDef": return myMon.length && me.lp<12000 ? 30 : 10;
     case "fieldAtk": return hasFieldSpell(me) ? 0 : (myMon.length? 48: 20);
     case "wipe": {
       const mine = myMon.length, theirs = foeMon.length;

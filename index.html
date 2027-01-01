@@ -724,6 +724,61 @@ html .phaserail .ph.on{
   color:#20180a;background:linear-gradient(180deg,#f9e8bd,#e3bd72);border-color:#f6dfae;
   box-shadow:0 0 0 1px rgba(246,223,174,.5),0 0 16px rgba(227,189,114,.5);
 }
+
+
+/* ---------- الملعب: حجر أخضر وخطوط دهبي ---------- */
+html .board{
+  background:
+    radial-gradient(120% 85% at 50% 0%,rgba(84,164,110,.30),transparent 62%),
+    repeating-linear-gradient(34deg,rgba(255,255,255,.035) 0 2px,transparent 2px 8px),
+    repeating-linear-gradient(-30deg,rgba(0,0,0,.12) 0 3px,transparent 3px 10px),
+    linear-gradient(180deg,#1f4f33,#12351f 58%,#0c2417);
+  border:2px solid rgba(227,189,114,.55);
+  border-radius:16px;
+  box-shadow:inset 0 0 70px rgba(0,0,0,.62),0 0 26px rgba(0,0,0,.5);
+}
+html .half{background:none}
+html .slot{
+  border:1px solid rgba(227,189,114,.5);
+  background:linear-gradient(160deg,rgba(32,82,52,.78),rgba(11,32,20,.86));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 -8px 16px rgba(0,0,0,.45);
+}
+html .slot.fs{border-color:rgba(246,223,174,.7)}
+html .mid{background:linear-gradient(180deg,rgba(8,24,16,.85),rgba(6,18,12,.95))}
+
+/* ---------- إعلان المرحلة/الدور ---------- */
+.phaseannounce{position:absolute;inset:0;display:grid;place-items:center;z-index:90;pointer-events:none;
+  font-size:clamp(22px,3.6vw,46px);font-weight:800;letter-spacing:1px;color:#f9e8bd;text-align:center;white-space:nowrap;
+  text-shadow:0 2px 18px rgba(227,189,114,.8),0 0 46px rgba(0,0,0,.95);
+  opacity:0;scale:.96;transition:opacity .22s ease,scale .22s ease}
+.phaseannounce.show{opacity:1;scale:1}
+.phaseannounce.turn{color:#c6ecff;text-shadow:0 2px 18px rgba(120,200,255,.75),0 0 46px rgba(0,0,0,.95)}
+@keyframes annIn{0%{opacity:0;scale:.9}18%{opacity:1;scale:1}74%{opacity:1;scale:1}100%{opacity:0;scale:1.06}}
+
+/* ---------- المبارز (صورة + كلام) ---------- */
+.duelist{position:absolute;left:50%;top:47%;translate:-50% -50%;z-index:62;width:clamp(180px,22vw,300px);
+  display:none;pointer-events:none;filter:drop-shadow(0 16px 34px rgba(0,0,0,.75))}
+.duelist.on{display:block;animation:duelIn .42s cubic-bezier(.2,.8,.25,1) both}
+.duelist .dportrait{border-radius:14px;overflow:hidden;border:2px solid rgba(246,223,174,.7);
+  box-shadow:0 0 34px rgba(227,189,114,.4),inset 0 0 40px rgba(0,0,0,.5)}
+.duelist .dportrait svg{display:block;width:100%;height:auto}
+.duelist .dline{margin-top:8px;background:rgba(9,7,16,.94);border:1px solid rgba(227,189,114,.5);
+  border-radius:12px;padding:9px 11px;font-size:13px;line-height:1.5;color:#f4ecdc}
+.duelist .dline b{display:block;font-size:10.5px;color:var(--gold2);margin-bottom:3px;letter-spacing:.4px}
+@keyframes duelIn{0%{opacity:0;translate:-50% -46%;scale:.94}100%{opacity:1;translate:-50% -50%;scale:1}}
+
+/* ---------- المكافأة ---------- */
+.reward{margin-top:10px;font-size:12.5px;color:var(--gold2);min-height:16px}
+.reward b{color:#fff}
+
+/* ---------- عدد النسخ المملوكة على شاشة المجموعة ---------- */
+.pcell .own{position:absolute;bottom:-4px;right:-4px;z-index:5;font-style:normal;min-width:16px;height:16px;
+  border-radius:8px;background:rgba(10,7,18,.92);border:1px solid rgba(227,189,114,.5);color:var(--gold2);
+  font-size:10px;font-weight:800;display:grid;place-items:center;padding:0 3px}
+.pcell.noown .card{opacity:.42;filter:grayscale(.6)}
+
+/* الإعلان الكبير بيغني عن السطر الصغير تحت الملعب */
+html .mid .phase-tag{display:none}
 </style>
 </head>
 <body>
@@ -842,6 +897,25 @@ html .phaserail .ph.on{
       </div>
     </div>
 
+    <div class="phaseannounce" id="phaseannounce"></div>
+    <div id="duelist" class="duelist">
+      <div class="dportrait"><svg viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+<radialGradient id="dg1" cx="50%" cy="32%" r="75%"><stop offset="0" stop-color="#3a2f5c"/><stop offset="1" stop-color="#100c1c"/></radialGradient>
+<linearGradient id="dg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f9e8bd"/><stop offset="1" stop-color="#a97c33"/></linearGradient>
+</defs>
+<rect width="200" height="240" fill="url(#dg1)"/>
+<path d="M100 16c35 0 60 27 60 64 0 21-6 35-6 54 0 27-23 46-54 46s-54-19-54-46c0-19-6-33-6-54 0-37 25-64 60-64z" fill="#1a1530" stroke="url(#dg2)" stroke-width="2.5"/>
+<path d="M56 150c14 14 26 20 44 20s30-6 44-20l14 40c-16 18-36 28-58 28s-42-10-58-28z" fill="#241b3c" stroke="url(#dg2)" stroke-width="2"/>
+<path d="M100 42c22 0 34 17 34 41 0 27-14 45-34 45s-34-18-34-45c0-24 12-41 34-41z" fill="#dcc9b2"/>
+<path d="M78 80l16 4-16 6z" fill="#7be2ff"/><path d="M122 80l-16 4 16 6z" fill="#7be2ff"/>
+<path d="M88 106q12 9 24 0" stroke="#7a5a4a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+<path d="M62 60q38-26 76 0" stroke="url(#dg2)" stroke-width="2" fill="none"/>
+<circle cx="100" cy="200" r="11" fill="none" stroke="url(#dg2)" stroke-width="2"/>
+<path d="M100 191v18M91 200h18" stroke="url(#dg2)" stroke-width="1.6"/>
+</svg></div>
+      <div class="dline"><b class="dname">كايبا</b><span class="dtext"></span></div>
+    </div>
     <footer class="handzone">
       <div class="hint" id="hint"></div>
       <div class="hand" id="hand"></div>
@@ -888,6 +962,7 @@ html .phaserail .ph.on{
       <div class="big"></div>
       <div class="why" style="color:var(--dim);font-size:12.5px"></div>
       <div class="det" style="margin-top:12px"></div>
+      <div class="reward" id="reward"></div>
       <div class="row2" style="justify-content:center">
         <button class="btn" id="again">مبارزة جديدة</button>
       </div>
@@ -1448,7 +1523,7 @@ const H = { /* hooks يملأها الـUI */
   sleep: ms=> new Promise(r=>setTimeout(r,ms)),
 };
 
-const START_LP = 4000;
+const START_LP = 8000;
 const GS = { st:null, mode:"ai", diff:"normal", busy:false, paused:false, speed:1 };
 
 /* ---------- المراحل ---------- */
@@ -1526,6 +1601,8 @@ async function beginTurn(){
   const s = st();
   s.phase = "draw";
   const pl = ME();
+  H.announce && H.announce(`دور ${pl.name}`, "turn");
+  if(s.turn===1 && H.duelist) setTimeout(()=>H.duelist("استعد… المبارزة بدأت. وريني شطارتك."), 1750);
   pl.normalUsed = false;
   pl.monsters.forEach(m=>{ if(m){ m.attacked=false; m.changed=false; } });
   H.render(); H.hint(`دور ${pl.name} — مرحلة السحب`);
@@ -1542,12 +1619,14 @@ async function beginTurn(){
   }
   // مرحلة الاستعداد
   s.phase = "standby";
+  H.announce && H.announce("مرحلة الاستعداد");
   H.render();
   log("مرحلة الاستعداد.", null);
   await H.sleep(pl.isAI? 220 : 320);
   if(s.over) return;
 
   s.phase = "main1";
+  H.announce && H.announce("المرحلة الرئيسية ١");
   H.render();
   if(pl.isAI) aiTurn(); else H.hint("المرحلة الرئيسية ١: استدعِ، فعّل، أو انتقل للقتال.");
 }
@@ -1592,6 +1671,7 @@ async function summonMonster(pl, handIdx, zoneIdx, tributes){
   log(`${pl.name} استدعى ${card.n}${need?` (${need} تضحية)`:""}`, "hl");
   H.sfx("summon");
   H.showPlay && H.showPlay(card, "استدعاء", false, pl);
+  if(H.duelist && card.atk>=2000) H.duelist(pl.isAI ? "وحشي الحقيقي… شوف قوته!" : "استعد! هذا الوحش لن يهزم.");
   H.render();
   await afterSummon(pl, zoneIdx);
   return true;
@@ -2073,6 +2153,7 @@ async function dealDamage(pl, amount, reason){
   H.floatLP(pl, "-"+amount, "#e0574f");
   H.render();
   await H.sleep(160);
+  if(pl.lp<=2000 && pl.lp>0 && !pl._lowLine){ pl._lowLine = true; H.duelist && H.duelist(pl.isAI ? "اقتربت من النهاية." : "لم ينتهِ الأمر بعد!"); }
   if(pl.lp<=0) await endGame(st().players.indexOf(pl)===0?1:0, "نفاد نقاط الحياة");
 }
 
@@ -2302,12 +2383,14 @@ async function nextPhase(){
   if(s.over) return;
   if(s.phase==="main1"){
     s.phase = "battle";
+    H.announce && H.announce("مرحلة القتال");
     log("← مرحلة القتال.", null);
     H.hint("مرحلة القتال: اسحب وحشاً نحو وحش الخصم للهجوم.");
     H.render(); H.sfx("set"); return;
   }
   if(s.phase==="battle"){
     s.phase = "main2";
+    H.announce && H.announce("المرحلة الرئيسية ٢");
     log("← المرحلة الرئيسية ٢.", null);
     H.hint("المرحلة الرئيسية ٢: يمكنك الاستدعاء أو التفعيل ثم إنهاء الدور.");
     H.render(); H.sfx("set"); return;
@@ -2319,6 +2402,7 @@ async function endTurn(){
   const s = st();
   if(s.over) return;
   s.phase = "end";
+  H.announce && H.announce("مرحلة النهاية");
   H.render();
   log("مرحلة النهاية.", null);
   await H.sleep(220);
@@ -2340,6 +2424,7 @@ async function endGame(winnerIdx, reason){
   log(`انتهت المباراة: ${s.players[winnerIdx].name} فاز (${reason})`, "hl");
   H.render();
   await H.sleep(400);
+  if(H.duelist) H.duelist(winnerIdx===0 ? "لا تزال بعيداً عن مستواي…" : "مستحيل! كيف خسرت؟");
   H.onGameOver && H.onGameOver(winnerIdx, reason);
 }
 /* ================= ذكاء الخصم ================= */
@@ -2552,7 +2637,7 @@ function aiSpellScore(c, me, foe){
     case "gracefulCharity": return me.hand.length<=3 ? 65 : 40;
     case "draw": return me.hand.length<=4 ? 70 : 45;
     case "drawHeal": return me.hand.length<=5 ? 50 : 25;
-    case "heal": return me.lp<4000 ? 80 : 0;
+    case "heal": return me.lp<8000 ? 80 : 0;
     case "destroyLow": {
       const t = foeMon.filter(m=>!m.faceDown && atkOf(foe,m)<=c.val).sort((a,b)=>atkOf(foe,b)-atkOf(foe,a))[0];
       return t ? 60 + atkOf(foe,t)/50 : -5;
@@ -2572,7 +2657,7 @@ function aiSpellScore(c, me, foe){
       const t = foeMon.filter(m=>!m.faceDown).sort((a,b)=>atkOf(foe,a)-atkOf(foe,b))[0];
       return t ? 62 : -5;
     }
-    case "equipDef": return myMon.length && me.lp<6000 ? 30 : 10;
+    case "equipDef": return myMon.length && me.lp<12000 ? 30 : 10;
     case "fieldAtk": return hasFieldSpell(me) ? 0 : (myMon.length? 48: 20);
     case "wipe": {
       const mine = myMon.length, theirs = foeMon.length;
@@ -2692,7 +2777,7 @@ function cardHTML(card, o){
     ? `<div class="stats"><span class="a">ATK/${a}</span><span class="d">DEF/${d}</span></div>`
     : `<div class="stats"><span>${esc(card.sub||"")}</span></div>`;
   const buff = (o.buff? `<div class="buff">${o.buff}</div>`:"");
-  return `<div class="${cls}">
+  return `<div class="${cls}" data-cid="${card.id}">
     <div class="name">${esc(card.n)}</div>${lvl}
     <div class="art"><img class="pic" alt="" src="cards/${card.id}.png" onload="this.closest('.card').classList.add('hasimg')" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='${card.id}.png';}else{this.remove();}"><span class="ph">${esc(card.n)}</span></div>
     ${typeLine}${stats}${buff}</div>`;
@@ -3679,6 +3764,82 @@ function showZoom(card){
 }
 
 /* ---------- اللعب ---------- */
+
+/* ---------- الحفظ: المجموعة والملكية والمباريات ---------- */
+const STORE = {deck:"yugi_deck_v1", owned:"yugi_owned_v1", match:"yugi_match_v1"};
+const DECK_MIN = 40, DECK_COPIES = 3, DECK_MAX = 60;
+function loadStore(){
+  try{
+    const d = JSON.parse(localStorage.getItem(STORE.deck) || "[]");
+    if(Array.isArray(d)) UI.deck = d;
+    UI.owned = JSON.parse(localStorage.getItem(STORE.owned) || "null");
+    const m = JSON.parse(localStorage.getItem(STORE.match) || "null");
+    if(m && typeof m==="object") UI.match = m;
+  }catch(e){}
+  if(!Array.isArray(UI.deck)) UI.deck = [];
+  if(!UI.match) UI.match = {w:0,l:0};
+  if(!UI.owned || typeof UI.owned!=="object" || !Object.keys(UI.owned).length){
+    UI.owned = {};
+    Object.keys(ALL).forEach(id=>UI.owned[id]=1);
+    saveOwned();
+  }
+  Object.keys(ALL).forEach(id=>{ if(typeof UI.owned[id]!=="number") UI.owned[id]=0; });
+  UI.deck = UI.deck.filter(id=>ALL[id]);
+}
+function saveDeck(){ try{ localStorage.setItem(STORE.deck, JSON.stringify(UI.deck)); }catch(e){} }
+function saveOwned(){ try{ localStorage.setItem(STORE.owned, JSON.stringify(UI.owned)); }catch(e){} }
+function saveMatch(){ try{ localStorage.setItem(STORE.match, JSON.stringify(UI.match)); }catch(e){} }
+function ownedOf(id){ return (UI.owned && UI.owned[id]) || 0; }
+function grantCard(id){
+  if(!id || !ALL[id] || ownedOf(id)>=DECK_COPIES) return null;
+  UI.owned[id] = ownedOf(id)+1; saveOwned(); return id;
+}
+function randomCardId(){
+  const ids = Object.keys(ALL).filter(id=>ownedOf(id)<DECK_COPIES);
+  return ids.length ? ids[Math.floor(Math.random()*ids.length)] : null;
+}
+function awardCards(n){
+  const got = [];
+  for(let k=0;k<n;k++){ const id = grantCard(randomCardId()); if(!id) break; got.push(id); }
+  return got;
+}
+
+/* ---------- إعلانات المرحلة + المبارز ---------- */
+function annBox(){
+  let b = document.getElementById("annBox");
+  if(b) return b;
+  b = document.createElement("div");
+  b.id = "annBox";
+  b.style.cssText = "position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:9999;" +
+    "font-family:inherit;font-weight:800;letter-spacing:1px;text-align:center;white-space:nowrap;" +
+    "font-size:clamp(22px,3.6vw,46px);color:#f9e8bd;opacity:0;transition:opacity .22s ease,scale .22s ease;scale:.97;" +
+    "text-shadow:0 2px 18px rgba(227,189,114,.85),0 0 46px rgba(0,0,0,.95)";
+  document.body.appendChild(b);
+  return b;
+}
+H.announce = (text, kind)=>{
+  if(!text) return;
+  const b = annBox();
+  b.textContent = text;
+  b.style.color = (kind==="turn") ? "#c6ecff" : "#f9e8bd";
+  b.style.opacity = "1";
+  b.style.scale = "1";
+  clearTimeout(UI.annTimer); clearTimeout(UI.annTimer2);
+  UI.annTimer = setTimeout(()=>{ b.style.opacity = "0"; b.style.scale = ".98"; }, 950);
+  UI.annTimer2 = setTimeout(()=>{ b.textContent = ""; }, 1400);
+};
+H.duelist = (line)=>{
+  const box = $("#duelist");
+  if(!box || !line) return;
+  const t = box.querySelector(".dtext");
+  if(t) t.textContent = line;
+  box.classList.remove("on");
+  void box.offsetWidth;
+  box.classList.add("on");
+  clearTimeout(UI.duelTimer);
+  UI.duelTimer = setTimeout(()=>box.classList.remove("on"), 3600);
+};
+
 /* ---------- المجموعات (Sets) وبناء المجموعة ---------- */
 const MONTHS_AR = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
 function arDate(iso){ if(!iso) return ""; const p=iso.split("-").map(Number); return `${p[2]} ${MONTHS_AR[p[1]-1]} ${p[0]}`; }
@@ -3688,7 +3849,7 @@ function setSetHint(t){ const h=$("#set-hint"); if(h) h.textContent=t; }
 
 function openSets(setId){
   UI.setView = setId || UI.setView || "vol1";
-  if(!UI.deck || !UI.deck.length) UI.deck = cardsOfSet(UI.setView).map(c=>c.id);
+  if(!UI.deck || !UI.deck.length){ UI.deck = cardsOfSet(UI.setView).map(c=>c.id); saveDeck(); }
   $("#menu").classList.remove("on");
   $("#duel").classList.remove("on");
   $("#result").classList.remove("on");
@@ -3712,8 +3873,11 @@ function renderSets(){
     const cell = el("div","pcell");
     cell.innerHTML = cardHTML(c,{});
     const q = deckQty(c.id);
+    const own = ownedOf(c.id);
     if(q) cell.classList.add("indeck");
     if(q>1) cell.appendChild(el("div","qty", String(q)));
+    cell.appendChild(el("i","own", own ? String(own) : "0"));
+    if(!own) cell.classList.add("noown");
     cell.addEventListener("click", ()=>addToDeck(c.id));
     cell.addEventListener("dblclick", (e)=>{ e.preventDefault(); removeFromDeck(c.id); });
     cell.addEventListener("contextmenu", (e)=>{ e.preventDefault(); removeFromDeck(c.id); });
@@ -3726,24 +3890,26 @@ function renderSets(){
 function updateDeckBar(){
   const n = deckTotal();
   $("#set-count").textContent = n;
-  $("#set-start").disabled = n < 20;
-  setSetHint(n < 20
-    ? `أضف ${20-n} كارتاً على الأقل لتبدأ المبارزة · اضغط على أي كارت لإضافته (٣ نسخ كحد أقصى).`
-    : "اضغط على أي كارت لإضافته إلى مجموعتك (٣ نسخ كحد أقصى) · ضغطة مزدوجة أو زر يمين لإزالة نسخة.");
+  $("#set-start").disabled = n < DECK_MIN;
+  setSetHint(n < DECK_MIN
+    ? `المجموعة لازم ${DECK_MIN} كارت على الأقل — ناقصك ${DECK_MIN-n}. اضغط على أي كارت لإضافته (٣ نسخ كحد أقصى).`
+    : "المجموعة محفوظة تلقائياً · اضغط على أي كارت لإضافة نسخة، ضغطة مزدوجة لإزالة نسخة.");
 }
 
 function addToDeck(id){
-  if(deckQty(id) >= 3){ setSetHint("٣ نسخ كحد أقصى من نفس الكارت."); beep("set"); return; }
-  if(deckTotal() >= 60){ setSetHint("٦٠ كارتاً هو الحد الأقصى للمجموعة."); beep("set"); return; }
-  UI.deck.push(id); beep("set"); renderSets();
+  if(deckQty(id) >= DECK_COPIES){ setSetHint("٣ نسخ كحد أقصى من نفس الكارت."); beep("set"); return; }
+  if(deckQty(id) >= ownedOf(id)){ setSetHint("مش عندك نسخة زيادة من الكارت ده — اكسب مبارزات تجيب نسخ."); beep("set"); return; }
+  if(deckTotal() >= DECK_MAX){ setSetHint("٦٠ كارتاً هو الحد الأقصى للمجموعة."); beep("set"); return; }
+  UI.deck.push(id); saveDeck(); beep("set"); renderSets();
 }
 function removeFromDeck(id){
   const i = UI.deck.lastIndexOf(id);
   if(i<0) return;
-  UI.deck.splice(i,1); beep("set"); renderSets();
+  UI.deck.splice(i,1); saveDeck(); beep("set"); renderSets();
 }
 function startFromSets(){
-  if(deckTotal() < 20) return;
+  if(deckTotal() < DECK_MIN) return;
+  saveDeck();
   UI.customDeck = UI.deck.slice();
   UI.deckId = "custom";
   startGame();
@@ -3811,11 +3977,30 @@ H.onGameOver = (winnerIdx, reason)=>{
     `<div class="kv"><span>الدور</span><b>${GS.st.turn}</b></div>
      <div class="kv"><span>نقاط حياتك</span><b>${me.lp}</b></div>
      <div class="kv"><span>نقاط حياة الخصم</span><b>${GS.st.players[1].lp}</b></div>`;
+  const rw = $("#reward");
+  if(rw){
+    if(winnerIdx===0){
+      UI.match.w = (UI.match.w||0) + 1;
+      const got = awardCards(1);
+      let matchWin = false;
+      if(UI.match.w >= 2){ got.push(...awardCards(3)); UI.match = {w:0,l:0}; matchWin = true; }
+      saveMatch();
+      rw.innerHTML = got.length
+        ? `كسبت ${got.length} كارت: <b>${got.map(id=>esc(ALL[id].n)).join(" · ")}</b>` + (matchWin ? " — كسبت المباراة!" : "")
+        : "كل الكروت معاك ٣ نسخ بالفعل.";
+    } else {
+      UI.match.l = (UI.match.l||0) + 1;
+      if(UI.match.l >= 2) UI.match = {w:0,l:0};
+      saveMatch();
+      rw.innerHTML = "مفيش كارت المرة دي — جرّب تاني.";
+    }
+  }
   $("#result").classList.add("on");
 };
 
 /* ---------- تشغيل الواجهة ---------- */
 function initMenu(){
+  loadStore();
   const deckBox = $("#deck-opts");
   DECKS.forEach((d,i)=>{
     const o = el("div","opt"+(i===0?" sel":""), `<div class="t">${d.name}</div><div class="d">${d.desc}</div>`);
@@ -3828,6 +4013,17 @@ function initMenu(){
     });
     deckBox.appendChild(o);
   });
+  if(UI.deck && UI.deck.length >= DECK_MIN){
+    const o = el("div","opt", `<div class="t">مجموعتي المحفوظة</div><div class="d">${UI.deck.length} كارت — اللي بنيته بنفسك</div>`);
+    o.dataset.id = "custom";
+    o.addEventListener("click", ()=>{
+      UI.deckId = "custom";
+      $$("#deck-opts .opt").forEach(x=>x.classList.remove("sel"));
+      o.classList.add("sel");
+      beep("set");
+    });
+    deckBox.appendChild(o);
+  }
   UI.deckId = DECKS[0].id;
 
   const modeBox = $("#mode-opts");
@@ -3963,6 +4159,12 @@ function showError(e){
   setHint("حدث خطأ غير متوقع — اضغط ☰ ثم ابدأ من جديد");
 }
 
+document.addEventListener("mouseover", (e)=>{
+  const t = e.target && e.target.closest ? e.target.closest(".card[data-cid]") : null;
+  if(!t || !GS.st) return;
+  const card = ALL[t.dataset.cid];
+  if(card && UI.paneCard !== card){ UI.paneCard = card; renderPanes(); }
+});
 document.addEventListener("DOMContentLoaded", ()=>{
   initMenu();
   initBoard();

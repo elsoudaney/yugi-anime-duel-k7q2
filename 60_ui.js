@@ -49,7 +49,7 @@ function cardHTML(card, o){
     ? `<div class="stats"><span class="a">ATK/${a}</span><span class="d">DEF/${d}</span></div>`
     : `<div class="stats"><span>${esc(card.sub||"")}</span></div>`;
   const buff = (o.buff? `<div class="buff">${o.buff}</div>`:"");
-  return `<div class="${cls}">
+  return `<div class="${cls}" data-cid="${card.id}">
     <div class="name">${esc(card.n)}</div>${lvl}
     <div class="art"><img class="pic" alt="" src="cards/${card.id}.png" onload="this.closest('.card').classList.add('hasimg')" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='${card.id}.png';}else{this.remove();}"><span class="ph">${esc(card.n)}</span></div>
     ${typeLine}${stats}${buff}</div>`;
@@ -1036,6 +1036,82 @@ function showZoom(card){
 }
 
 /* ---------- اللعب ---------- */
+
+/* ---------- الحفظ: المجموعة والملكية والمباريات ---------- */
+const STORE = {deck:"yugi_deck_v1", owned:"yugi_owned_v1", match:"yugi_match_v1"};
+const DECK_MIN = 40, DECK_COPIES = 3, DECK_MAX = 60;
+function loadStore(){
+  try{
+    const d = JSON.parse(localStorage.getItem(STORE.deck) || "[]");
+    if(Array.isArray(d)) UI.deck = d;
+    UI.owned = JSON.parse(localStorage.getItem(STORE.owned) || "null");
+    const m = JSON.parse(localStorage.getItem(STORE.match) || "null");
+    if(m && typeof m==="object") UI.match = m;
+  }catch(e){}
+  if(!Array.isArray(UI.deck)) UI.deck = [];
+  if(!UI.match) UI.match = {w:0,l:0};
+  if(!UI.owned || typeof UI.owned!=="object" || !Object.keys(UI.owned).length){
+    UI.owned = {};
+    Object.keys(ALL).forEach(id=>UI.owned[id]=1);
+    saveOwned();
+  }
+  Object.keys(ALL).forEach(id=>{ if(typeof UI.owned[id]!=="number") UI.owned[id]=0; });
+  UI.deck = UI.deck.filter(id=>ALL[id]);
+}
+function saveDeck(){ try{ localStorage.setItem(STORE.deck, JSON.stringify(UI.deck)); }catch(e){} }
+function saveOwned(){ try{ localStorage.setItem(STORE.owned, JSON.stringify(UI.owned)); }catch(e){} }
+function saveMatch(){ try{ localStorage.setItem(STORE.match, JSON.stringify(UI.match)); }catch(e){} }
+function ownedOf(id){ return (UI.owned && UI.owned[id]) || 0; }
+function grantCard(id){
+  if(!id || !ALL[id] || ownedOf(id)>=DECK_COPIES) return null;
+  UI.owned[id] = ownedOf(id)+1; saveOwned(); return id;
+}
+function randomCardId(){
+  const ids = Object.keys(ALL).filter(id=>ownedOf(id)<DECK_COPIES);
+  return ids.length ? ids[Math.floor(Math.random()*ids.length)] : null;
+}
+function awardCards(n){
+  const got = [];
+  for(let k=0;k<n;k++){ const id = grantCard(randomCardId()); if(!id) break; got.push(id); }
+  return got;
+}
+
+/* ---------- إعلانات المرحلة + المبارز ---------- */
+function annBox(){
+  let b = document.getElementById("annBox");
+  if(b) return b;
+  b = document.createElement("div");
+  b.id = "annBox";
+  b.style.cssText = "position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:9999;" +
+    "font-family:inherit;font-weight:800;letter-spacing:1px;text-align:center;white-space:nowrap;" +
+    "font-size:clamp(22px,3.6vw,46px);color:#f9e8bd;opacity:0;transition:opacity .22s ease,scale .22s ease;scale:.97;" +
+    "text-shadow:0 2px 18px rgba(227,189,114,.85),0 0 46px rgba(0,0,0,.95)";
+  document.body.appendChild(b);
+  return b;
+}
+H.announce = (text, kind)=>{
+  if(!text) return;
+  const b = annBox();
+  b.textContent = text;
+  b.style.color = (kind==="turn") ? "#c6ecff" : "#f9e8bd";
+  b.style.opacity = "1";
+  b.style.scale = "1";
+  clearTimeout(UI.annTimer); clearTimeout(UI.annTimer2);
+  UI.annTimer = setTimeout(()=>{ b.style.opacity = "0"; b.style.scale = ".98"; }, 950);
+  UI.annTimer2 = setTimeout(()=>{ b.textContent = ""; }, 1400);
+};
+H.duelist = (line)=>{
+  const box = $("#duelist");
+  if(!box || !line) return;
+  const t = box.querySelector(".dtext");
+  if(t) t.textContent = line;
+  box.classList.remove("on");
+  void box.offsetWidth;
+  box.classList.add("on");
+  clearTimeout(UI.duelTimer);
+  UI.duelTimer = setTimeout(()=>box.classList.remove("on"), 3600);
+};
+
 /* ---------- المجموعات (Sets) وبناء المجموعة ---------- */
 const MONTHS_AR = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
 function arDate(iso){ if(!iso) return ""; const p=iso.split("-").map(Number); return `${p[2]} ${MONTHS_AR[p[1]-1]} ${p[0]}`; }
@@ -1045,7 +1121,7 @@ function setSetHint(t){ const h=$("#set-hint"); if(h) h.textContent=t; }
 
 function openSets(setId){
   UI.setView = setId || UI.setView || "vol1";
-  if(!UI.deck || !UI.deck.length) UI.deck = cardsOfSet(UI.setView).map(c=>c.id);
+  if(!UI.deck || !UI.deck.length){ UI.deck = cardsOfSet(UI.setView).map(c=>c.id); saveDeck(); }
   $("#menu").classList.remove("on");
   $("#duel").classList.remove("on");
   $("#result").classList.remove("on");
@@ -1069,8 +1145,11 @@ function renderSets(){
     const cell = el("div","pcell");
     cell.innerHTML = cardHTML(c,{});
     const q = deckQty(c.id);
+    const own = ownedOf(c.id);
     if(q) cell.classList.add("indeck");
     if(q>1) cell.appendChild(el("div","qty", String(q)));
+    cell.appendChild(el("i","own", own ? String(own) : "0"));
+    if(!own) cell.classList.add("noown");
     cell.addEventListener("click", ()=>addToDeck(c.id));
     cell.addEventListener("dblclick", (e)=>{ e.preventDefault(); removeFromDeck(c.id); });
     cell.addEventListener("contextmenu", (e)=>{ e.preventDefault(); removeFromDeck(c.id); });
@@ -1083,24 +1162,26 @@ function renderSets(){
 function updateDeckBar(){
   const n = deckTotal();
   $("#set-count").textContent = n;
-  $("#set-start").disabled = n < 20;
-  setSetHint(n < 20
-    ? `أضف ${20-n} كارتاً على الأقل لتبدأ المبارزة · اضغط على أي كارت لإضافته (٣ نسخ كحد أقصى).`
-    : "اضغط على أي كارت لإضافته إلى مجموعتك (٣ نسخ كحد أقصى) · ضغطة مزدوجة أو زر يمين لإزالة نسخة.");
+  $("#set-start").disabled = n < DECK_MIN;
+  setSetHint(n < DECK_MIN
+    ? `المجموعة لازم ${DECK_MIN} كارت على الأقل — ناقصك ${DECK_MIN-n}. اضغط على أي كارت لإضافته (٣ نسخ كحد أقصى).`
+    : "المجموعة محفوظة تلقائياً · اضغط على أي كارت لإضافة نسخة، ضغطة مزدوجة لإزالة نسخة.");
 }
 
 function addToDeck(id){
-  if(deckQty(id) >= 3){ setSetHint("٣ نسخ كحد أقصى من نفس الكارت."); beep("set"); return; }
-  if(deckTotal() >= 60){ setSetHint("٦٠ كارتاً هو الحد الأقصى للمجموعة."); beep("set"); return; }
-  UI.deck.push(id); beep("set"); renderSets();
+  if(deckQty(id) >= DECK_COPIES){ setSetHint("٣ نسخ كحد أقصى من نفس الكارت."); beep("set"); return; }
+  if(deckQty(id) >= ownedOf(id)){ setSetHint("مش عندك نسخة زيادة من الكارت ده — اكسب مبارزات تجيب نسخ."); beep("set"); return; }
+  if(deckTotal() >= DECK_MAX){ setSetHint("٦٠ كارتاً هو الحد الأقصى للمجموعة."); beep("set"); return; }
+  UI.deck.push(id); saveDeck(); beep("set"); renderSets();
 }
 function removeFromDeck(id){
   const i = UI.deck.lastIndexOf(id);
   if(i<0) return;
-  UI.deck.splice(i,1); beep("set"); renderSets();
+  UI.deck.splice(i,1); saveDeck(); beep("set"); renderSets();
 }
 function startFromSets(){
-  if(deckTotal() < 20) return;
+  if(deckTotal() < DECK_MIN) return;
+  saveDeck();
   UI.customDeck = UI.deck.slice();
   UI.deckId = "custom";
   startGame();
@@ -1168,11 +1249,30 @@ H.onGameOver = (winnerIdx, reason)=>{
     `<div class="kv"><span>الدور</span><b>${GS.st.turn}</b></div>
      <div class="kv"><span>نقاط حياتك</span><b>${me.lp}</b></div>
      <div class="kv"><span>نقاط حياة الخصم</span><b>${GS.st.players[1].lp}</b></div>`;
+  const rw = $("#reward");
+  if(rw){
+    if(winnerIdx===0){
+      UI.match.w = (UI.match.w||0) + 1;
+      const got = awardCards(1);
+      let matchWin = false;
+      if(UI.match.w >= 2){ got.push(...awardCards(3)); UI.match = {w:0,l:0}; matchWin = true; }
+      saveMatch();
+      rw.innerHTML = got.length
+        ? `كسبت ${got.length} كارت: <b>${got.map(id=>esc(ALL[id].n)).join(" · ")}</b>` + (matchWin ? " — كسبت المباراة!" : "")
+        : "كل الكروت معاك ٣ نسخ بالفعل.";
+    } else {
+      UI.match.l = (UI.match.l||0) + 1;
+      if(UI.match.l >= 2) UI.match = {w:0,l:0};
+      saveMatch();
+      rw.innerHTML = "مفيش كارت المرة دي — جرّب تاني.";
+    }
+  }
   $("#result").classList.add("on");
 };
 
 /* ---------- تشغيل الواجهة ---------- */
 function initMenu(){
+  loadStore();
   const deckBox = $("#deck-opts");
   DECKS.forEach((d,i)=>{
     const o = el("div","opt"+(i===0?" sel":""), `<div class="t">${d.name}</div><div class="d">${d.desc}</div>`);
@@ -1185,6 +1285,17 @@ function initMenu(){
     });
     deckBox.appendChild(o);
   });
+  if(UI.deck && UI.deck.length >= DECK_MIN){
+    const o = el("div","opt", `<div class="t">مجموعتي المحفوظة</div><div class="d">${UI.deck.length} كارت — اللي بنيته بنفسك</div>`);
+    o.dataset.id = "custom";
+    o.addEventListener("click", ()=>{
+      UI.deckId = "custom";
+      $$("#deck-opts .opt").forEach(x=>x.classList.remove("sel"));
+      o.classList.add("sel");
+      beep("set");
+    });
+    deckBox.appendChild(o);
+  }
   UI.deckId = DECKS[0].id;
 
   const modeBox = $("#mode-opts");
@@ -1320,6 +1431,12 @@ function showError(e){
   setHint("حدث خطأ غير متوقع — اضغط ☰ ثم ابدأ من جديد");
 }
 
+document.addEventListener("mouseover", (e)=>{
+  const t = e.target && e.target.closest ? e.target.closest(".card[data-cid]") : null;
+  if(!t || !GS.st) return;
+  const card = ALL[t.dataset.cid];
+  if(card && UI.paneCard !== card){ UI.paneCard = card; renderPanes(); }
+});
 document.addEventListener("DOMContentLoaded", ()=>{
   initMenu();
   initBoard();

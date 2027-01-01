@@ -10,7 +10,7 @@ const H = { /* hooks يملأها الـUI */
   sleep: ms=> new Promise(r=>setTimeout(r,ms)),
 };
 
-const START_LP = 4000;
+const START_LP = 8000;
 const GS = { st:null, mode:"ai", diff:"normal", busy:false, paused:false, speed:1 };
 
 /* ---------- المراحل ---------- */
@@ -88,6 +88,8 @@ async function beginTurn(){
   const s = st();
   s.phase = "draw";
   const pl = ME();
+  H.announce && H.announce(`دور ${pl.name}`, "turn");
+  if(s.turn===1 && H.duelist) setTimeout(()=>H.duelist("استعد… المبارزة بدأت. وريني شطارتك."), 1750);
   pl.normalUsed = false;
   pl.monsters.forEach(m=>{ if(m){ m.attacked=false; m.changed=false; } });
   H.render(); H.hint(`دور ${pl.name} — مرحلة السحب`);
@@ -104,12 +106,14 @@ async function beginTurn(){
   }
   // مرحلة الاستعداد
   s.phase = "standby";
+  H.announce && H.announce("مرحلة الاستعداد");
   H.render();
   log("مرحلة الاستعداد.", null);
   await H.sleep(pl.isAI? 220 : 320);
   if(s.over) return;
 
   s.phase = "main1";
+  H.announce && H.announce("المرحلة الرئيسية ١");
   H.render();
   if(pl.isAI) aiTurn(); else H.hint("المرحلة الرئيسية ١: استدعِ، فعّل، أو انتقل للقتال.");
 }
@@ -154,6 +158,7 @@ async function summonMonster(pl, handIdx, zoneIdx, tributes){
   log(`${pl.name} استدعى ${card.n}${need?` (${need} تضحية)`:""}`, "hl");
   H.sfx("summon");
   H.showPlay && H.showPlay(card, "استدعاء", false, pl);
+  if(H.duelist && card.atk>=2000) H.duelist(pl.isAI ? "وحشي الحقيقي… شوف قوته!" : "استعد! هذا الوحش لن يهزم.");
   H.render();
   await afterSummon(pl, zoneIdx);
   return true;
@@ -635,6 +640,7 @@ async function dealDamage(pl, amount, reason){
   H.floatLP(pl, "-"+amount, "#e0574f");
   H.render();
   await H.sleep(160);
+  if(pl.lp<=2000 && pl.lp>0 && !pl._lowLine){ pl._lowLine = true; H.duelist && H.duelist(pl.isAI ? "اقتربت من النهاية." : "لم ينتهِ الأمر بعد!"); }
   if(pl.lp<=0) await endGame(st().players.indexOf(pl)===0?1:0, "نفاد نقاط الحياة");
 }
 
@@ -864,12 +870,14 @@ async function nextPhase(){
   if(s.over) return;
   if(s.phase==="main1"){
     s.phase = "battle";
+    H.announce && H.announce("مرحلة القتال");
     log("← مرحلة القتال.", null);
     H.hint("مرحلة القتال: اسحب وحشاً نحو وحش الخصم للهجوم.");
     H.render(); H.sfx("set"); return;
   }
   if(s.phase==="battle"){
     s.phase = "main2";
+    H.announce && H.announce("المرحلة الرئيسية ٢");
     log("← المرحلة الرئيسية ٢.", null);
     H.hint("المرحلة الرئيسية ٢: يمكنك الاستدعاء أو التفعيل ثم إنهاء الدور.");
     H.render(); H.sfx("set"); return;
@@ -881,6 +889,7 @@ async function endTurn(){
   const s = st();
   if(s.over) return;
   s.phase = "end";
+  H.announce && H.announce("مرحلة النهاية");
   H.render();
   log("مرحلة النهاية.", null);
   await H.sleep(220);
@@ -902,5 +911,6 @@ async function endGame(winnerIdx, reason){
   log(`انتهت المباراة: ${s.players[winnerIdx].name} فاز (${reason})`, "hl");
   H.render();
   await H.sleep(400);
+  if(H.duelist) H.duelist(winnerIdx===0 ? "لا تزال بعيداً عن مستواي…" : "مستحيل! كيف خسرت؟");
   H.onGameOver && H.onGameOver(winnerIdx, reason);
 }

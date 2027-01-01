@@ -711,3 +711,58 @@ html .phaserail .ph.on{
   color:#20180a;background:linear-gradient(180deg,#f9e8bd,#e3bd72);border-color:#f6dfae;
   box-shadow:0 0 0 1px rgba(246,223,174,.5),0 0 16px rgba(227,189,114,.5);
 }
+
+
+/* ---------- الملعب: حجر أخضر وخطوط دهبي ---------- */
+html .board{
+  background:
+    radial-gradient(120% 85% at 50% 0%,rgba(84,164,110,.30),transparent 62%),
+    repeating-linear-gradient(34deg,rgba(255,255,255,.035) 0 2px,transparent 2px 8px),
+    repeating-linear-gradient(-30deg,rgba(0,0,0,.12) 0 3px,transparent 3px 10px),
+    linear-gradient(180deg,#1f4f33,#12351f 58%,#0c2417);
+  border:2px solid rgba(227,189,114,.55);
+  border-radius:16px;
+  box-shadow:inset 0 0 70px rgba(0,0,0,.62),0 0 26px rgba(0,0,0,.5);
+}
+html .half{background:none}
+html .slot{
+  border:1px solid rgba(227,189,114,.5);
+  background:linear-gradient(160deg,rgba(32,82,52,.78),rgba(11,32,20,.86));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 -8px 16px rgba(0,0,0,.45);
+}
+html .slot.fs{border-color:rgba(246,223,174,.7)}
+html .mid{background:linear-gradient(180deg,rgba(8,24,16,.85),rgba(6,18,12,.95))}
+
+/* ---------- إعلان المرحلة/الدور ---------- */
+.phaseannounce{position:absolute;inset:0;display:grid;place-items:center;z-index:90;pointer-events:none;
+  font-size:clamp(22px,3.6vw,46px);font-weight:800;letter-spacing:1px;color:#f9e8bd;text-align:center;white-space:nowrap;
+  text-shadow:0 2px 18px rgba(227,189,114,.8),0 0 46px rgba(0,0,0,.95);
+  opacity:0;scale:.96;transition:opacity .22s ease,scale .22s ease}
+.phaseannounce.show{opacity:1;scale:1}
+.phaseannounce.turn{color:#c6ecff;text-shadow:0 2px 18px rgba(120,200,255,.75),0 0 46px rgba(0,0,0,.95)}
+@keyframes annIn{0%{opacity:0;scale:.9}18%{opacity:1;scale:1}74%{opacity:1;scale:1}100%{opacity:0;scale:1.06}}
+
+/* ---------- المبارز (صورة + كلام) ---------- */
+.duelist{position:absolute;left:50%;top:47%;translate:-50% -50%;z-index:62;width:clamp(180px,22vw,300px);
+  display:none;pointer-events:none;filter:drop-shadow(0 16px 34px rgba(0,0,0,.75))}
+.duelist.on{display:block;animation:duelIn .42s cubic-bezier(.2,.8,.25,1) both}
+.duelist .dportrait{border-radius:14px;overflow:hidden;border:2px solid rgba(246,223,174,.7);
+  box-shadow:0 0 34px rgba(227,189,114,.4),inset 0 0 40px rgba(0,0,0,.5)}
+.duelist .dportrait svg{display:block;width:100%;height:auto}
+.duelist .dline{margin-top:8px;background:rgba(9,7,16,.94);border:1px solid rgba(227,189,114,.5);
+  border-radius:12px;padding:9px 11px;font-size:13px;line-height:1.5;color:#f4ecdc}
+.duelist .dline b{display:block;font-size:10.5px;color:var(--gold2);margin-bottom:3px;letter-spacing:.4px}
+@keyframes duelIn{0%{opacity:0;translate:-50% -46%;scale:.94}100%{opacity:1;translate:-50% -50%;scale:1}}
+
+/* ---------- المكافأة ---------- */
+.reward{margin-top:10px;font-size:12.5px;color:var(--gold2);min-height:16px}
+.reward b{color:#fff}
+
+/* ---------- عدد النسخ المملوكة على شاشة المجموعة ---------- */
+.pcell .own{position:absolute;bottom:-4px;right:-4px;z-index:5;font-style:normal;min-width:16px;height:16px;
+  border-radius:8px;background:rgba(10,7,18,.92);border:1px solid rgba(227,189,114,.5);color:var(--gold2);
+  font-size:10px;font-weight:800;display:grid;place-items:center;padding:0 3px}
+.pcell.noown .card{opacity:.42;filter:grayscale(.6)}
+
+/* الإعلان الكبير بيغني عن السطر الصغير تحت الملعب */
+html .mid .phase-tag{display:none}
