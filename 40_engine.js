@@ -21,7 +21,7 @@ function isMainPhase(){ const p = GS.st && GS.st.phase; return p==="main1" || p=
 function phaseGuard(pl){
   if(pl && pl.isAI) return true;
   if(isMainPhase()) return true;
-  H.hint("هذا الفعل مسموح في المرحلة الرئيسية فقط."); return false;
+  H.hint("الفعل ده مش متاح دلوقتي."); return false;
 }
 
 function mkPlayer(name, deckList, isAI){
@@ -92,7 +92,7 @@ async function beginTurn(){
   if(s.turn===1 && H.cutin) setTimeout(()=>H.cutin("start"), 1750);
   pl.normalUsed = false;
   pl.monsters.forEach(m=>{ if(m){ m.attacked=false; m.changed=false; } });
-  H.render(); H.hint(`دور ${pl.name} — مرحلة السحب`);
+  H.render();   /* v58: مفيش سطر دور على شريط الخلفية — الـHUD والرِيل بيقولوا الدور */
   log(`── دور ${s.turn}: ${pl.name} ──`, "hl");
   await H.sleep(260);
 
@@ -115,7 +115,7 @@ async function beginTurn(){
   await phaseTo("main1");
   H.announce && H.announce("المرحلة الرئيسية ١");
   H.render();
-  if(pl.isAI) aiTurn(); else H.hint("المرحلة الرئيسية ١: استدعِ، فعّل، أو انتقل للقتال.");
+  if(pl.isAI) aiTurn(); else H.hint("استدعِ، فعّل، أو انتقل للقتال.");
 }
 
 async function drawCard(pl, n){
@@ -902,14 +902,14 @@ async function nextPhase(){
     await phaseTo("battle");
     H.announce && H.announce("مرحلة القتال");
     log("← مرحلة القتال.", null);
-    H.hint("مرحلة القتال: اسحب وحشاً نحو وحش الخصم للهجوم.");
+    H.hint("اسحب وحشاً نحو وحش الخصم للهجوم.");
     H.render(); H.sfx("set"); return;
   }
   if(s.phase==="battle"){
     await phaseTo("main2");
     H.announce && H.announce("المرحلة الرئيسية ٢");
     log("← المرحلة الرئيسية ٢.", null);
-    H.hint("المرحلة الرئيسية ٢: يمكنك الاستدعاء أو التفعيل ثم إنهاء الدور.");
+    H.hint("يمكنك الاستدعاء أو التفعيل ثم إنهاء الدور.");
     H.render(); H.sfx("set"); return;
   }
   if(s.phase==="main2"){ await endTurn(); return; }

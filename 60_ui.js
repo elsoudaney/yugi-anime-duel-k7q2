@@ -522,6 +522,7 @@ function fit(force){
     root.style.setProperty("--cw", Math.max(20,(615*k - 4*gap)/5)+"px");
     root.style.setProperty("--zh", Math.max(18,(472*k - 4*gap)/4)+"px");
     root.style.setProperty("--hcw", (140*k)+"px");
+    root.style.setProperty("--hn", String((GS.st && GS.st.players && GS.st.players[0] && GS.st.players[0].hand.length) || 5));
     return;
   }
   const acs = getComputedStyle(arena);
@@ -829,6 +830,7 @@ function renderPanes(){
   const fh = $("#foehand");
   if(fh){
     const n = GS.st.players[1-GS.st.active].hand.length;
+    fh.style.setProperty("--fhn", String(Math.max(1,n)));
     fh.innerHTML = new Array(n).fill("<i></i>").join("");
     fanLayout(fh, [...fh.querySelectorAll("i")], 1);
   }
@@ -1314,7 +1316,7 @@ async function doAttack(zi, ti){
 async function goBattle(){
   const s = GS.st;
   s.phase = "battle";
-  setHint("مرحلة القتال: اختر وحشاً ثم اضغط هجوم");
+  setHint("اختر وحشاً ثم اضغط هجوم");
   render();
 }
 
@@ -2301,7 +2303,7 @@ document.addEventListener("pointercancel", hideCurTip, true);
 /* ================================================================================
    v47 — شريط «فيه نسخة جديدة» + سطر النسخة
    ================================================================================ */
-const BUILD_VER = "v57";
+const BUILD_VER = "v59";
 window.__BUILD = BUILD_VER;
 function showUpdateBar(){
   if(document.getElementById("updbar")) return;

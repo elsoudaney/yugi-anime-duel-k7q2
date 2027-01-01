@@ -1483,6 +1483,29 @@ html body .card>.stats>b.t{position:absolute !important;left:6% !important;right
 /* v56d: اليد كاملة جوّه صندوق اللوحة — الصف بيبدأ فوق الحرف بمقاس الكارت */
 #duel .handzone{top:calc(var(--oy) + var(--k) * 502) !important;bottom:auto !important}
 #duel .handzone .hand .card{width:calc(var(--k) * 140) !important;height:calc(var(--k) * 203) !important}
+/* ===== v58: اليد والخصم من صندوق اللوحة نفسه — مفيش مقاسات شاشة ===== */
+#duel .handzone{left:calc(var(--ox) + var(--k) * 228) !important;right:auto !important;
+  width:calc(var(--k) * 922) !important;top:calc(var(--oy) + var(--k) * 502) !important;bottom:auto !important;
+  padding:0 !important;overflow:visible !important}
+#duel .handzone .hand{position:absolute !important;left:0 !important;right:0 !important;top:0 !important;
+  width:auto !important;margin:0 !important;padding:0 !important;display:flex !important;
+  justify-content:center !important;align-items:flex-end !important;gap:calc(var(--k) * 4) !important;
+  transform:none !important;height:calc(var(--k) * 203) !important;overflow:visible !important}
+#duel .handzone .hand .card{width:min(calc(var(--k) * 140), calc((100% - (var(--hn,5) - 1) * var(--k) * 4) / var(--hn,5))) !important;
+  height:auto !important;aspect-ratio:140/203 !important;flex:0 0 auto !important;transform:none !important}
+#duel .handzone .hint{position:absolute !important;left:0 !important;right:0 !important;
+  top:calc(var(--k) * -22) !important;padding:0 !important}
+#duel .foehand{position:fixed !important;top:calc(var(--oy) + var(--k) * 8) !important;
+  left:calc(var(--ox) + var(--k) * 228) !important;right:auto !important;
+  width:calc(var(--k) * 922) !important;transform:none !important;margin:0 !important;
+  justify-content:center !important;gap:calc(var(--k) * 3) !important;overflow:visible !important}
+/* ===== v59: يد الخصم = ظهور صغيرة في الشريط العلوي جوّه صندوق اللوحة — مش فوق أي خانة ===== */
+#duel .foehand{top:calc(var(--oy) + var(--k) * 6) !important;left:calc(var(--ox) + var(--k) * 228) !important;
+  width:calc(var(--k) * 1052) !important;height:calc(var(--k) * 92) !important;
+  transform:none !important;margin:0 !important;display:flex !important;justify-content:center !important;
+  align-items:flex-start !important;gap:calc(var(--k) * 4) !important;overflow:visible !important}
+#duel .foehand i{width:min(calc(var(--k) * 63), calc((100% - (var(--fhn,5) - 1) * var(--k) * 4) / var(--fhn,5))) !important;
+  height:auto !important;aspect-ratio:63/91 !important;flex:0 0 auto !important;transform:none !important}
 </style>
 </head>
 <body>
@@ -1524,7 +1547,7 @@ html body .card>.stats>b.t{position:absolute !important;left:6% !important;right
         <div class="shead-d">كل قواعد المبارزة في شاشة واحدة</div>
       </div>
     </header>
-    <div class="scrollpad"><div class="tutbody" id="tutorial-sheet"></div><div class="verline">النسخة v57 · yugi-duel-v57</div></div>
+    <div class="scrollpad"><div class="tutbody" id="tutorial-sheet"></div><div class="verline">النسخة v59 · yugi-duel-v59</div></div>
   </section>
 
   <!-- ============ مبارزة (إعداد) ============ -->
@@ -2250,7 +2273,7 @@ function isMainPhase(){ const p = GS.st && GS.st.phase; return p==="main1" || p=
 function phaseGuard(pl){
   if(pl && pl.isAI) return true;
   if(isMainPhase()) return true;
-  H.hint("هذا الفعل مسموح في المرحلة الرئيسية فقط."); return false;
+  H.hint("الفعل ده مش متاح دلوقتي."); return false;
 }
 
 function mkPlayer(name, deckList, isAI){
@@ -2321,7 +2344,7 @@ async function beginTurn(){
   if(s.turn===1 && H.cutin) setTimeout(()=>H.cutin("start"), 1750);
   pl.normalUsed = false;
   pl.monsters.forEach(m=>{ if(m){ m.attacked=false; m.changed=false; } });
-  H.render(); H.hint(`دور ${pl.name} — مرحلة السحب`);
+  H.render();   /* v58: مفيش سطر دور على شريط الخلفية — الـHUD والرِيل بيقولوا الدور */
   log(`── دور ${s.turn}: ${pl.name} ──`, "hl");
   await H.sleep(260);
 
@@ -2344,7 +2367,7 @@ async function beginTurn(){
   await phaseTo("main1");
   H.announce && H.announce("المرحلة الرئيسية ١");
   H.render();
-  if(pl.isAI) aiTurn(); else H.hint("المرحلة الرئيسية ١: استدعِ، فعّل، أو انتقل للقتال.");
+  if(pl.isAI) aiTurn(); else H.hint("استدعِ، فعّل، أو انتقل للقتال.");
 }
 
 async function drawCard(pl, n){
@@ -3131,14 +3154,14 @@ async function nextPhase(){
     await phaseTo("battle");
     H.announce && H.announce("مرحلة القتال");
     log("← مرحلة القتال.", null);
-    H.hint("مرحلة القتال: اسحب وحشاً نحو وحش الخصم للهجوم.");
+    H.hint("اسحب وحشاً نحو وحش الخصم للهجوم.");
     H.render(); H.sfx("set"); return;
   }
   if(s.phase==="battle"){
     await phaseTo("main2");
     H.announce && H.announce("المرحلة الرئيسية ٢");
     log("← المرحلة الرئيسية ٢.", null);
-    H.hint("المرحلة الرئيسية ٢: يمكنك الاستدعاء أو التفعيل ثم إنهاء الدور.");
+    H.hint("يمكنك الاستدعاء أو التفعيل ثم إنهاء الدور.");
     H.render(); H.sfx("set"); return;
   }
   if(s.phase==="main2"){ await endTurn(); return; }
@@ -3996,6 +4019,7 @@ function fit(force){
     root.style.setProperty("--cw", Math.max(20,(615*k - 4*gap)/5)+"px");
     root.style.setProperty("--zh", Math.max(18,(472*k - 4*gap)/4)+"px");
     root.style.setProperty("--hcw", (140*k)+"px");
+    root.style.setProperty("--hn", String((GS.st && GS.st.players && GS.st.players[0] && GS.st.players[0].hand.length) || 5));
     return;
   }
   const acs = getComputedStyle(arena);
@@ -4303,6 +4327,7 @@ function renderPanes(){
   const fh = $("#foehand");
   if(fh){
     const n = GS.st.players[1-GS.st.active].hand.length;
+    fh.style.setProperty("--fhn", String(Math.max(1,n)));
     fh.innerHTML = new Array(n).fill("<i></i>").join("");
     fanLayout(fh, [...fh.querySelectorAll("i")], 1);
   }
@@ -4788,7 +4813,7 @@ async function doAttack(zi, ti){
 async function goBattle(){
   const s = GS.st;
   s.phase = "battle";
-  setHint("مرحلة القتال: اختر وحشاً ثم اضغط هجوم");
+  setHint("اختر وحشاً ثم اضغط هجوم");
   render();
 }
 
@@ -5775,7 +5800,7 @@ document.addEventListener("pointercancel", hideCurTip, true);
 /* ================================================================================
    v47 — شريط «فيه نسخة جديدة» + سطر النسخة
    ================================================================================ */
-const BUILD_VER = "v57";
+const BUILD_VER = "v59";
 window.__BUILD = BUILD_VER;
 function showUpdateBar(){
   if(document.getElementById("updbar")) return;
