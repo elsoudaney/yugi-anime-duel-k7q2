@@ -5,6 +5,8 @@ const el = (t,c,h)=>{ const d=document.createElement(t); if(c)d.className=c; if(
 const esc = s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
 
 const UI = { sel:null, targetReq:null, tribute:null, zoomCard:null, sound:true, handSetUid:null, dragActive:false };
+/* v37: تخطيط المسرح (1280×720 متمركز) للديسكتوب وللموبايل بالعرض — البورتريه اتشال */
+const STAGEQ = "(min-width:901px), (max-width:900px) and (orientation:landscape)";
 let TOUCH_MODE = !!(navigator.maxTouchPoints > 0 && !(window.matchMedia && window.matchMedia("(any-pointer:fine)").matches));
 function setTouchMode(v){
   if(TOUCH_MODE === v) return;
@@ -312,6 +314,7 @@ function wireHandCard(el, idx, pl, interactive){
     const co = document.getElementById("actCallout");
     if(co && co.classList.contains("on")) calloutSet(t);
     setHint(`الفعل: ${t} — اضغط الكارت لتنفيذه`);
+    if(typeof setCardCursor === "function") setCardCursor(el, cardCursorState(el));
   });
   el.addEventListener("dblclick", ev=>{ ev.preventDefault(); if(interactive) showZoom(pl.hand[idx]); });
 }
@@ -447,7 +450,7 @@ function fit(){
   const arena = $(".arena");
   if(!arena) return;
   const bd = $(".board");
-  const wideQ = window.matchMedia("(min-width:901px)").matches;
+  const wideQ = window.matchMedia(STAGEQ).matches;
   const root = document.documentElement;
   if(wideQ){
     // v30: الديسكتوب كله محسوب من مرجع 1280×720 → الملعب 623×504 وخمس أعمدة بعرضه
@@ -478,7 +481,7 @@ function fit(){
   const hcw = wideQ ? Math.min(handW/need, window.innerWidth*0.093, 168) : Math.min(handW/need, 170);
   root.style.setProperty("--hcw", hcw+"px");
   const midH = 24;
-  const wide = window.matchMedia("(min-width:901px)").matches;
+  const wide = window.matchMedia(STAGEQ).matches;
   const cols = 7;
   const availW = W - gap*(cols-1);
   const availH = H - midH - gap*3;
@@ -606,16 +609,40 @@ function renderHUD(){
 }
 
 /* توزيع اليد على شكل مروحة: دوران بسيط لكل كارت، الوسط أعلى من الطرفين، والحواف متراكبة */
+// v37: يد الخصم صف مستقيم مفرود — مفيش دوران ولا تراكب (زي الـ POC)
+function flatRow(zone, items){
+  const n = items.length;
+  const GAP = 3;
+  items.forEach(c=>{
+    c.style.width=""; c.style.height=""; c.style.marginInlineStart="0px";
+    c.style.setProperty("--a","0deg"); c.style.setProperty("--y","0px");
+  });
+  let cw = items[0].offsetWidth || 80;
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const wide = window.matchMedia(STAGEQ).matches;
+  const k = wide ? Math.min(vw/1280, vh/720) : 0;
+  const ox = wide ? (vw - k*1280)/2 : 0;
+  const centerX = wide ? ox + k*838.5 : vw/2;      // نص الملعب على المسرح
+  const budget = Math.max(120, 2*Math.min(centerX, vw-centerX) - 16);
+  if(n*cw + (n-1)*GAP > budget){                   // ما يخرجش برة الشاشة
+    cw = Math.max(16, (budget - (n-1)*GAP)/n);
+    items.forEach(c=>{ c.style.width=cw.toFixed(1)+"px"; c.style.height=(cw*1.45).toFixed(1)+"px"; });
+  }
+  items.forEach((c,i)=>c.style.setProperty("--z", String(10+i)));
+  zone.style.top = (-(cw*1.45*0.70)).toFixed(1) + "px";   // نفس إخفاء 70% فوق حرف الشاشة
+}
+
 function fanLayout(zone, items, dir){
   const n = items.length;
   if(!n) return;
   const top = dir === 1;                       // مروحة الخصم (فوق) — معكوسة
+  if(top){ flatRow(zone, items); return; }
   const cw = items[0].offsetWidth || 80;
   const ch = items[0].offsetHeight || cw*1.45;
-  const avail = Math.max(160, zone.clientWidth - 8 - (window.matchMedia("(min-width:901px)").matches ? 0 : 36));
-  const wideScr = window.matchMedia("(min-width:901px)").matches;
+  const avail = Math.max(160, zone.clientWidth - 8 - (window.matchMedia(STAGEQ).matches ? 0 : 36));
+  const wideScr = window.matchMedia(STAGEQ).matches;
   const A = Math.min(wideScr ? 14 : 10, 4 + n*1.0);           // أقصى زاوية دوران
-  let step = cw * (window.matchMedia("(min-width:901px)").matches ? 0.99 : 0.80);   // ديسكتوب: كروت جنب بعض زي POC
+  let step = cw * (window.matchMedia(STAGEQ).matches ? 0.99 : 0.80);   // ديسكتوب: كروت جنب بعض زي POC
   if(n > 1){
     const fit = (avail - cw) / (n - 1);
     if(fit < step) step = Math.max(cw*0.55, fit);
@@ -778,7 +805,7 @@ function renderActions(){
   }
   if(!sel){
     // v30: على الديسكتوب مفيش زر طاير — الدور بيتقدم من عمود المراحل نفسه
-    if(canAdvancePhase() && !window.matchMedia("(min-width:901px)").matches){
+    if(canAdvancePhase() && !window.matchMedia(STAGEQ).matches){
       const lbl = s.phase==="main1" ? "إلى مرحلة القتال" : (s.phase==="battle" ? "إلى الرئيسية ٢" : "إنهاء الدور");
       add(lbl, ()=>{ nextPhase().catch(showError); }, "pri");
     }
@@ -1928,3 +1955,101 @@ document.addEventListener("DOMContentLoaded", ()=>{
     lastTap = now;
   }, {passive:false});
 });
+
+/* ================================================================================
+   v37 — مؤشر السياق: المؤشر بيقول إيه اللي ينفع تعمله بالكارت اللي تحته
+   أربع حالات: summon / special-summon / activate / set
+   الأولوية: summon → special-summon → activate → set
+   كلها من شروط المحرك نفسها، ولو مفيش فعل متاح بيرجع للمؤشر العادي.
+   ================================================================================ */
+const SP_SUMMON_EFF = { fusion:1, revive:1 };   // تعاليم بتعمل استدعاء خاص للوحش
+
+function isSpecialSummonSpell(card){ return !!(card && card.eff && SP_SUMMON_EFF[card.eff]); }
+
+/* استدعاء خاص لوحش في اليد — مربوط بدالة المحرك لو موجودت، وإلا بعلامة على الكارت */
+function canSpecialSummon(pl, card){
+  if(!card || card.type!=="monster") return false;
+  if(typeof canSpecialSummonFromHand === "function") return !!canSpecialSummonFromHand(pl, card);
+  return !!card.spSummon;
+}
+
+/* وحش مكشوف على الأرض وعنده تأثير ينفع يتفعّل دلوقتي */
+function canActivateMonsterEffect(pl, zi){
+  const m = pl.monsters[zi];
+  if(!m || m.faceDown || !m.card) return false;
+  const c = m.card;
+  if(!c.eff) return false;                        // الوحوش العادية ملهاش تأثير
+  if(typeof canUseMonsterEffect === "function") return !!canUseMonsterEffect(pl, c, zi);
+  return true;
+}
+
+function cardCursorState(el){
+  const s = GS.st;
+  if(!s || s.over || GS.busy) return "";
+  if(UI.targetReq || UI.tribute) return "";
+  const pl = s.players[s.active];
+  if(!pl || pl.isAI || !el) return "";
+
+  const handEl = el.closest(".hand .card");
+  if(handEl){
+    const card = pl.hand[+handEl.dataset.hand];
+    if(!card) return "";
+    const setMode = !!(card.uid && UI.handSetUid === card.uid);
+    const main = isMainPhase();
+    if(card.type==="monster"){
+      const canPlace = main && canNormalSummon(pl) && tributesNeeded(card.lvl) <= monsterCount(pl);
+      if(!setMode && canPlace) return "summon";           // 1
+      if(!setMode && main && canSpecialSummon(pl, card)) return "special-summon"; // 2
+      if(canPlace) return "set";                          // 3 (التبديل بالزر الأيمن)
+      return "";
+    }
+    if(card.type==="spell"){
+      if(!setMode && main && canActivateFromHand(pl, card)){
+        return isSpecialSummonSpell(card) ? "special-summon" : "activate";
+      }
+      if(main && freeSpell(pl) >= 0) return "set";
+      return "";
+    }
+    if(card.type==="trap"){
+      if(main && freeSpell(pl) >= 0) return "set";
+      return "";
+    }
+    return "";
+  }
+
+  const slot = el.closest("#duel .slot");
+  if(!slot) return "";
+  const plIdx = slot.dataset.side === "me" ? 0 : 1;
+  if(plIdx !== s.active) return "";
+  const zi = +slot.dataset.zi;
+  if(slot.dataset.type === "mon"){
+    return canActivateMonsterEffect(pl, zi) ? "activate" : "";
+  }
+  if(slot.dataset.type === "spl"){
+    const z = pl.spells[zi];
+    if(!z || !z.faceDown || !z.card) return "";
+    // نفس شرط المحرك في activateSet: الفخ الموضوع هذا الدور ما يتفعّلش
+    if(z.card.type==="trap" && z.setTurn >= s.turn) return "";
+    return "activate";
+  }
+  return "";
+}
+
+function setCardCursor(card, state){
+  if(!card) return;
+  if(state) card.dataset.cursor = state;
+  else if(card.dataset.cursor) delete card.dataset.cursor;
+}
+
+function syncCursorAt(target){
+  if(!GS.st || !target || !target.closest) return;
+  const handCard = target.closest(".hand .card");
+  if(handCard){ setCardCursor(handCard, cardCursorState(handCard)); return; }
+  const slot = target.closest("#duel .slot");
+  if(slot){
+    const card = slot.querySelector(".card");
+    if(card) setCardCursor(card, cardCursorState(slot));
+  }
+}
+["pointerover","pointermove"].forEach(ev=>
+  document.addEventListener(ev, e=>syncCursorAt(e.target), true));
