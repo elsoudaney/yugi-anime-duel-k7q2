@@ -1085,6 +1085,29 @@ html .hand .card.act:hover{transform:rotate(0deg) translateY(calc(var(--hcw)*-.6
     border:0;color:#20180a;text-shadow:none;
     box-shadow:0 0 0 1px rgba(246,223,174,.5),0 0 18px rgba(227,189,114,.5)}
 }
+
+/* ================================================================================
+   v33 — لوحة خلفية القائمة الرئيسية (bg-menu.jpg)
+   نفس معالجة لوحة المبارزة: نفس التبهيت ونفس الفينييت اللي بيخلص في نفس الأسود،
+   عشان الشاشتين يبقوا لعبة واحدة. الصورة بتتغطى (cover) فالعواميد تفضل على
+   الحواف والجعران في النص على أي مقاس شاشة.
+   ================================================================================ */
+.menubg{display:none}
+#menu .menubg{display:block;position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:url("bg-menu.jpg") center center / cover no-repeat;
+  filter:brightness(.84) saturate(.92)}
+#menu .menubg:after{content:"";position:absolute;inset:0;
+  background:
+    radial-gradient(58% 26% at 50% 6%,rgba(7,5,13,.78),transparent 72%),
+    radial-gradient(66% 20% at 50% 96%,rgba(7,5,13,.8),transparent 74%);
+  box-shadow:inset 0 0 90px 34px rgba(7,5,13,.78)}
+@media (max-width:900px){
+  #menu .menubg{background-position:center top;filter:brightness(.55) saturate(.85)}
+  #menu .menubg:after{background:
+    radial-gradient(130% 34% at 50% 25%,rgba(6,4,11,.94),rgba(6,4,11,.55) 62%,transparent 84%),
+    radial-gradient(110% 30% at 50% 97%,rgba(6,4,11,.9),transparent 80%);
+    box-shadow:inset 0 0 70px 26px rgba(7,5,13,.88)}
+}
 </style>
 </head>
 <body>
@@ -1093,6 +1116,7 @@ html .hand .card.act:hover{transform:rotate(0deg) translateY(calc(var(--hcw)*-.6
   <!-- ============ القائمة الرئيسية ============ -->
   <section id="menu" class="screen on">
     <div class="bgfx"></div>
+    <div class="menubg" id="menubg"></div>
     <div class="menu-wrap">
       <div class="logo">مبارزة يوجي وكايبا</div>
       <div class="sub">مبارزة كروت بقواعد الأنمي · 8000 نقطة حياة · تضحيات ودمج وفخاخ</div>
