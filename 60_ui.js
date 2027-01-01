@@ -449,6 +449,16 @@ function fit(){
   const bd = $(".board");
   const wideQ = window.matchMedia("(min-width:901px)").matches;
   const root = document.documentElement;
+  if(wideQ){
+    // v30: الديسكتوب كله محسوب من مرجع 1280×720 → الملعب 623×504 وخمس أعمدة بعرضه
+    const k = Math.min(window.innerWidth/1280, window.innerHeight/720);
+    const gap = Math.max(3, Math.round(3.2*k));
+    root.style.setProperty("--gap", gap+"px");
+    root.style.setProperty("--cw", Math.max(20,(615*k - 4*gap)/5)+"px");
+    root.style.setProperty("--zh", Math.max(18,(472*k - 4*gap)/4)+"px");
+    root.style.setProperty("--hcw", (140*k)+"px");
+    return;
+  }
   const acs = getComputedStyle(arena);
   const bcs = bd ? getComputedStyle(bd) : null;
   const padW = parseFloat(acs.paddingLeft)+parseFloat(acs.paddingRight) + (bcs?parseFloat(bcs.paddingLeft)+parseFloat(bcs.paddingRight):0);
@@ -530,18 +540,20 @@ function renderSide(plIdx){
     slot.dataset.act = (plIdx===GS.st.active && !GS.st.over) ? "1" : "0";
   }
   // ميدان
-  const fs = document.querySelector(`.slot[data-side="${side}"][data-type="fs"]`);
-  if(fs){
+  document.querySelectorAll(`.slot[data-side="${side}"][data-type="fs"]`).forEach(fs=>{
     fs.className = "slot fs";
     fs.innerHTML = pl.field ? cardHTML(pl.field.card, {}) : "";
-  }
+  });
   // مجموعات
-  const dk = document.querySelector(`.pile[data-side="${side}"][data-pile="deck"]`);
-  if(dk) dk.innerHTML = `مجموعة<span class="n">${pl.deck.length}</span>`;
-  const gy = document.querySelector(`.pile[data-side="${side}"][data-pile="gy"]`);
-  if(gy){ gy.innerHTML = `مقبرة<span class="n">${pl.gy.length}</span>`; gy.classList.add("gy"); }
-  const ex = document.querySelector(`.pile[data-side="${side}"][data-pile="extra"]`);
-  if(ex){ ex.innerHTML = `إضافي<span class="n">0</span>`; ex.classList.add("extra"); }
+  document.querySelectorAll(`.pile[data-side="${side}"][data-pile="deck"]`).forEach(dk=>{
+    dk.innerHTML = `مجموعة<span class="n">${pl.deck.length}</span>`;
+  });
+  document.querySelectorAll(`.pile[data-side="${side}"][data-pile="gy"]`).forEach(gy=>{
+    gy.innerHTML = `مقبرة<span class="n">${pl.gy.length}</span>`; gy.classList.add("gy");
+  });
+  document.querySelectorAll(`.pile[data-side="${side}"][data-pile="extra"]`).forEach(ex=>{
+    ex.innerHTML = `إضافي<span class="n">0</span>`; ex.classList.add("extra");
+  });
 }
 
 function renderHUD(){
@@ -602,7 +614,7 @@ function fanLayout(zone, items, dir){
   const avail = Math.max(160, zone.clientWidth - 8 - (window.matchMedia("(min-width:901px)").matches ? 0 : 36));
   const wideScr = window.matchMedia("(min-width:901px)").matches;
   const A = Math.min(wideScr ? 14 : 10, 4 + n*1.0);           // أقصى زاوية دوران
-  let step = cw * 0.80;                                        // تراكب ثابت ~20%
+  let step = cw * (window.matchMedia("(min-width:901px)").matches ? 0.99 : 0.80);   // ديسكتوب: كروت جنب بعض زي POC
   if(n > 1){
     const fit = (avail - cw) / (n - 1);
     if(fit < step) step = Math.max(cw*0.55, fit);
@@ -764,7 +776,8 @@ function renderActions(){
     bar.appendChild(x);
   }
   if(!sel){
-    if(canAdvancePhase()){
+    // v30: على الديسكتوب مفيش زر طاير — الدور بيتقدم من عمود المراحل نفسه
+    if(canAdvancePhase() && !window.matchMedia("(min-width:901px)").matches){
       const lbl = s.phase==="main1" ? "إلى مرحلة القتال" : (s.phase==="battle" ? "إلى الرئيسية ٢" : "إنهاء الدور");
       add(lbl, ()=>{ nextPhase().catch(showError); }, "pri");
     }
@@ -1778,6 +1791,46 @@ function initBoard(){
   };
   build("opp", $(".half.opp"));
   build("me", $(".half.me"));
+  buildStrips();
+}
+
+/* v30: نسخة تانية من المجموعة/المقبرة/الميدان في شرايط جنب الملعب (ديسكتوب).
+   اللوحة بتاعت الموبايل بتفضل زي ما هي، والشرايط مخفية تحت 901px. */
+function buildStrips(){
+  const mkPile = (side, kind, label, cls)=>{
+    const d = document.createElement("div");
+    d.className = "pile" + (cls ? " " + cls : "");
+    d.dataset.side = side; d.dataset.pile = kind;
+    d.innerHTML = label + '<span class="n">0</span>';
+    return d;
+  };
+  const mkFs = (side)=>{
+    const d = document.createElement("div");
+    d.className = "slot fs";
+    d.dataset.side = side; d.dataset.type = "fs"; d.dataset.zi = "0"; d.dataset.label = "ميدان";
+    d.addEventListener("click", ()=>{
+      const pl = GS.st && GS.st.players[side==="me" ? 0 : 1];
+      if(pl && pl.field) showZoom(pl.field.card);
+    });
+    return d;
+  };
+  const row = (a, b)=>{
+    const r = document.createElement("div");
+    r.className = "srow";
+    r.appendChild(a); r.appendChild(b);
+    return r;
+  };
+  const L = $("#stripl"), R = $("#stripr");
+  if(L){
+    L.innerHTML = "";
+    L.appendChild(row(mkFs("opp"), mkPile("opp","extra","إضافي","extra")));
+    L.appendChild(row(mkFs("me"),  mkPile("me","extra","إضافي","extra")));
+  }
+  if(R){
+    R.innerHTML = "";
+    R.appendChild(row(mkPile("opp","deck","مجموعة"), mkPile("opp","gy","مقبرة","gy")));
+    R.appendChild(row(mkPile("me","deck","مجموعة"),  mkPile("me","gy","مقبرة","gy")));
+  }
 }
 
 function showError(e){

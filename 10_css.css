@@ -898,3 +898,102 @@ html .hand .card.act:hover{transform:rotate(0deg) translateY(calc(var(--hcw)*-.6
   .bdatabody .bcard{width:min(60%,170px)}
   .bgrid{grid-template-columns:repeat(auto-fill,minmax(52px,1fr))}
 }
+
+/* ================================================================================
+   v30 — تخطيط شاشة المبارزة على مقاس Power of Chaos (مرجع 1280×720)
+   كل المقاسات = رقم POC × --k   (‏--k = 1px عند 1280×720، وبيكبر/يصغر مع الشاشة)
+   --ox = إزاحة التمركز الأفقي لو الشاشة أعرض من نسبة 16:9
+   الموبايل (أقل من 901px) مالوش دعوة بأي حاجة هنا.
+   ================================================================================ */
+.strip{display:none}
+
+@media (min-width:901px){
+  #duel{--k:min(calc(100vw / 1280),calc(100vh / 720));--ox:calc((100vw - var(--k) * 1280) / 2);--oy:calc((100vh - var(--k) * 720) / 2)}
+
+  /* ---------- شبكة الشاشة: عمود الكارت | المراحل | شريط شمال | الملعب | شريط يمين ---------- */
+  #duel .playfield{
+    display:grid;column-gap:0;row-gap:0;padding:var(--oy) 0 0 var(--ox);justify-content:start;
+    grid-template-columns:
+      calc(var(--k) * 339) calc(var(--k) * 3) calc(var(--k) * 63) calc(var(--k) * 20)
+      calc(var(--k) * 98) calc(var(--k) * 4) calc(var(--k) * 623) calc(var(--k) * 28)
+      calc(var(--k) * 81) calc(var(--k) * 21);
+  }
+  #duel .playfield .rail{grid-column:1;grid-row:1;width:auto;padding:0;gap:0;justify-content:flex-start}
+  #duel .playfield .phaserail{grid-column:3;grid-row:1;width:auto;height:100%;
+    padding:calc(var(--k) * 82) 0 calc(var(--k) * 81);justify-content:space-between;gap:0}
+  #duel .strip.stripl{grid-column:5;grid-row:1}
+  #duel .playfield .arena{grid-column:7;grid-row:1;padding:calc(var(--k) * 104) 0 0;align-items:flex-start}
+  #duel .strip.stripr{grid-column:9;grid-row:1}
+
+  /* ---------- 1) عمود الكارت: نقاط الحياة بعرض العمود + كارت المعاينة + نص التأثير ---------- */
+  #duel .rail .hud{width:100%;height:calc(var(--k) * 73);padding:calc(var(--k) * 4) calc(var(--k) * 8);
+    grid-template-columns:auto 1fr;grid-template-areas:"em lp" "nm pi";
+    gap:calc(var(--k) * 2) calc(var(--k) * 6);align-items:center}
+  #duel .rail .hud .emblem{width:calc(var(--k) * 34);height:calc(var(--k) * 34);font-size:calc(var(--k) * 15)}
+  #duel .rail .hud .lpnum{font-size:calc(var(--k) * 21);text-align:right;line-height:1}
+  #duel .rail .hud .lpbar{height:calc(var(--k) * 7)}
+  #duel .rail .hud .pname{font-size:calc(var(--k) * 10);text-align:right;line-height:1}
+  #duel .rail .hud .pills{justify-content:flex-start;gap:calc(var(--k) * 4);flex-wrap:nowrap}
+  #duel .rail .hud .pill{font-size:calc(var(--k) * 9.5);padding:calc(var(--k) * 1) calc(var(--k) * 5)}
+  #duel .playfield .rail .pane-card{flex:1 1 auto;min-height:0;padding:0;
+    display:flex;flex-direction:column;align-items:center}
+  #duel .playfield .rail .pane-card .cpv{width:calc(var(--k) * 306);height:calc(var(--k) * 346);aspect-ratio:auto;
+    max-width:none;margin:calc(var(--k) * 3) auto 0;flex:0 0 auto}
+  #duel .playfield .rail .pane-card .cdesc{margin:calc(var(--k) * 6) 0 0;width:100%;max-width:none;
+    height:calc(var(--k) * 202);max-height:none;overflow:auto;padding:0 calc(var(--k) * 12);
+    font-size:calc(var(--k) * 12.5);line-height:1.55;text-align:right}
+
+  /* ---------- 2) عمود المراحل: 63px، من 82 لـ 639، ستة أزرار 65px ---------- */
+  html #duel .phaserail .ph{flex:0 0 auto;height:calc(var(--k) * 65);min-height:0;
+    border-radius:calc(var(--k) * 9);gap:calc(var(--k) * 2)}
+  html #duel .phaserail .ph b{font-size:calc(var(--k) * 15)}
+  html #duel .phaserail .ph i{font-size:calc(var(--k) * 9)}
+
+  /* ---------- 3+4) الملعب: 527→1150، من 104، ارتفاع 504، خمس أعمدة بعرض الملعب ---------- */
+  html #duel .board{width:100%;height:calc(var(--k) * 504);max-height:none;align-self:flex-start;
+    padding:calc(var(--k) * 4);border-radius:calc(var(--k) * 14);justify-content:flex-start}
+  html #duel .half{grid-template-columns:0 repeat(5,1fr) 0;grid-template-rows:repeat(2,var(--zh));
+    gap:var(--gap);background:none}
+  html #duel .half>.pile,html #duel .half>.slot.fs{display:none}
+  html #duel .mid{height:calc(var(--k) * 24);min-height:0}
+
+  /* ---------- 5) شرايط المجموعة/المقبرة/الميدان جانب الملعب ---------- */
+  #duel .strip{display:grid;grid-template-rows:1fr 1fr;align-items:center;justify-items:center;
+    padding:calc(var(--k) * 104) 0 calc(var(--k) * 112)}
+  #duel .strip .srow{display:flex;align-items:center;justify-content:center;gap:calc(var(--k) * 2)}
+  #duel .strip.stripl .srow{width:calc(var(--k) * 98)}
+  #duel .strip.stripr .srow{width:calc(var(--k) * 81)}
+  #duel .strip .pile{position:relative;flex:0 0 auto;width:calc(var(--k) * 44);height:calc(var(--k) * 64);
+    border-radius:calc(var(--k) * 5);font-size:0;display:grid;place-items:center;overflow:hidden}
+  #duel .strip.stripr .pile{width:calc(var(--k) * 38)}
+  #duel .strip .pile .n{position:absolute;left:0;right:0;bottom:calc(var(--k) * 1);
+    font-size:calc(var(--k) * 10);line-height:1;text-align:center}
+  #duel .strip .slot.fs{position:relative;flex:0 0 auto;width:calc(var(--k) * 44);height:calc(var(--k) * 64);
+    border-radius:calc(var(--k) * 5);overflow:hidden}
+  #duel .strip .slot.fs .card{position:absolute;inset:0;top:0;left:0;width:100%;height:100%;transform:none}
+  #duel .strip .slot.fs .card.act:hover,#duel .strip .slot.fs .card.sel{transform:none}
+
+  /* ---------- 7) يد اللاعب: كروت من y=630، ظهور 90px ---------- */
+  #duel .handzone{position:absolute;left:0;right:0;top:calc(var(--oy) + var(--k) * 630);bottom:auto;padding:0;
+    z-index:40;pointer-events:none}
+  #duel .handzone .hand{position:absolute;left:calc(var(--ox) + var(--k) * 448.5);top:0;margin:0;
+    width:calc(var(--k) * 780);height:calc(var(--k) * 197);justify-content:center;overflow:visible;pointer-events:auto}
+  #duel .handzone .hand .card{width:calc(var(--k) * 140);height:calc(var(--k) * 203)}
+  #duel .handzone .hint{position:absolute;left:0;right:0;top:calc(var(--k) * -21);padding:0;pointer-events:none}
+
+  /* ---------- 8) يد الخصم: 137px للكارت، متمركزة على الملعب، 70% مستخبية ---------- */
+  #duel .foehand{--fhw:calc(var(--k) * 137);margin-top:var(--oy);left:calc(var(--ox) + var(--k) * 607.5);
+    width:calc(var(--k) * 462);transform:none;justify-content:center}
+
+  /* أزرار الأفعال (هجوم/تفاصيل/تضحية) برة الملعب على اليمين، مش فوق الخانات */
+  #duel .arena .actions{left:calc(100% + var(--k) * 4);right:auto;bottom:auto;top:calc(var(--k) * 300);
+    width:calc(var(--k) * 126);max-width:none;flex-direction:column;align-items:stretch;
+    gap:calc(var(--k) * 4);padding:calc(var(--k) * 5)}
+  #duel .arena .actions .act-btn{width:100%;font-size:calc(var(--k) * 11);
+    padding:calc(var(--k) * 5) calc(var(--k) * 6);white-space:normal;line-height:1.2}
+
+  /* ---------- 9) زر إنهاء الدور الطاير اتشال: المراحل نفسها بتقدّم الدور ---------- */
+  #duel .arena .actions:empty{display:none}
+  #duel .onbtn{left:auto;right:calc(var(--k) * -125);top:calc(var(--k) * 34);transform:none;
+    width:calc(var(--k) * 40);height:calc(var(--k) * 40);font-size:calc(var(--k) * 12)}
+}
