@@ -1098,26 +1098,52 @@ html .hand .card.act:hover{transform:rotate(0deg) translateY(calc(var(--hcw)*-.6
   filter:brightness(.84) saturate(.92)}
 #menu .menubg:after{content:"";position:absolute;inset:0;
   background:
-    radial-gradient(58% 26% at 50% 6%,rgba(7,5,13,.78),transparent 72%),
-    radial-gradient(66% 20% at 50% 96%,rgba(7,5,13,.8),transparent 74%);
+    radial-gradient(52% 16% at 50% 1%,rgba(7,5,13,.66),transparent 78%),
+    radial-gradient(78% 26% at 50% 100%,rgba(7,5,13,.8),transparent 78%);
   box-shadow:inset 0 0 90px 34px rgba(7,5,13,.78)}
 @media (max-width:900px){
-  #menu .menubg{background-position:center top;filter:brightness(.55) saturate(.85)}
+  /* الموبايل: الصورة بتتكبر لحد ما الاسم المحفور يبان كله في العرض، والأرضية بتدوب في أسود الصفحة */
+  #menu .menubg{background:url("bg-menu.jpg") center top / 150% auto no-repeat, var(--bg);
+    filter:brightness(.86) saturate(.9)}
   #menu .menubg:after{background:
-    radial-gradient(130% 34% at 50% 25%,rgba(6,4,11,.94),rgba(6,4,11,.55) 62%,transparent 84%),
-    radial-gradient(110% 30% at 50% 97%,rgba(6,4,11,.9),transparent 80%);
-    box-shadow:inset 0 0 70px 26px rgba(7,5,13,.88)}
+    linear-gradient(180deg,transparent 0%,transparent 26%,rgba(7,5,13,.6) 33%,var(--bg) 39.5%);
+    box-shadow:inset 0 0 70px 26px rgba(7,5,13,.8)}
 }
 
-/* ===== v34: كارطوش العنوان على القائمة ===== */
-#menu .banner{position:relative;width:min(100%,700px);aspect-ratio:1274/279;
-  display:flex;align-items:center;justify-content:center;
-  background:url("banner-title.png") center center/contain no-repeat;
-  filter:drop-shadow(0 12px 26px rgba(0,0,0,.55))}
-#menu .banner .logo{flex:0 0 auto;display:block;margin:0;width:60%;height:auto;
-  background:none;-webkit-background-clip:border-box;background-clip:border-box;
-  filter:drop-shadow(0 3px 9px rgba(0,0,0,.5))}
-@media (max-width:900px){ #menu .banner{width:100%} }
+/* ===== v35: القائمة عمود واحد — أيقونة وعنوان بس ===== */
+#menu .entries{grid-template-columns:1fr;gap:10px;width:100%;max-width:420px;margin:0 auto}
+#menu .entry{flex-direction:row;align-items:center;justify-content:center;gap:11px;
+  padding:14px 16px;text-align:center}
+#menu .entry .eic{position:static;top:auto;left:auto;line-height:0;display:inline-flex}
+#menu .entry .et{font-size:16.5px}
+@media (max-width:620px){ #menu .entries{max-width:none} }
+
+/* ===== v35: وصف الشاشات جوه صفحة المعلومات ===== */
+.tutnav{width:100%;margin:0 0 6px}
+.tutnav h3{margin:0 0 8px;font-size:13px;color:var(--gold);font-weight:700;letter-spacing:.3px}
+.tutrow{display:flex;align-items:flex-start;gap:10px;padding:9px 11px;margin-bottom:7px;
+  border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.03)}
+.tutrow .tic{color:var(--gold2);opacity:.85;line-height:0;flex:0 0 auto;margin-top:3px}
+.tutrow .tic svg{width:18px;height:18px;display:block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tutrow .tt{font-size:14px;font-weight:800;color:var(--gold2)}
+.tutrow .td{font-size:11.5px;color:var(--dim);line-height:1.5;margin-top:2px}
+
+/* ===== v35: الاسم محفور في الخلفية — توزيع القائمة على الطول ===== */
+#menu{justify-content:flex-start;padding-top:44.3vh}
+#menu .menu-wrap{flex:1 1 auto;min-height:0;padding-top:0;gap:0}
+#menu .sub{margin:0}
+#menu .entries{margin-top:clamp(12px,4.5vh,34px)}
+#menu .menufoot{margin-top:auto;padding-top:10px}
+@media (max-height:700px){
+  #menu .entry{padding:10px 16px}
+  #menu .entries{gap:8px}
+}
+
+/* موبايل: الاسم المحفور في أعلى الشاشة، والاختيارات في النص التاني */
+@media (max-width:900px){
+  #menu{padding-top:18vh}
+  #menu .entries{margin-top:23vh}
+}
 </style>
 </head>
 <body>
@@ -1128,41 +1154,36 @@ html .hand .card.act:hover{transform:rotate(0deg) translateY(calc(var(--hcw)*-.6
     <div class="bgfx"></div>
     <div class="menubg" id="menubg"></div>
     <div class="menu-wrap">
-      <div class="banner" id="menu-banner"><img class="logo" id="menu-logo" src="title-logo.png" alt="Yugi Fans Battle" draggable="false"></div>
       <div class="sub">مبارزة كروت بقواعد الأنمي · 8000 نقطة حياة · تضحيات ودمج وفخاخ</div>
       <div class="entries">
         <button class="entry" data-go="tutorial">
           <span class="eic"><svg viewBox="0 0 24 24"><path d="M9.2 9.1a2.9 2.9 0 1 1 4.4 2.5c-.9.6-1.6 1.3-1.6 2.5"/><circle cx="12" cy="18.2" r="1.1"/></svg></span>
-          <span class="et">توتوريال</span>
-          <span class="ed">كيف تلعب: الأدوار، التضحية، القتال، الفخاخ</span>
+          <span class="et">المعلومات</span>
         </button>
         <button class="entry" data-go="duelsetup">
           <span class="eic"><svg viewBox="0 0 24 24"><path d="M13 2.4 5.2 13.4h5.3L9.9 21.6 18 10.4h-5.3z"/></svg></span>
           <span class="et">مبارزة</span>
-          <span class="ed">مستوى الخصم، أو لاعبان على نفس الجهاز</span>
         </button>
         <button class="entry" data-go="build">
           <span class="eic"><svg viewBox="0 0 24 24"><rect x="3" y="6.5" width="8.5" height="12.5" rx="1.6"/><rect x="12.5" y="3" width="8.5" height="12.5" rx="1.6"/></svg></span>
           <span class="et">بناء ديك</span>
-          <span class="ed">اختار كروتك من المجموعات وابنِ مجموعة المبارزة</span>
         </button>
         <button class="entry" data-go="collection">
           <span class="eic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="1.4"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.4"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.4"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.4"/></svg></span>
           <span class="et">الكوليكشن</span>
-          <span class="ed">كل الكروت اللي معاك، مقسّمة على المجموعات</span>
         </button>
       </div>
       <div class="menufoot" id="menu-foot">التقدّم والمجموعة محفوظين على الجهاز</div>
     </div>
   </section>
 
-  <!-- ============ توتوريال ============ -->
+  <!-- ============ المعلومات ============ -->
   <section id="tutorial" class="screen">
     <div class="bgfx"></div>
     <header class="subhead">
       <button class="iconbtn back" data-home="1" title="رجوع للقائمة">&#8594;</button>
       <div class="shead">
-        <div class="shead-t">توتوريال</div>
+        <div class="shead-t">المعلومات</div>
         <div class="shead-d">كل قواعد المبارزة في شاشة واحدة</div>
       </div>
     </header>
@@ -4436,12 +4457,28 @@ function openCollection(){
   showScreen("collection");
   renderCollection();
 }
+/* ---------- v35: وصف الشاشات جوه صفحة المعلومات ---------- */
+const TUT_SCREENS = [
+  {t:"المعلومات", d:"كيف تلعب: الأدوار، التضحية، القتال، الفخاخ",
+   ic:'<path d="M9.2 9.1a2.9 2.9 0 1 1 4.4 2.5c-.9.6-1.6 1.3-1.6 2.5"/><circle cx="12" cy="18.2" r="1.1"/>'},
+  {t:"مبارزة", d:"مستوى الخصم، أو لاعبان على نفس الجهاز",
+   ic:'<path d="M13 2.4 5.2 13.4h5.3L9.9 21.6 18 10.4h-5.3z"/>'},
+  {t:"بناء ديك", d:"اختار كروتك من المجموعات وابنِ مجموعة المبارزة",
+   ic:'<rect x="3" y="6.5" width="8.5" height="12.5" rx="1.6"/><rect x="12.5" y="3" width="8.5" height="12.5" rx="1.6"/>'},
+  {t:"الكوليكشن", d:"كل الكروت اللي معاك، مقسّمة على المجموعات",
+   ic:'<rect x="3" y="3" width="7.5" height="7.5" rx="1.4"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.4"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.4"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.4"/>'}
+];
 function buildTutorial(){
   const box = $("#tutorial-sheet"), src = $("#help .sheet");
   if(!box || !src || box.dataset.done) return;
   const clone = src.cloneNode(true);
   clone.querySelectorAll("[id]").forEach(n=>n.removeAttribute("id"));
   clone.querySelectorAll(".row2").forEach(n=>n.remove());
+  const nav = el("div","tutnav");
+  nav.innerHTML = '<h3>شاشات اللعبة</h3>' + TUT_SCREENS.map(s=>
+    '<div class="tutrow"><span class="tic"><svg viewBox="0 0 24 24">'+s.ic+'</svg></span>'+
+    '<div class="ttxt"><div class="tt">'+s.t+'</div><div class="td">'+s.d+'</div></div></div>').join("");
+  box.appendChild(nav);
   Array.from(clone.children).forEach(c=>box.appendChild(c));
   const row = el("div","row2");
   const b = el("button","btn","رجوع للقائمة"); b.dataset.home = "1";

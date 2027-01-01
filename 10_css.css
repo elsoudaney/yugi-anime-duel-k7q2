@@ -1085,23 +1085,49 @@ html .hand .card.act:hover{transform:rotate(0deg) translateY(calc(var(--hcw)*-.6
   filter:brightness(.84) saturate(.92)}
 #menu .menubg:after{content:"";position:absolute;inset:0;
   background:
-    radial-gradient(58% 26% at 50% 6%,rgba(7,5,13,.78),transparent 72%),
-    radial-gradient(66% 20% at 50% 96%,rgba(7,5,13,.8),transparent 74%);
+    radial-gradient(52% 16% at 50% 1%,rgba(7,5,13,.66),transparent 78%),
+    radial-gradient(78% 26% at 50% 100%,rgba(7,5,13,.8),transparent 78%);
   box-shadow:inset 0 0 90px 34px rgba(7,5,13,.78)}
 @media (max-width:900px){
-  #menu .menubg{background-position:center top;filter:brightness(.55) saturate(.85)}
+  /* الموبايل: الصورة بتتكبر لحد ما الاسم المحفور يبان كله في العرض، والأرضية بتدوب في أسود الصفحة */
+  #menu .menubg{background:url("bg-menu.jpg") center top / 150% auto no-repeat, var(--bg);
+    filter:brightness(.86) saturate(.9)}
   #menu .menubg:after{background:
-    radial-gradient(130% 34% at 50% 25%,rgba(6,4,11,.94),rgba(6,4,11,.55) 62%,transparent 84%),
-    radial-gradient(110% 30% at 50% 97%,rgba(6,4,11,.9),transparent 80%);
-    box-shadow:inset 0 0 70px 26px rgba(7,5,13,.88)}
+    linear-gradient(180deg,transparent 0%,transparent 26%,rgba(7,5,13,.6) 33%,var(--bg) 39.5%);
+    box-shadow:inset 0 0 70px 26px rgba(7,5,13,.8)}
 }
 
-/* ===== v34: كارطوش العنوان على القائمة ===== */
-#menu .banner{position:relative;width:min(100%,700px);aspect-ratio:1274/279;
-  display:flex;align-items:center;justify-content:center;
-  background:url("banner-title.png") center center/contain no-repeat;
-  filter:drop-shadow(0 12px 26px rgba(0,0,0,.55))}
-#menu .banner .logo{flex:0 0 auto;display:block;margin:0;width:60%;height:auto;
-  background:none;-webkit-background-clip:border-box;background-clip:border-box;
-  filter:drop-shadow(0 3px 9px rgba(0,0,0,.5))}
-@media (max-width:900px){ #menu .banner{width:100%} }
+/* ===== v35: القائمة عمود واحد — أيقونة وعنوان بس ===== */
+#menu .entries{grid-template-columns:1fr;gap:10px;width:100%;max-width:420px;margin:0 auto}
+#menu .entry{flex-direction:row;align-items:center;justify-content:center;gap:11px;
+  padding:14px 16px;text-align:center}
+#menu .entry .eic{position:static;top:auto;left:auto;line-height:0;display:inline-flex}
+#menu .entry .et{font-size:16.5px}
+@media (max-width:620px){ #menu .entries{max-width:none} }
+
+/* ===== v35: وصف الشاشات جوه صفحة المعلومات ===== */
+.tutnav{width:100%;margin:0 0 6px}
+.tutnav h3{margin:0 0 8px;font-size:13px;color:var(--gold);font-weight:700;letter-spacing:.3px}
+.tutrow{display:flex;align-items:flex-start;gap:10px;padding:9px 11px;margin-bottom:7px;
+  border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.03)}
+.tutrow .tic{color:var(--gold2);opacity:.85;line-height:0;flex:0 0 auto;margin-top:3px}
+.tutrow .tic svg{width:18px;height:18px;display:block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tutrow .tt{font-size:14px;font-weight:800;color:var(--gold2)}
+.tutrow .td{font-size:11.5px;color:var(--dim);line-height:1.5;margin-top:2px}
+
+/* ===== v35: الاسم محفور في الخلفية — توزيع القائمة على الطول ===== */
+#menu{justify-content:flex-start;padding-top:44.3vh}
+#menu .menu-wrap{flex:1 1 auto;min-height:0;padding-top:0;gap:0}
+#menu .sub{margin:0}
+#menu .entries{margin-top:clamp(12px,4.5vh,34px)}
+#menu .menufoot{margin-top:auto;padding-top:10px}
+@media (max-height:700px){
+  #menu .entry{padding:10px 16px}
+  #menu .entries{gap:8px}
+}
+
+/* موبايل: الاسم المحفور في أعلى الشاشة، والاختيارات في النص التاني */
+@media (max-width:900px){
+  #menu{padding-top:18vh}
+  #menu .entries{margin-top:23vh}
+}

@@ -1352,12 +1352,28 @@ function openCollection(){
   showScreen("collection");
   renderCollection();
 }
+/* ---------- v35: وصف الشاشات جوه صفحة المعلومات ---------- */
+const TUT_SCREENS = [
+  {t:"المعلومات", d:"كيف تلعب: الأدوار، التضحية، القتال، الفخاخ",
+   ic:'<path d="M9.2 9.1a2.9 2.9 0 1 1 4.4 2.5c-.9.6-1.6 1.3-1.6 2.5"/><circle cx="12" cy="18.2" r="1.1"/>'},
+  {t:"مبارزة", d:"مستوى الخصم، أو لاعبان على نفس الجهاز",
+   ic:'<path d="M13 2.4 5.2 13.4h5.3L9.9 21.6 18 10.4h-5.3z"/>'},
+  {t:"بناء ديك", d:"اختار كروتك من المجموعات وابنِ مجموعة المبارزة",
+   ic:'<rect x="3" y="6.5" width="8.5" height="12.5" rx="1.6"/><rect x="12.5" y="3" width="8.5" height="12.5" rx="1.6"/>'},
+  {t:"الكوليكشن", d:"كل الكروت اللي معاك، مقسّمة على المجموعات",
+   ic:'<rect x="3" y="3" width="7.5" height="7.5" rx="1.4"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.4"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.4"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.4"/>'}
+];
 function buildTutorial(){
   const box = $("#tutorial-sheet"), src = $("#help .sheet");
   if(!box || !src || box.dataset.done) return;
   const clone = src.cloneNode(true);
   clone.querySelectorAll("[id]").forEach(n=>n.removeAttribute("id"));
   clone.querySelectorAll(".row2").forEach(n=>n.remove());
+  const nav = el("div","tutnav");
+  nav.innerHTML = '<h3>شاشات اللعبة</h3>' + TUT_SCREENS.map(s=>
+    '<div class="tutrow"><span class="tic"><svg viewBox="0 0 24 24">'+s.ic+'</svg></span>'+
+    '<div class="ttxt"><div class="tt">'+s.t+'</div><div class="td">'+s.d+'</div></div></div>').join("");
+  box.appendChild(nav);
   Array.from(clone.children).forEach(c=>box.appendChild(c));
   const row = el("div","row2");
   const b = el("button","btn","رجوع للقائمة"); b.dataset.home = "1";
