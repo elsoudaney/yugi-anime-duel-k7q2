@@ -56,11 +56,14 @@
     <div class="bgfx"></div>
 
     <div class="topbar">
-      <button class="iconbtn" id="duel-help" title="القواعد">!</button>
-      <button class="iconbtn" id="fs" title="ملء الشاشة">&#9974;</button>
-      <button class="iconbtn" id="snd" title="الصوت">&#128266;</button>
-      <button class="iconbtn" id="log-btn" title="السجل">&#8801;</button>
-      <button class="iconbtn" id="menu-btn" title="القائمة">&#9776;</button>
+      <button class="iconbtn" id="duel-menu" title="قائمة المباراة">&#9776;</button>
+      <div class="dmenu" id="dmenu">
+        <button id="duel-help">كيف تلعب؟</button>
+        <button id="log-btn">سجل المباراة</button>
+        <button id="snd">الصوت: مفعّل</button>
+        <button id="fs">ملء الشاشة</button>
+        <button id="menu-btn">القائمة الرئيسية</button>
+      </div>
     </div>
 
     <div class="playfield">
@@ -111,6 +114,7 @@
         </div>
         <div id="miniDock"></div>
         <div id="playpop"></div>
+        <div class="fmenu" id="fieldmenu"></div>
         <div class="actions" id="actions"></div>
         <button class="onbtn" id="onbtn" title="السجل">ON</button>
       </div>

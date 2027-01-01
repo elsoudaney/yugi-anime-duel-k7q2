@@ -779,6 +779,44 @@ html .mid{background:linear-gradient(180deg,rgba(8,24,16,.85),rgba(6,18,12,.95))
 
 /* الإعلان الكبير بيغني عن السطر الصغير تحت الملعب */
 html .mid .phase-tag{display:none}
+
+/* ---------- قائمة المباراة: زر واحد بدل خمس أيقونات ---------- */
+.dmenu{position:absolute;top:30px;right:0;min-width:166px;display:none;flex-direction:column;gap:2px;
+  background:linear-gradient(180deg,rgba(26,21,42,.985),rgba(13,10,22,.985));border:1px solid rgba(227,189,114,.45);
+  border-radius:10px;padding:5px;box-shadow:0 14px 30px rgba(0,0,0,.6);z-index:60;direction:rtl}
+.dmenu.on{display:flex}
+.dmenu button{font-family:var(--fh);font-size:12.5px;font-weight:700;color:var(--txt);background:none;border:0;
+  text-align:right;padding:7px 9px;border-radius:7px;cursor:pointer;white-space:nowrap}
+.dmenu button:hover{background:rgba(227,189,114,.16);color:#fff8e8}
+
+/* ---------- قائمة الزر الأيمن على أرض الملعب ---------- */
+.fmenu{position:fixed;display:none;min-width:158px;flex-direction:column;gap:2px;
+  background:linear-gradient(180deg,rgba(26,21,42,.985),rgba(13,10,22,.985));border:1px solid rgba(227,189,114,.5);
+  border-radius:10px;padding:5px;box-shadow:0 16px 34px rgba(0,0,0,.65);z-index:75;direction:rtl}
+.fmenu.on{display:flex}
+.fmenu button{font-family:var(--fh);font-size:12.5px;font-weight:700;color:var(--txt);background:none;border:0;
+  text-align:right;padding:7px 9px;border-radius:7px;cursor:pointer;white-space:nowrap}
+.fmenu button:hover{background:rgba(227,189,114,.16);color:#fff8e8}
+.fmenu button[disabled]{opacity:.34;pointer-events:none}
+.fmenu .sep{height:1px;background:rgba(227,189,114,.22);margin:3px 2px}
+
+/* ---------- لافتة فعل كارت اليد (استدعاء / تعيين) ---------- */
+.hlab{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.9);opacity:0;pointer-events:none;
+  padding:3px 10px;border-radius:8px;background:linear-gradient(180deg,#f7e3b4,#d9b063);color:#221803;
+  font-family:var(--fh);font-size:11.5px;font-weight:800;white-space:nowrap;z-index:30;
+  box-shadow:0 4px 12px rgba(0,0,0,.55);transition:opacity .12s,transform .12s}
+.hand .card.act:hover .hlab{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.hlab.set{background:linear-gradient(180deg,#9fd2ff,#5aa9e6);color:#06121f}
+
+/* ---------- سيف على وحوش وضع الهجوم ---------- */
+.sword{position:absolute;left:-7px;top:-7px;width:24px;height:24px;z-index:7;pointer-events:none;
+  filter:drop-shadow(0 2px 5px rgba(0,0,0,.7))}
+.sword svg{width:100%;height:100%;display:block}
+
+/* ---------- شبكة عرض المقبرة ---------- */
+.pilegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px;max-height:50vh;overflow:auto;padding:4px;margin:6px 0}
+.pcell2{position:relative;aspect-ratio:.69;cursor:pointer}
+.pcell2 .card{position:absolute;inset:0}
 </style>
 </head>
 <body>
@@ -837,11 +875,14 @@ html .mid .phase-tag{display:none}
     <div class="bgfx"></div>
 
     <div class="topbar">
-      <button class="iconbtn" id="duel-help" title="القواعد">!</button>
-      <button class="iconbtn" id="fs" title="ملء الشاشة">&#9974;</button>
-      <button class="iconbtn" id="snd" title="الصوت">&#128266;</button>
-      <button class="iconbtn" id="log-btn" title="السجل">&#8801;</button>
-      <button class="iconbtn" id="menu-btn" title="القائمة">&#9776;</button>
+      <button class="iconbtn" id="duel-menu" title="قائمة المباراة">&#9776;</button>
+      <div class="dmenu" id="dmenu">
+        <button id="duel-help">كيف تلعب؟</button>
+        <button id="log-btn">سجل المباراة</button>
+        <button id="snd">الصوت: مفعّل</button>
+        <button id="fs">ملء الشاشة</button>
+        <button id="menu-btn">القائمة الرئيسية</button>
+      </div>
     </div>
 
     <div class="playfield">
@@ -892,6 +933,7 @@ html .mid .phase-tag{display:none}
         </div>
         <div id="miniDock"></div>
         <div id="playpop"></div>
+        <div class="fmenu" id="fieldmenu"></div>
         <div class="actions" id="actions"></div>
         <button class="onbtn" id="onbtn" title="السجل">ON</button>
       </div>
@@ -2732,7 +2774,7 @@ const $$ = s=>Array.from(document.querySelectorAll(s));
 const el = (t,c,h)=>{ const d=document.createElement(t); if(c)d.className=c; if(h!==undefined)d.innerHTML=h; return d; };
 const esc = s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
 
-const UI = { sel:null, targetReq:null, tribute:null, zoomCard:null, sound:true };
+const UI = { sel:null, targetReq:null, tribute:null, zoomCard:null, sound:true, handSet:null };
 
 /* ---------- الصوت ---------- */
 let AC=null;
@@ -2940,114 +2982,145 @@ function wireHandCard(el, idx, pl, interactive){
     window.addEventListener("pointerup", onUp);
     window.addEventListener("pointercancel", onUp);
   });
-  el.addEventListener("contextmenu", ev=>{ if(done) ev.preventDefault(); });
+  el.addEventListener("contextmenu", ev=>{
+    ev.preventDefault(); ev.stopPropagation();
+    if(done || !interactive) return;
+    UI.handSet = (UI.handSet===idx) ? null : idx;
+    const lab = el.querySelector(".hlab");
+    if(lab){
+      const t = handLabel(pl.hand[idx], idx, pl);
+      lab.textContent = t;
+      lab.classList.toggle("set", t==="تعيين");
+    }
+    setHint(UI.handSet===idx ? "الفعل: تعيين (مقلوب) — اضغط الكارت لتنفيذه" : "الفعل: استدعاء — اضغط الكارت لتنفيذه");
+  });
+  el.addEventListener("dblclick", ev=>{ ev.preventDefault(); if(interactive) showZoom(pl.hand[idx]); });
 }
 
-/* ---------- سحب وحش للهجوم ---------- */
+/* ---------- النقر على وحش: اختيار ثم نقر الهدف ---------- */
 function wireMonsterSlot(slot, plIdx, zi){
-  let timer=null, sx=0, sy=0, dragging=false, ghost=null, hovered=null, done=false;
+  let timer=null, done=false;
   const side = plIdx===0 ? "me" : "opp";
-  const foeSide = plIdx===0 ? "opp" : "me";
-
-  const canAttackNow = ()=>{
-    const s = GS.st;
-    if(!s || s.over) return false;
-    if(s.active!==plIdx) return false;
-    if(s.players[plIdx].isAI) return false;
-    if(s.phase!=="battle") return false;
-    return canAttack(s.players[plIdx], zi);
-  };
-  const clearHL = ()=>{ document.querySelectorAll(".slot.dropatk").forEach(x=>x.classList.remove("dropatk","hover")); };
-
-  const start = ()=>{
-    const s = GS.st;
-    const m = s.players[plIdx].monsters[zi];
-    if(!m || m.faceDown) return;
-    const foe = s.players[1-plIdx];
-    const targets = foe.monsters.map((x,i)=>x?i:null).filter(x=>x!==null);
-    ghost = document.createElement("div");
-    ghost.className = "dragghost";
-    ghost.innerHTML = cardHTML(m.card,{});
-    document.body.appendChild(ghost);
-    const r = slot.getBoundingClientRect();
-    ghost.style.width = r.width+"px"; ghost.style.height = r.height+"px";
-    if(targets.length){
-      targets.forEach(t=>{
-        const sl = document.querySelector('.slot[data-side="'+foeSide+'"][data-type="mon"][data-zi="'+t+'"]');
-        if(sl) sl.classList.add("dropatk");
-      });
-    } else {
-      const hud = document.querySelector('.hud[data-side="'+foeSide+'"]');
-      if(hud) hud.classList.add("dropatk");
-    }
-    setHint(targets.length ? "أفلت على وحش الخصم لتهاجمه" : "أفلت في ناحية الخصم للهجوم المباشر");
-    H.sfx && H.sfx("attack");
-  };
-
-  const move = ev=>{
-    if(!ghost) return;
-    ghost.style.left = ev.clientX+"px";
-    ghost.style.top = ev.clientY+"px";
-    const under = document.elementFromPoint(ev.clientX, ev.clientY);
-    const sl = under && under.closest ? under.closest(".slot.dropatk, .hud.dropatk") : null;
-    if(hovered && hovered!==sl) hovered.classList.remove("hover");
-    hovered = sl || null;
-    if(hovered) hovered.classList.add("hover");
-  };
-
-  const finish = ev=>{
-    const under = ev ? document.elementFromPoint(ev.clientX, ev.clientY) : null;
-    const hit = under && under.closest ? under.closest(".slot.dropatk, .hud.dropatk") : null;
-    if(ghost){ ghost.remove(); ghost=null; }
-    clearHL();
-    const hud = document.querySelector('.hud.dropatk'); if(hud) hud.classList.remove("dropatk");
-    hovered = null;
-    if(!hit){ setHint("أُلغي الهجوم"); return; }
-    let target = null;
-    if(hit.classList.contains("slot")) target = +hit.dataset.zi;
-    UI.suppressClick = true;
-    setTimeout(()=>{ UI.suppressClick=false; }, 700);
-    doAttack(zi, target);
-  };
-
   const onDown = ev=>{
     if(ev.button!==undefined && ev.button>0) return;
-    sx=ev.clientX; sy=ev.clientY; done=false; dragging=false;
+    done=false;
     clearTimeout(timer);
     timer = setTimeout(()=>{
-      if(dragging) return;
       const m = GS.st && GS.st.players[plIdx].monsters[zi];
-      if(m && !m.faceDown){ done=true; UI.suppressClick=true; setTimeout(()=>{UI.suppressClick=false;},700); showZoom(m.card); }
+      if(m && !m.faceDown){
+        done=true; UI.suppressClick=true;
+        setTimeout(()=>{UI.suppressClick=false;},700);
+        showZoom(m.card);
+      }
     }, 430);
   };
-  const onMove = ev=>{
-    if(done) return;
-    if(!dragging){
-      if(Math.hypot(ev.clientX-sx, ev.clientY-sy) < 10) return;
-      if(!canAttackNow()) return;
-      dragging = true;
-      clearTimeout(timer);
-      start();
-      if(!ghost){ dragging=false; return; }
-    }
-    if(ev.cancelable) ev.preventDefault();
-    move(ev);
-  };
-  const onUp = ev=>{
+  const onUp = ()=>{
     clearTimeout(timer);
-    if(dragging){ dragging=false; finish(ev); done=true; }
-    else if(!done){ onSlotClick(side, "mon", zi); done=true; }
-    window.removeEventListener("pointermove", onMove);
+    const wasDone = done;
+    done=true;
     window.removeEventListener("pointerup", onUp);
     window.removeEventListener("pointercancel", onUp);
+    if(!wasDone) onSlotClick(side, "mon", zi);
   };
   slot.addEventListener("pointerdown", ev=>{
     onDown(ev);
-    window.addEventListener("pointermove", onMove, {passive:false});
     window.addEventListener("pointerup", onUp);
     window.addEventListener("pointercancel", onUp);
   });
-  slot.addEventListener("contextmenu", ev=>{ if(done) ev.preventDefault(); });
+  slot.addEventListener("contextmenu", ev=>{
+    // على كارت: مفيش قائمة. على أرض فاضية: القائمة العادية بتاعة الملعب
+    if(slot.querySelector(".card")){ ev.preventDefault(); ev.stopPropagation(); }
+  });
+}
+
+/* ---------- أيقونة السيف ---------- */
+function swordIcon(){
+  const d = el("div","sword");
+  d.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">'
+    + '<path d="M20.6 3.4 9.1 14.9l-1.9-1.9L18.7 1.5z" fill="#e4ecf7" stroke="#93a7bf" stroke-width=".9" stroke-linejoin="round"/>'
+    + '<path d="M6.1 13.2l4.7 4.7-1.5 1.5-4.7-4.7z" fill="#e9c887" stroke="#a9812f" stroke-width=".7" stroke-linejoin="round"/>'
+    + '<path d="M5.2 19.1 2.4 21.9l-.8-.8 2.8-2.8z" fill="#c99f52" stroke="#8a6822" stroke-width=".7" stroke-linejoin="round"/>'
+    + '<circle cx="4.4" cy="20.4" r="1.5" fill="#e9c887" stroke="#8a6822" stroke-width=".7"/>'
+    + '</svg>';
+  return d;
+}
+
+/* ---------- قائمة الزر الأيمن على أرض الملعب ---------- */
+function closeFieldMenu(){
+  const b = $("#fieldmenu");
+  if(b) b.classList.remove("on");
+}
+async function endTurnFromMenu(){
+  const s = GS.st; if(!s) return;
+  const t0 = s.turn; let g = 0;
+  try{ while(GS.st && GS.st.turn===t0 && canAdvancePhase() && g++<8) await nextPhase(); }
+  catch(e){ showError(e); }
+}
+function openFieldMenu(x, y){
+  const box = $("#fieldmenu");
+  const s = GS.st;
+  if(!box || !s || s.over) return;
+  const mine = s.active===0 && !s.players[0].isAI;
+  const lbl = s.phase==="main1" ? "تغيير المرحلة ← القتال"
+            : s.phase==="battle" ? "تغيير المرحلة ← الرئيسية ٢"
+            : s.phase==="main2" ? "إنهاء الدور"
+            : "المرحلة التالية";
+  const items = [
+    {t:lbl, on:mine && canAdvancePhase(), f:()=>nextPhase().catch(showError)},
+    {t:"إنهاء الدور", on:mine && canAdvancePhase(), f:()=>endTurnFromMenu()},
+    {sep:true},
+    {t:"مقبرتي", on:true, f:()=>showPile(0,"gy")},
+    {t:"مقبرة الخصم", on:true, f:()=>showPile(1,"gy")},
+    {t:"مجموعتي (العدد)", on:true, f:()=>showPile(0,"deck")},
+    {sep:true},
+    {t:"استسلام", on:mine && !s.over, f:async ()=>{
+        if(await askConfirm("استسلام","تسليم المباراة للخصم؟")){
+          try{ await endGame(1, "استسلام"); }catch(e){ showError(e); }
+        }
+      }}
+  ];
+  box.innerHTML = "";
+  items.forEach(it=>{
+    if(it.sep){ box.appendChild(el("div","sep")); return; }
+    const b = el("button","", esc(it.t));
+    if(!it.on) b.disabled = true;
+    b.addEventListener("click", ()=>{ closeFieldMenu(); it.f(); });
+    box.appendChild(b);
+  });
+  box.classList.add("on");
+  const bw = box.offsetWidth || 168, bh = box.offsetHeight || 210;
+  const lx = Math.max(6, Math.min(x, window.innerWidth - bw - 8));
+  const ly = Math.max(6, Math.min(y, window.innerHeight - bh - 8));
+  box.style.left = lx+"px"; box.style.top = ly+"px";
+}
+
+/* ---------- عرض المقبرة / المجموعة ---------- */
+function showPile(plIdx, kind){
+  const s = GS.st; if(!s) return;
+  const pl = s.players[plIdx];
+  const cards = kind==="gy" ? pl.gy.slice().reverse() : pl.deck.slice();
+  const who = plIdx===0 ? "أنت" : "الخصم";
+  const title = who + " · " + (kind==="gy" ? "المقبرة" : "المجموعة");
+  const m = $("#modal");
+  const sheet = m.querySelector(".sheet");
+  if(!cards.length){
+    sheet.innerHTML = `<h2>${esc(title)}</h2><p style="color:var(--dim)">فاضية.</p>
+      <div class="row2"><button class="btn" id="pileclose">تمام</button></div>`;
+  } else if(kind==="deck"){
+    sheet.innerHTML = `<h2>${esc(title)}</h2><p style="color:var(--dim)">${cards.length} كارت (مقلوبة).</p>
+      <div class="row2"><button class="btn" id="pileclose">تمام</button></div>`;
+  } else {
+    sheet.innerHTML = `<h2>${esc(title)}</h2>
+      <div class="pilegrid">${cards.map(c=>`<div class="pcell2">${cardHTML(c,{})}</div>`).join("")}</div>
+      <div class="row2"><button class="btn" id="pileclose">تمام</button></div>`;
+  }
+  const cl = sheet.querySelector("#pileclose");
+  if(cl) cl.addEventListener("click", ()=>m.classList.remove("on"));
+  sheet.querySelectorAll(".pcell2").forEach((cell,i)=>{
+    cell.addEventListener("click", ()=>{ m.classList.remove("on"); showZoom(cards[i]); });
+  });
+  markImgs(sheet);
+  m.classList.add("on");
 }
 
 /* ---------- مقاس الشاشة ---------- */
@@ -3113,6 +3186,7 @@ function renderSide(plIdx){
       const base = m.card;
       if(a!==base.atk || d!==base.def) buff = `+${a-base.atk}/${d-base.def}`;
       slot.innerHTML = cardHTML(m.card, {faceDown:m.faceDown, atk:a, def:d, extra, buff});
+      if(!m.faceDown && m.pos==="atk") slot.appendChild(swordIcon());
 
     }
     // تفاعل
@@ -3211,7 +3285,9 @@ function renderHand(){
     const card = wrap.firstElementChild;
     card.dataset.hand = i;
     if(owner===s.active && !s.over && !P(s.active).isAI) card.classList.add("act");
-    if(UI.sel && UI.sel.kind==="hand" && UI.sel.idx===i) card.classList.add("sel");
+    const lab = el("div","hlab", esc(handLabel(c, i, pl)));
+    if(handLabel(c, i, pl)==="تعيين") lab.classList.add("set");
+    card.appendChild(lab);
     wireHandCard(card, i, pl, owner===s.active && !s.over && !P(s.active).isAI);
     zone.appendChild(card);
   });
@@ -3331,51 +3407,6 @@ function renderActions(){
     return;
   }
 
-  if(sel.kind==="hand"){
-    const card = pl.hand[sel.idx];
-    if(!card){ UI.sel=null; render(); return; }
-    if(!isMainPhase()){ add("تفاصيل", ()=>showZoom(card)); return; }
-    if(card.type==="monster"){
-      const need = tributesNeeded(card.lvl);
-      const canSum = canNormalSummon(pl);
-      const b1 = el("button","act-btn pri","استدعاء");
-      b1.disabled = !canSum || need>monsterCount(pl);
-      b1.addEventListener("click", ()=>beginSummon(sel.idx,false));
-      bar.appendChild(b1);
-      const b2 = el("button","act-btn","وضع دفاع مقلوب");
-      b2.disabled = !canSum || need>monsterCount(pl);
-      b2.addEventListener("click", ()=>beginSummon(sel.idx,true));
-      bar.appendChild(b2);
-      if(need>0){
-        const note = el("span","hint", `مستوى ${card.lvl}: يحتاج ${need} تضحية`);
-        bar.appendChild(note);
-      }
-    } else if(card.type==="spell"){
-      const b = el("button","act-btn pri","تفعيل");
-      b.disabled = !canActivateFromHand(pl,card);
-      b.addEventListener("click", ()=>doActivate(sel.idx));
-      bar.appendChild(b);
-      if(card.eff==="fieldAtk"||card.eff==="pump"){
-        const b3 = el("button","act-btn","وضع مقلوب");
-        b3.disabled = freeSpell(pl)<0;
-        b3.addEventListener("click", ()=>doSet(sel.idx));
-        bar.appendChild(b3);
-      } else {
-        const b3 = el("button","act-btn","وضع مقلوب");
-        b3.disabled = freeSpell(pl)<0;
-        b3.addEventListener("click", ()=>doSet(sel.idx));
-        bar.appendChild(b3);
-      }
-    } else {
-      const b = el("button","act-btn pri","وضع مقلوب");
-      b.disabled = freeSpell(pl)<0;
-      b.addEventListener("click", ()=>doSet(sel.idx));
-      bar.appendChild(b);
-    }
-    add("تفاصيل", ()=>showZoom(card));
-    return;
-  }
-
   if(sel.kind==="mon"){
     const m = pl.monsters[sel.zi];
     if(!m){ UI.sel=null; render(); return; }
@@ -3429,7 +3460,7 @@ function render(){
     const hints = {
       draw:"مرحلة السحب…", standby:"مرحلة الاستعداد…",
       main1:"المرحلة الرئيسية ١: استدعِ أو فعّل أو اسحب وحشاً للقتال",
-      battle:"مرحلة القتال: اسحب وحشك نحو وحش الخصم للهجوم",
+      battle:"مرحلة القتال: اضغط وحشك ثم اضغط وحش الخصم (أو أرضه لو مفيش وحوش)",
       main2:"المرحلة الرئيسية ٢: استدعِ أو فعّل، ثم أنهِ الدور",
       end:"مرحلة النهاية…"};
     setHint(hints[sNow.phase]||"");
@@ -3519,14 +3550,42 @@ function setHint(t){
 }
 
 /* ---------- أفعال اللاعب ---------- */
+function handLabel(card, i, pl){
+  const setMode = UI.handSet===i;
+  if(card.type==="monster"){
+    const canSum = canNormalSummon(pl) && tributesNeeded(card.lvl)<=monsterCount(pl);
+    return (setMode || !canSum) ? "تعيين" : "استدعاء";
+  }
+  if(card.type==="spell"){
+    const canAct = canActivateFromHand(pl, card);
+    return (setMode || !canAct) ? "تعيين" : "تفعيل";
+  }
+  return "تعيين";
+}
+
+/* الضغط على كارت اليد ينفّذ الفعل المكتوب على اللافتة (استدعاء/تعيين) */
 function onHandClick(i){
   const s = GS.st;
   if(!s || s.over || UI.targetReq) return;
   const owner = (GS.mode==="2p")? s.active : 0;
   const pl = s.players[owner];
-  if(owner!==s.active || pl.isAI) { showZoom(pl.hand[i]); return; }
-  UI.sel = (UI.sel && UI.sel.kind==="hand" && UI.sel.idx===i) ? null : {kind:"hand", idx:i};
-  render();
+  if(owner!==s.active || pl.isAI){ showZoom(pl.hand[i]); return; }
+  const card = pl.hand[i];
+  if(!card) return;
+  const setMode = UI.handSet===i;
+  UI.handSet = null;
+  UI.sel = null;
+  if(!isMainPhase()){ showZoom(card); render(); return; }
+  if(card.type==="monster"){
+    if(!canNormalSummon(pl)){ setHint("استخدمت استدعاءك الطبيعي هذا الدور — تعيّن أو تستنى الدور الجاي."); render(); return; }
+    const need = tributesNeeded(card.lvl);
+    if(need>monsterCount(pl)){ setHint(`مستوى ${card.lvl}: محتاج ${need} تضحية.`); render(); return; }
+    beginSummon(i, setMode);
+    return;
+  }
+  if(card.type==="spell" && !setMode && canActivateFromHand(pl, card)){ doActivate(i); return; }
+  if(freeSpell(pl)<0){ setHint("لا توجد مساحة تعاليم/فخاخ."); render(); return; }
+  doSet(i);
 }
 
 function onSlotClick(side, type, zi){
@@ -3560,16 +3619,19 @@ function onSlotClick(side, type, zi){
         render(); return;
       }
     } else {
-      // هدف هجوم
+      // ناحية الخصم: نقر على وحش = هدف الهجوم، نقر على أرض فاضية = هجوم مباشر
+      const m2 = s.players[plIdx].monsters[zi];
       if(UI.sel && UI.sel.kind==="mon" && s.phase==="battle"){
-        const m = s.players[s.active].monsters[UI.sel.zi];
-        if(m && canAttack(s.players[s.active], UI.sel.zi)){
-          doAttack(UI.sel.zi, zi);
+        const me = s.players[s.active].monsters[UI.sel.zi];
+        if(me && canAttack(s.players[s.active], UI.sel.zi)){
+          if(m2){ doAttack(UI.sel.zi, zi); return; }
+          if(monsterCount(s.players[plIdx])===0){ doAttack(UI.sel.zi, null); return; }
+          setHint("الخصم عنده وحوش — اضغط على الوحش اللي عايز تهاجمه.");
           return;
         }
       }
-      const m2 = s.players[plIdx].monsters[zi];
-      if(m2 && !m2.faceDown) showZoom(m2.card);
+      if(!m2) return;
+      if(!m2.faceDown) showZoom(m2.card);
       return;
     }
   } else if(type==="spl"){
@@ -4075,9 +4137,43 @@ function initMenu(){
     pn.classList.toggle("on");
     ob.classList.toggle("on", pn.classList.contains("on"));
   });
-  $("#snd").addEventListener("click", ()=>{
-    UI.sound = !UI.sound;
-    $("#snd").textContent = UI.sound ? "🔊" : "🔇";
+  const sndBtn = $("#snd");
+  const sndLabel = ()=>{ if(sndBtn) sndBtn.textContent = "الصوت: " + (UI.sound ? "مفعّل 🔊" : "مكتوم 🔇"); };
+  if(sndBtn){
+    sndLabel();
+    sndBtn.addEventListener("click", ()=>{ UI.sound = !UI.sound; sndLabel(); });
+  }
+
+  // زر واحد يفتح قائمة المباراة
+  const dmb = $("#duel-menu"), dmenu = $("#dmenu");
+  if(dmb && dmenu){
+    dmb.addEventListener("click", ev=>{ ev.stopPropagation(); dmenu.classList.toggle("on"); });
+    dmenu.addEventListener("click", ()=>{ setTimeout(()=>dmenu.classList.remove("on"), 0); });
+    document.addEventListener("click", ev=>{ if(!dmenu.contains(ev.target) && ev.target!==dmb) dmenu.classList.remove("on"); });
+  }
+
+  // الزر الأيمن على أرض الملعب
+  const arenaEl = $(".arena");
+  if(arenaEl){
+    arenaEl.addEventListener("contextmenu", ev=>{
+      if(ev.target.closest(".card") || ev.target.closest(".actions")
+         || ev.target.closest(".fmenu") || ev.target.closest(".duelist")) return;
+      ev.preventDefault();
+      openFieldMenu(ev.clientX, ev.clientY);
+    });
+  }
+  document.addEventListener("click", ()=>closeFieldMenu());
+  document.addEventListener("scroll", ()=>closeFieldMenu(), true);
+
+  // الضغط على ناحية الخصم = هجوم مباشر (لما مفيش وحوش عنده)
+  document.querySelectorAll('.hud[data-side="opp"]').forEach(h=>{
+    h.addEventListener("click", ()=>{
+      const s = GS.st;
+      if(!s || s.over || s.phase!=="battle" || !UI.sel || UI.sel.kind!=="mon") return;
+      if(monsterCount(s.players[1-s.active])!==0) return;
+      const m = s.players[s.active].monsters[UI.sel.zi];
+      if(m && canAttack(s.players[s.active], UI.sel.zi)) doAttack(UI.sel.zi, null);
+    });
   });
   $("#zoom").addEventListener("pointerdown", ()=>$("#zoom").classList.remove("on"));
   $("#menu-btn").addEventListener("click", ()=>{

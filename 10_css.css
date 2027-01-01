@@ -766,3 +766,41 @@ html .mid{background:linear-gradient(180deg,rgba(8,24,16,.85),rgba(6,18,12,.95))
 
 /* الإعلان الكبير بيغني عن السطر الصغير تحت الملعب */
 html .mid .phase-tag{display:none}
+
+/* ---------- قائمة المباراة: زر واحد بدل خمس أيقونات ---------- */
+.dmenu{position:absolute;top:30px;right:0;min-width:166px;display:none;flex-direction:column;gap:2px;
+  background:linear-gradient(180deg,rgba(26,21,42,.985),rgba(13,10,22,.985));border:1px solid rgba(227,189,114,.45);
+  border-radius:10px;padding:5px;box-shadow:0 14px 30px rgba(0,0,0,.6);z-index:60;direction:rtl}
+.dmenu.on{display:flex}
+.dmenu button{font-family:var(--fh);font-size:12.5px;font-weight:700;color:var(--txt);background:none;border:0;
+  text-align:right;padding:7px 9px;border-radius:7px;cursor:pointer;white-space:nowrap}
+.dmenu button:hover{background:rgba(227,189,114,.16);color:#fff8e8}
+
+/* ---------- قائمة الزر الأيمن على أرض الملعب ---------- */
+.fmenu{position:fixed;display:none;min-width:158px;flex-direction:column;gap:2px;
+  background:linear-gradient(180deg,rgba(26,21,42,.985),rgba(13,10,22,.985));border:1px solid rgba(227,189,114,.5);
+  border-radius:10px;padding:5px;box-shadow:0 16px 34px rgba(0,0,0,.65);z-index:75;direction:rtl}
+.fmenu.on{display:flex}
+.fmenu button{font-family:var(--fh);font-size:12.5px;font-weight:700;color:var(--txt);background:none;border:0;
+  text-align:right;padding:7px 9px;border-radius:7px;cursor:pointer;white-space:nowrap}
+.fmenu button:hover{background:rgba(227,189,114,.16);color:#fff8e8}
+.fmenu button[disabled]{opacity:.34;pointer-events:none}
+.fmenu .sep{height:1px;background:rgba(227,189,114,.22);margin:3px 2px}
+
+/* ---------- لافتة فعل كارت اليد (استدعاء / تعيين) ---------- */
+.hlab{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.9);opacity:0;pointer-events:none;
+  padding:3px 10px;border-radius:8px;background:linear-gradient(180deg,#f7e3b4,#d9b063);color:#221803;
+  font-family:var(--fh);font-size:11.5px;font-weight:800;white-space:nowrap;z-index:30;
+  box-shadow:0 4px 12px rgba(0,0,0,.55);transition:opacity .12s,transform .12s}
+.hand .card.act:hover .hlab{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.hlab.set{background:linear-gradient(180deg,#9fd2ff,#5aa9e6);color:#06121f}
+
+/* ---------- سيف على وحوش وضع الهجوم ---------- */
+.sword{position:absolute;left:-7px;top:-7px;width:24px;height:24px;z-index:7;pointer-events:none;
+  filter:drop-shadow(0 2px 5px rgba(0,0,0,.7))}
+.sword svg{width:100%;height:100%;display:block}
+
+/* ---------- شبكة عرض المقبرة ---------- */
+.pilegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px;max-height:50vh;overflow:auto;padding:4px;margin:6px 0}
+.pcell2{position:relative;aspect-ratio:.69;cursor:pointer}
+.pcell2 .card{position:absolute;inset:0}
