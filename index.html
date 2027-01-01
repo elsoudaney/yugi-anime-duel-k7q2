@@ -2127,7 +2127,7 @@ async function drawCard(pl, n){
   for(let i=0;i<n;i++){
     if(pl.deck.length===0){ await endGame(1-st().active, "نفدت مجموعة الخصم"); return; }
     const c = pl.deck.shift();
-    pl.hand.push(c);
+    pl.hand.unshift(c);   /* v46: الكارت المسحوب بيتضاف على اليمين (أول اليد في RTL) */
     log(`${pl.name} سحب: ${c.n}`, null);
     H.sfx("draw");
   }
