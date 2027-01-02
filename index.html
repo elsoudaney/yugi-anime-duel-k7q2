@@ -891,7 +891,7 @@ html .hand .card.act:hover{transform:rotate(0deg) translateY(calc(var(--hcw)*-.6
 .bcol h4{margin:0 0 6px;font-size:12px;font-weight:800;color:var(--gold);letter-spacing:.3px;
   display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(227,189,114,.16);padding-bottom:5px}
 .bcol h4 span{color:var(--gold2);font-size:12.5px}
-.bgrid{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));
+.bgrid{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));
   gap:6px;align-content:start;padding:2px 2px 6px}
 .bgrid .pcell{aspect-ratio:620/903}
 .bgrid .pcell .card{--cw:58px}
@@ -911,7 +911,7 @@ html .hand .card.act:hover{transform:rotate(0deg) translateY(calc(var(--hcw)*-.6
   border:1px solid rgba(255,255,255,.05);border-radius:8px;padding:7px 8px}
 .bdatabody .bhint{color:var(--dim);font-size:12px;text-align:center;margin:auto 0;line-height:1.7;padding:10px}
 /* ===== قايمة الكروت: سطر لكل كارت (صورة شمال + بيانات يمين) ===== */
-.blist .bgrid{display:flex;flex-direction:column;gap:6px;grid-template-columns:none;overflow-y:auto}
+.blist .bgrid{display:flex;flex-direction:column;gap:6px;grid-template-columns:none;overflow-y:auto;overflow-x:hidden}
 .bitem{position:relative;display:flex;direction:ltr;align-items:center;gap:9px;padding:6px 7px;border-radius:11px;
   background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);cursor:pointer;transition:background .15s,border-color .15s}
 .bitem:hover{background:rgba(255,255,255,.07);border-color:rgba(227,189,114,.5)}
@@ -925,7 +925,7 @@ html .hand .card.act:hover{transform:rotate(0deg) translateY(calc(var(--hcw)*-.6
 .bitem .binfo{order:2;flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:5px;
   align-items:flex-end;text-align:right;direction:rtl}
 .bitem .bn{font-size:12.5px;font-weight:800;color:var(--gold2);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bitem .bstat{display:flex;gap:9px;align-items:center;font-size:11px;color:var(--dim)}
+.bitem .bstat{display:flex;gap:9px;align-items:center;font-size:11px;color:var(--dim);direction:ltr}
 .bitem .bstat b{color:var(--txt);font-weight:800;font-size:12px}
 .bitem .bicos{display:flex;gap:5px;align-items:center}
 .bitem .bico{height:20px;min-width:20px;padding:0 5px;border-radius:10px;display:inline-grid;place-items:center;
